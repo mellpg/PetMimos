@@ -1,0 +1,1404 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description"
+    content="PetMimos - O melhor petshop para seu melhor amigo. Banho, tosa, consultas veterinárias e produtos de qualidade." />
+  <meta name="keywords" content="petshop, animais, cachorro, gato, banho, tosa, veterinário" />
+  <meta name="author" content="PetMimos" />
+  <meta name="robots" content="index, follow" />
+
+  <title>PetMimos | O melhor para seu pet</title>
+  <link rel="stylesheet" href="{% static 'css/modal.css' %}">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    /* Variáveis de cores - Contraste amigável azul e amarelo */
+    :root {
+      --primary-blue: #1e5f8e;
+      --primary-blue-dark: #144a6e;
+      --primary-blue-light: #e8f4fd;
+      --secondary-yellow: #f5a623;
+      --secondary-yellow-dark: #e09112;
+      --secondary-yellow-light: #fff8e7;
+      --text-dark: #2c3e50;
+      --text-light: #ffffff;
+      --gray-bg: #f9f9f9;
+      --success-green: #28a745;
+      --transition-default: all 0.3s ease;
+    }
+
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Inter", sans-serif;
+      background-color: #ffe216;
+      color: var(--text-dark);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Scroll behavior suave */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Navbar estilizada */
+    .navbar {
+      background: linear-gradient(135deg,
+          var(--primary-blue) 0%,
+          var(--primary-blue-dark) 100%) !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      padding: 1rem 0;
+      transition: var(--transition-default);
+    }
+
+    .navbar-brand {
+      color: var(--secondary-yellow) !important;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      transition: var(--transition-default);
+    }
+
+    .navbar-brand:hover {
+      color: var(--secondary-yellow-dark) !important;
+      transform: scale(1.02);
+    }
+
+    /* Ajustes de cores para o Offcanvas com fundo escuro */
+    .offcanvas {
+      color: #ffffff !important;
+      /* Texto branco */
+    }
+
+    .offcanvas .offcanvas-title {
+      color: #ffffff !important;
+    }
+
+    .offcanvas .form-label {
+      color: #ffffff !important;
+      font-weight: 500;
+    }
+
+    .offcanvas .form-control {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff !important;
+    }
+
+    .offcanvas .form-control::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .offcanvas .form-control:focus {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: #f5a623;
+      box-shadow: 0 0 0 0.25rem rgba(245, 166, 35, 0.25);
+      color: #ffffff !important;
+    }
+
+    /* Botões dos tabs (Login / Criar Conta) */
+    .offcanvas .btn-outline-primary {
+      color: #ffffff !important;
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .offcanvas .btn-outline-primary:hover,
+    .offcanvas .btn-outline-primary.active {
+      background: #f5a623 !important;
+      border-color: #f5a623 !important;
+      color: #1e5f8e !important;
+    }
+
+    /* Botão Entrar */
+    .offcanvas .btn-primary {
+      background: #f5a623 !important;
+      border-color: #f5a623 !important;
+      color: #1e5f8e !important;
+    }
+
+    .offcanvas .btn-primary:hover {
+      background: #e09112 !important;
+      border-color: #e09112 !important;
+    }
+
+    /* Botão Cadastrar */
+    .offcanvas .btn-success {
+      background: #28a745 !important;
+      border-color: #28a745 !important;
+      color: #ffffff !important;
+    }
+
+    .offcanvas .btn-success:hover {
+      background: #1e7e34 !important;
+      border-color: #1e7e34 !important;
+    }
+
+    /* ESTILOS PARA OS TABS DO MODAL */
+    .tab-btn {
+      transition: all 0.3s ease !important;
+      border-radius: 10px !important;
+      padding: 14px !important;
+      font-weight: 600 !important;
+      font-size: 1.1rem !important;
+      border: none !important;
+    }
+
+    .tab-btn-login {
+      background: #f5a623 !important;
+      color: #1e5f8e !important;
+    }
+
+    .tab-btn-login-inactive {
+      background: transparent !important;
+      color: rgba(255, 255, 255, 0.6) !important;
+    }
+
+    .tab-btn-cadastro {
+      background: #28a745 !important;
+      color: #ffffff !important;
+    }
+
+    .tab-btn-cadastro-inactive {
+      background: transparent !important;
+      color: rgba(255, 255, 255, 0.6) !important;
+    }
+
+    .tab-btn:hover {
+      transform: scale(1.02) !important;
+      opacity: 0.9 !important;
+    }
+
+    /* Fechar (X) */
+    .offcanvas .btn-close {
+      filter: brightness(0) invert(1);
+    }
+
+    /* Links */
+    .offcanvas a:not(.btn) {
+      color: #f5a623 !important;
+    }
+
+    .offcanvas a:not(.btn):hover {
+      color: #ffffff !important;
+    }
+
+    /* Borda do header */
+    .offcanvas .border-bottom {
+      border-color: rgba(255, 255, 255, 0.2) !important;
+    }
+
+    .navbar-nav .nav-link {
+      color: var(--text-light) !important;
+      font-weight: 500;
+      margin: 0 0.5rem;
+      transition: var(--transition-default);
+      position: relative;
+    }
+
+    .navbar-nav .nav-link::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 2px;
+      background: var(--secondary-yellow);
+      transition: var(--transition-default);
+    }
+
+    /* Fundo do Offcanvas com vídeo */
+    .offcanvas {
+      background: rgba(0, 0, 0, 0.7);
+      /* Fallback escuro */
+      position: relative;
+      overflow: hidden;
+    }
+
+    .offcanvas::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('images/') center/cover no-repeat;
+      background-size: cover;
+      z-index: 0;
+      opacity: 0.8;
+    }
+
+    .offcanvas>* {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Para vídeo real (HTML5) - use esta opção se quiser o vídeo como elemento */
+    .video-background {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    .navbar-nav .nav-link:hover::after,
+    .navbar-nav .nav-link.active::after {
+      width: 80%;
+    }
+
+    .navbar-nav .nav-link:hover {
+      color: var(--secondary-yellow) !important;
+      transform: translateY(-2px);
+    }
+
+    /* Botão personalizado */
+    .btn-custom {
+      background: var(--secondary-yellow);
+      color: var(--primary-blue-dark);
+      border: none;
+      padding: 0.5rem 1.5rem;
+      border-radius: 25px;
+      font-weight: 600;
+      transition: var(--transition-default);
+    }
+
+    .btn-custom:hover {
+      background: var(--secondary-yellow-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(245, 166, 35, 0.3);
+      color: white;
+    }
+
+    /* Cards de ícones minimalistas */
+    .icon-card {
+      background: white;
+      border-radius: 20px;
+      padding: 2rem 1rem;
+      text-align: center;
+      transition: var(--transition-default);
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+    }
+
+    .icon-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+    }
+
+    .icon-wrapper {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 1rem;
+      background: linear-gradient(135deg, var(--primary-blue-light), #fff);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition-default);
+    }
+
+    .icon-card:hover .icon-wrapper {
+      transform: scale(1.1);
+      background: var(--secondary-yellow-light);
+    }
+
+    .icon-wrapper i {
+      font-size: 2.5rem;
+      color: var(--primary-blue);
+    }
+
+    .icon-card h5 {
+      color: var(--primary-blue-dark);
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .icon-card .btn-icon {
+      background: transparent;
+      border: 2px solid var(--primary-blue);
+      color: var(--primary-blue);
+      padding: 0.5rem 1.5rem;
+      border-radius: 25px;
+      font-weight: 600;
+      transition: var(--transition-default);
+    }
+
+    .icon-card .btn-icon:hover {
+      background: var(--primary-blue);
+      color: white;
+    }
+
+    /* Seção de Depoimentos */
+    .testimonial-card {
+      background: white;
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+      transition: var(--transition-default);
+      height: 100%;
+    }
+
+    .testimonial-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    .testimonial-avatar {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: linear-gradient(135deg,
+          var(--primary-blue),
+          var(--secondary-yellow));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+
+    .testimonial-avatar i {
+      font-size: 2rem;
+      color: white;
+    }
+
+    .testimonial-text {
+      font-style: italic;
+      color: #555;
+      margin-bottom: 1rem;
+      position: relative;
+    }
+
+    .testimonial-text::before {
+      content: '"';
+      font-size: 3rem;
+      color: var(--secondary-yellow);
+      opacity: 0.3;
+      position: absolute;
+      top: -20px;
+      left: -10px;
+    }
+
+    .testimonial-name {
+      font-weight: 700;
+      color: var(--primary-blue-dark);
+      margin-bottom: 0.25rem;
+    }
+
+    .testimonial-pet {
+      font-size: 0.875rem;
+      color: var(--secondary-yellow-dark);
+    }
+
+    .rating i {
+      color: var(--secondary-yellow);
+      font-size: 0.875rem;
+    }
+
+    /* Seção Quem Somos */
+    .about-section {
+      background: linear-gradient(135deg, var(--primary-blue-light), white);
+      border-radius: 30px;
+      padding: 3rem;
+      margin: 2rem 0;
+    }
+
+    .about-image {
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    .feature-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .feature-list li {
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .feature-list i {
+      color: var(--secondary-yellow);
+      font-size: 1.25rem;
+    }
+
+    /* Footer detalhado */
+    .footer {
+      background: linear-gradient(135deg,
+          var(--primary-blue-dark) 0%,
+          #0a3a55 100%);
+      color: white;
+      margin-top: 4rem;
+      padding: 3rem 0 1rem 0;
+    }
+
+    .footer h5 {
+      color: var(--secondary-yellow);
+      margin-bottom: 1.5rem;
+      font-weight: 600;
+    }
+
+    .footer a {
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      transition: var(--transition-default);
+    }
+
+    .footer a:hover {
+      color: var(--secondary-yellow);
+      transform: translateX(5px);
+      display: inline-block;
+    }
+
+    .footer .social-icons a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      margin-right: 0.5rem;
+      transition: var(--transition-default);
+    }
+
+    .footer .social-icons a:hover {
+      background: var(--secondary-yellow);
+      color: var(--primary-blue-dark);
+      transform: translateY(-3px);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      text-align: center;
+      font-size: 0.875rem;
+    }
+
+    /* Seção de Serviços */
+    .service-card {
+      background: white;
+      border-radius: 15px;
+      padding: 1.5rem;
+      text-align: center;
+      transition: var(--transition-default);
+      height: 100%;
+    }
+
+    .service-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    .service-icon {
+      font-size: 2.5rem;
+      color: var(--primary-blue);
+      margin-bottom: 1rem;
+    }
+
+    /* Responsividade */
+    @media (max-width: 768px) {
+      .navbar-brand {
+        font-size: 1.25rem;
+      }
+
+      .about-section {
+        padding: 1.5rem;
+      }
+
+      .carousel-item img {
+        height: 300px !important;
+      }
+
+      .icon-wrapper {
+        width: 60px;
+        height: 60px;
+      }
+
+      .icon-wrapper i {
+        font-size: 1.75rem;
+      }
+    }
+
+    /* Acessibilidade */
+    .skip-to-content {
+      position: absolute;
+      left: -9999px;
+      top: auto;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+
+    .skip-to-content:focus {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      width: auto;
+      height: auto;
+      background: var(--secondary-yellow);
+      color: var(--primary-blue-dark);
+      padding: 0.5rem 1rem;
+      z-index: 9999;
+      border-radius: 5px;
+      font-weight: bold;
+    }
+
+    /* Foco visível para acessibilidade */
+    :focus-visible {
+      outline: 2px solid var(--secondary-yellow);
+      outline-offset: 2px;
+    }
+
+    /* Grid responsivo */
+    .grid-responsive {
+      display: grid;
+      gap: 1.5rem;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+
+    .carousel-item img {
+      height: 450px;
+      object-fit: cover;
+    }
+
+    .navbar-nav .nav-link::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 2px;
+      background: var(--secondary-yellow);
+      transition: var(--transition-default);
+      display: none !important;
+      /* Mantém oculto */
+    }
+
+    /* Adicione ou garanta que as regras abaixo não forcem a exibição */
+    .navbar-nav .nav-link:hover::after,
+    .navbar-nav .nav-link.active::after {
+      display: none !important;
+      width: 0;
+    }
+
+    /* ============================================================
+   BOTÃO LOGOUT - VERMELHO COM TEXTO BRANCO
+   ============================================================ */
+    #logoutBtn {
+      background-color: #dc3545 !important;
+      color: #ffffff !important;
+      border: 2px solid #dc3545 !important;
+      border-radius: 25px !important;
+      padding: 0.5rem 1.5rem !important;
+      font-weight: 600 !important;
+      transition: all 0.3s ease !important;
+    }
+
+    #logoutBtn:hover {
+      background-color: #b02a37 !important;
+      border-color: #b02a37 !important;
+      transform: translateY(-2px) !important;
+      box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4) !important;
+      color: #ffffff !important;
+    }
+
+    #logoutBtn:active {
+      transform: translateY(0px) !important;
+      box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3) !important;
+    }
+
+    #logoutBtn i {
+      color: #ffffff !important;
+      margin-right: 6px !important;
+    }
+
+    /* Garante que o botão Login continue amarelo */
+    .btn-custom:not(#logoutBtn) {
+      background: var(--secondary-yellow) !important;
+      color: var(--primary-blue-dark) !important;
+    }
+
+    .btn-custom:not(#logoutBtn):hover {
+      background: var(--secondary-yellow-dark) !important;
+      color: white !important;
+    }
+
+    /* ============================================================ */
+    /* MENSAGENS DO DJANGO (ALERTS) - CORRIGIDO PARA FICAR ACIMA DO MODAL */
+    /* ============================================================ */
+    .alert-container {
+      position: fixed;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999 !important;
+      width: 90%;
+      max-width: 600px;
+      pointer-events: none;
+    }
+
+    .alert-container .alert {
+      pointer-events: auto;
+      border-radius: 12px;
+      font-weight: 500;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      margin-bottom: 10px;
+      backdrop-filter: blur(10px);
+    }
+
+    .alert-error {
+      background-color: #f8d7da;
+      border-color: #f5c6cb;
+      color: #721c24;
+    }
+
+    .alert-success {
+      background-color: #d4edda;
+      border-color: #c3e6cb;
+      color: #155724;
+    }
+
+    .alert-info {
+      background-color: #d1ecf1;
+      border-color: #bee5eb;
+      color: #0c5460;
+    }
+
+    .alert i {
+      margin-right: 10px;
+      font-size: 1.2rem;
+    }
+
+    /* Animação de entrada */
+    .alert {
+      animation: slideDown 0.4s ease-out;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px) scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ============================================================ -->
+  <!-- MENSAGENS DO DJANGO (ALERTS) - FIXADO NO TOPO -->
+  <!-- ============================================================ -->
+  {% if messages %}
+  <div class="alert-container">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+      <i
+        class="bi bi-{% if message.tags == 'error' %}x-circle{% elif message.tags == 'success' %}check-circle{% else %}info-circle{% endif %}"></i>
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- ============================================================ -->
+  <!-- SKIP TO MAIN CONTENT (ACESSIBILIDADE) -->
+  <!-- ============================================================ -->
+  <a href="#main-content" class="skip-to-content">Pular para o conteúdo principal</a>
+
+  <!-- ============================================================ -->
+  <!-- NAVBAR -->
+  <!-- ============================================================ -->
+  <header>
+    <nav class="navbar navbar-expand-lg fixed-top">
+      <div class="container">
+        <a class="navbar-brand" href="{% url 'home' %}">
+          <i class="bi bi-heart-fill"></i> PetMimos 🐾
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
+          aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Abrir menu de navegação">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+          <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" id="navbarHome" role="button" data-bs-toggle="dropdown"
+                aria-expanded="false">
+                Home <i class="bi bi-chevron-down"></i>
+              </a>
+              <ul class="dropdown-menu" aria-labelledby="navbarHome">
+                <li>
+                  <a class="dropdown-item" href="{% url 'home' %}#home"><i class="bi bi-image"></i> Destaques</a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="{% url 'home' %}#icone-animais"><i class="bi bi-heart-fill"></i> Nossos
+                    Pets</a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="{% url 'home' %}#depoimentos"><i class="bi bi-chat-quote-fill"></i>
+                    Depoimentos</a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="{% url 'home' %}#quem-somos"><i class="bi bi-suit-heart-fill"></i> Quem
+                    Somos</a>
+                </li>
+              </ul>
+            </li>
+
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" id="navbarServicos" role="button" data-bs-toggle="dropdown"
+                aria-expanded="false">
+                Serviços <i class="bi bi-chevron-down"></i>
+              </a>
+              <ul class="dropdown-menu" aria-labelledby="navbarServicos">
+                <li>
+                  <a class="dropdown-item" href="{% url 'pagina_servicos' %}#visao-geral"><i
+                      class="bi bi-star-fill"></i> Todos os Serviços</a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="{% url 'pagina_servicos' %}#banho-tosa"><i class="bi bi-scissors"></i>
+                    Estética & Higiene</a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="{% url 'pagina_servicos' %}#veterinaria"><i
+                      class="bi bi-heart-pulse"></i> Clínica Veterinária</a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="{% url 'pagina_servicos' %}#hotel-creche"><i
+                      class="bi bi-house-heart"></i> Hotel & Creche</a>
+                </li>
+                <li>
+                  <hr class="dropdown-divider" />
+                </li>
+                <li>
+                  <a class="dropdown-item" href="{% url 'pagina_servicos' %}#precos"><i class="bi bi-cash-coin"></i>
+                    Tabela de Preços</a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="{% url 'pagina_servicos' %}#faq-servicos"><i
+                      class="bi bi-question-circle-fill"></i> Dúvidas
+                    Frequentes</a>
+                </li>
+              </ul>
+            </li>
+
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" id="navbarProdutos" role="button" data-bs-toggle="dropdown"
+                aria-expanded="false">
+                Produtos <i class="bi bi-chevron-down"></i>
+              </a>
+              <ul class="dropdown-menu" aria-labelledby="navbarProdutos">
+                <li>
+                  <a class="dropdown-item" href="{% url 'pagina_produtos' %}#vitrine"><i class="bi bi-grid-fill"></i>
+                    Todos os Produtos</a>
+                </li>
+                <li>
+                  <hr class="dropdown-divider" />
+                </li>
+                <li>
+                  <a class="dropdown-item" href="{% url 'pagina_produtos' %}#cat-racao"><i class="bi bi-egg-fried"></i>
+                    Rações e Petiscos</a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="{% url 'pagina_produtos' %}#cat-brinquedos"><i
+                      class="bi bi-controller"></i> Brinquedos</a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="{% url 'pagina_produtos' %}#cat-acessorios"><i
+                      class="bi bi-house-heart"></i> Acessórios e Camas</a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="{% url 'pagina_produtos' %}#cat-saude"><i class="bi bi-capsule"></i>
+                    Farmácia & Higiene</a>
+                </li>
+              </ul>
+            </li>
+
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" id="navbarContato" role="button" data-bs-toggle="dropdown"
+                aria-expanded="false">
+                Contato <i class="bi bi-chevron-down"></i>
+              </a>
+              <ul class="dropdown-menu" aria-labelledby="navbarContato">
+                <li>
+                  <a class="dropdown-item" href="{% url 'pagina_contato' %}#formContato"><i
+                      class="bi bi-envelope-fill"></i> Enviar Mensagem</a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="{% url 'pagina_contato' %}#formContato"><i
+                      class="bi bi-telephone-fill"></i> Canais e Horários</a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="{% url 'pagina_contato' %}#formContato"><i
+                      class="bi bi-geo-alt-fill"></i> Onde nos
+                    Localizamos</a>
+                </li>
+              </ul>
+            </li>
+          </ul>
+
+          {% if user.is_authenticated %}
+          <button class="btn btn-custom" id="logoutBtn" type="button"
+            style="background-color: #dc3545 !important; color: #ffffff !important; border: 2px solid #dc3545 !important; border-radius: 25px !important; padding: 0.5rem 1.5rem !important; font-weight: 600 !important;">
+            <i class="bi bi-box-arrow-right"></i> Logout
+          </button>
+          {% else %}
+          <button class="btn btn-custom" type="button" data-bs-toggle="modal" data-bs-target="#loginModal">
+            <i class="bi bi-box-arrow-in-right"></i> Login
+          </button>
+          {% endif %}
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ============================================================ -->
+  <!-- CONTEÚDO PRINCIPAL -->
+  <!-- ============================================================ -->
+  <main id="main-content" class="pt-5 mt-4">
+    <section id="home">
+      <div class="container py-4">
+        <div class="row justify-content-center">
+          <div class="col-12 col-lg-10">
+            <div id="carouselExampleCaptions" class="carousel slide shadow-lg rounded-4 overflow-hidden"
+              data-bs-ride="carousel">
+              <div class="carousel-indicators">
+                <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="0" class="active"
+                  aria-current="true" aria-label="Slide 1"></button>
+                <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="1"
+                  aria-label="Slide 2"></button>
+                <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="2"
+                  aria-label="Slide 3"></button>
+              </div>
+
+              <div class="carousel-inner">
+                <div class="carousel-item active">
+                  <img src="https://img.cdndsgni.com/preview/11126778.jpg" class="d-block w-100"
+                    alt="Cachorro fofo aproveitando o dia" />
+                  <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded-3 p-3">
+                    <h5>Ofertas Especiais</h5>
+                    <p>Até 30% OFF em produtos selecionados!</p>
+                  </div>
+                </div>
+
+                <div class="carousel-item">
+                  <img src="https://digitalvet.com.br/wp-content/uploads/2018/01/check-up-veterinario.jpg"
+                    class="d-block w-100" alt="Cachorro durante consulta veterinária" />
+                  <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded-3 p-3">
+                    <h5>Consultas Veterinárias</h5>
+                    <p>Atendimento 24h com profissionais especializados</p>
+                  </div>
+                </div>
+
+                <div class="carousel-item">
+                  <img
+                    src="https://mundial.fm.br/wp-content/uploads/2023/06/economize-dando-banho-em-seu-pet-em-casa-20160316115954.jpg"
+                    class="d-block w-100" alt="Cachorro tomando banho relaxado" />
+                  <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded-3 p-3">
+                    <h5>Banho & Tosa</h5>
+                    <p>Agende seu horário e deixe seu pet ainda mais feliz</p>
+                  </div>
+                </div>
+              </div>
+
+              <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleCaptions"
+                data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Anterior</span>
+              </button>
+              <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleCaptions"
+                data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Próximo</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="servicos" class="py-5">
+      <div class="container">
+        <h2 class="text-center mb-5" style="color: var(--primary-blue-dark)">
+          <i class="bi bi-star-fill" style="color: var(--secondary-yellow)"></i>
+          Nossos Serviços
+          <i class="bi bi-star-fill" style="color: var(--secondary-yellow)"></i>
+        </h2>
+        <div class="grid-responsive">
+          <div class="service-card">
+            <div class="service-icon"><i class="bi bi-scissors"></i></div>
+            <h5>Banho e Tosa</h5>
+            <p>
+              Profissionais qualificados, produtos de qualidade e muito
+              carinho.
+            </p>
+          </div>
+          <div class="service-card">
+            <div class="service-icon"><i class="bi bi-heart-pulse"></i></div>
+            <h5>Consultas Veterinárias</h5>
+            <p>Atendimento humanizado e emergências 24 horas.</p>
+          </div>
+          <div class="service-card">
+            <div class="service-icon"><i class="bi bi-shop"></i></div>
+            <h5>Pet Shop Completo</h5>
+            <p>Rações, brinquedos, roupinhas e acessórios.</p>
+          </div>
+          <div class="service-card">
+            <div class="service-icon"><i class="bi bi-truck"></i></div>
+            <h5>Entrega Rápida</h5>
+            <p>Delivery em até 2 horas para sua região.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="icone-animais" class="py-5">
+      <div class="container">
+        <h2 class="text-center mb-5" style="color: var(--primary-blue-dark)">
+          <i class="bi bi-heart-fill" style="color: var(--secondary-yellow)"></i>
+          Cuidamos de Todos os Pets
+          <i class="bi bi-heart-fill" style="color: var(--secondary-yellow)"></i>
+        </h2>
+        <div class="grid-responsive">
+
+          <!-- Cachorros -->
+          <div class="icon-card">
+            <div class="icon-wrapper">
+              <img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=200&h=200&fit=crop&crop=center"
+                alt="Foto de um cachorro" class="pet-image rounded-circle"
+                style="width: 80px; height: 80px; object-fit: cover" />
+            </div>
+            <h5>Cachorros</h5>
+            <a href="{% url 'pagina_produtos' %}">
+              <button class="btn-icon">Conhecer</button>
+            </a>
+          </div>
+
+          <!-- Gatos -->
+          <div class="icon-card">
+            <div class="icon-wrapper">
+              <img src="https://images.unsplash.com/photo-1574158622682-e40e69881006?w=200&h=200&fit=crop&crop=center"
+                alt="Foto de um gato" class="pet-image rounded-circle"
+                style="width: 80px; height: 80px; object-fit: cover" />
+            </div>
+            <h5>Gatos</h5>
+            <a href="{% url 'pagina_produtos' %}">
+              <button class="btn-icon">Conhecer</button>
+            </a>
+          </div>
+
+          <!-- Aves -->
+          <div class="icon-card">
+            <div class="icon-wrapper">
+              <img src="https://images.unsplash.com/photo-1552728089-57bdde30beb3?w=200&h=200&fit=crop&crop=center"
+                alt="Foto de uma ave" class="pet-image rounded-circle"
+                style="width: 80px; height: 80px; object-fit: cover" />
+            </div>
+            <h5>Aves</h5>
+            <a href="{% url 'pagina_produtos' %}">
+              <button class="btn-icon">Conhecer</button>
+            </a>
+          </div>
+
+          <!-- Peixes -->
+          <div class="icon-card">
+            <div class="icon-wrapper">
+              <img src="https://images.unsplash.com/photo-1522069169874-c58ec4b76be5?w=200&h=200&fit=crop&crop=center"
+                alt="Foto de um peixe" class="pet-image rounded-circle"
+                style="width: 80px; height: 80px; object-fit: cover" />
+            </div>
+            <h5>Peixes</h5>
+            <a href="{% url 'pagina_produtos' %}">
+              <button class="btn-icon">Conhecer</button>
+            </a>
+          </div>
+
+          <!-- Roedores -->
+          <div class="icon-card">
+            <div class="icon-wrapper">
+              <img src="https://images.unsplash.com/photo-1535241749838-299277b6305f?w=200&h=200&fit=crop&crop=center"
+                alt="Foto de um coelho" class="pet-image rounded-circle"
+                style="width: 80px; height: 80px; object-fit: cover" />
+            </div>
+            <h5>Roedores</h5>
+            <a href="{% url 'pagina_produtos' %}">
+              <button class="btn-icon">Conhecer</button>
+            </a>
+          </div>
+
+          <!-- Répteis -->
+          <div class="icon-card">
+            <div class="icon-wrapper">
+              <img src="https://images.unsplash.com/photo-1480044965905-02098d419e96?w=200&h=200&fit=crop&crop=center"
+                alt="Foto de um réptil" class="pet-image rounded-circle"
+                style="width: 80px; height: 80px; object-fit: cover" />
+            </div>
+            <h5>Répteis</h5>
+            <a href="{% url 'pagina_produtos' %}">
+              <button class="btn-icon">Conhecer</button>
+            </a>
+          </div>
+
+        </div>
+      </div>
+    </section>
+    <section id="depoimentos" class="py-5">
+      <div class="container">
+        <h2 class="text-center mb-5" style="color: var(--primary-blue-dark)">
+          <i class="bi bi-chat-quote-fill" style="color: var(--secondary-yellow)"></i>
+          O que nossos clientes dizem
+          <i class="bi bi-chat-quote-fill" style="color: var(--secondary-yellow)"></i>
+        </h2>
+        <div class="grid-responsive">
+          <div class="testimonial-card">
+            <div class="testimonial-avatar">
+              <img
+                src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&h=80&q=80"
+                alt="Foto de Ana Silva" class="rounded-circle" style="width: 80px; height: 80px; object-fit: cover" />
+            </div>
+            <div class="testimonial-text">
+              Excelente atendimento! Meu cachorro Thor adorou o banho e saiu
+              super cheiroso.
+            </div>
+            <div class="testimonial-name">Ana Silva</div>
+            <div class="testimonial-pet">🐕 Thor - Golden Retriever</div>
+            <div class="rating">
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+            </div>
+          </div>
+
+          <div class="testimonial-card">
+            <div class="testimonial-avatar">
+              <img
+                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&h=80&q=80"
+                alt="Foto de Carlos Mendes" class="rounded-circle"
+                style="width: 80px; height: 80px; object-fit: cover" />
+            </div>
+            <div class="testimonial-text">
+              A equipe veterinária é muito atenciosa. Meu gato Mingau recebeu
+              todo cuidado necessário.
+            </div>
+            <div class="testimonial-name">Carlos Mendes</div>
+            <div class="testimonial-pet">🐱 Mingau - Siamês</div>
+            <div class="rating">
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+            </div>
+          </div>
+
+          <div class="testimonial-card">
+            <div class="testimonial-avatar">
+              <img
+                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&h=80&q=80"
+                alt="Foto de Mariana Costa" class="rounded-circle"
+                style="width: 80px; height: 80px; object-fit: cover" />
+            </div>
+            <div class="testimonial-text">
+              Produtos de qualidade e entrega super rápida. Recomendo demais a
+              PetMimos!
+            </div>
+            <div class="testimonial-name">Mariana Costa</div>
+            <div class="testimonial-pet">🐦 Blu - Arara Azul</div>
+            <div class="rating">
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-fill"></i>
+              <i class="bi bi-star-half"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quem-somos" class="py-5">
+      <div class="container">
+        <div class="about-section">
+          <div class="row align-items-center g-4">
+            <div class="col-lg-6">
+              <div class="about-image">
+                <img src="https://cobasiblog.blob.core.windows.net/production-ofc/2021/09/Design-sem-nome-69.png"
+                  alt="Equipe PetMimos cuidando dos animais" class="img-fluid w-100"
+                  style="object-fit: cover; height: 100%" />
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <h3 style="color: var(--primary-blue-dark); margin-bottom: 1.5rem">
+                <i class="bi bi-suit-heart-fill" style="color: var(--secondary-yellow)"></i>
+                Quem Somos
+              </h3>
+              <p>
+                Há mais de 10 anos, a PetMimos se dedica a oferecer o melhor
+                cuidado e bem-estar para os animais de estimação. Nossa missão
+                é proporcionar saúde, alegria e muito amor para os pets e
+                tranquilidade para seus tutores.
+              </p>
+
+              <ul class="feature-list">
+                <li>
+                  <i class="bi bi-check-circle-fill"></i> Mais de 10.000 pets
+                  atendidos
+                </li>
+                <li>
+                  <i class="bi bi-check-circle-fill"></i> Equipe qualificada e
+                  apaixonada por animais
+                </li>
+                <li>
+                  <i class="bi bi-check-circle-fill"></i> Estrutura moderna e
+                  equipamentos de ponta
+                </li>
+                <li>
+                  <i class="bi bi-check-circle-fill"></i> Atendimento
+                  humanizado 24/7
+                </li>
+                <li>
+                  <i class="bi bi-check-circle-fill"></i> Parceria com as
+                  melhores marcas do mercado
+                </li>
+              </ul>
+
+              <p class="mt-3">
+                <strong>Nossa filosofia:</strong> "Tratar cada pet como se
+                fosse único, com amor, respeito e excelência."
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contato" class="py-5">
+      <div class="container">
+        <div class="text-center">
+          <h3 style="color: var(--primary-blue-dark)">
+            <i class="bi bi-headset"></i> Precisa de ajuda?
+          </h3>
+          <p class="mb-4">
+            Estamos aqui para você e seu pet 24 horas por dia!
+          </p>
+          <button class="btn btn-custom btn-lg" onclick="
+                alert('Contato: (11) 99999-9999 | contato@petmimos.com.br')
+              ">
+            <i class="bi bi-whatsapp"></i> Fale Conosco
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <!-- MODAL CENTRALIZADO COM VÍDEO - FECHA AO CLICAR FORA -->
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered" style="max-width: 650px; width: 95%;">
+        <div class="modal-content"
+          style="background: rgba(0, 0, 0, 0.85); border-radius: 30px; overflow: hidden; position: relative; color: #ffffff; border: none; min-height: 500px;">
+
+          <!-- VÍDEO DE FUNDO -->
+          <video autoplay muted loop playsinline
+            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; opacity: 0.3;">
+            <source src="{% static 'images/fundo_login.mp4' %}" type="video/mp4">
+          </video>
+
+          <!-- CONTEÚDO DO MODAL -->
+          <div style="position: relative; z-index: 1; padding: 45px 40px 40px 40px;">
+
+            <!-- HEADER -->
+            <div class="modal-header border-0"
+              style="padding: 0 0 25px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;">
+              <h5 class="modal-title fw-bold" id="loginModalLabel" style="color: #ffffff; font-size: 1.8rem;">
+                <i class="bi bi-person-circle" style="color: #f5a623;"></i> Área do Usuário
+              </h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"
+                style="filter: brightness(0) invert(1); opacity: 0.8; font-size: 1.2rem;"></button>
+            </div>
+
+            <div class="modal-body" style="padding: 25px 0 0 0;">
+
+              <!-- TABS Login / Cadastro -->
+              <div class="d-flex mb-4 gap-3"
+                style="background: rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 5px;">
+                <button class="btn w-50 tab-btn tab-btn-login active" type="button" data-bs-toggle="collapse"
+                  data-bs-target="#collapseLogin2" aria-expanded="true" aria-controls="collapseLogin2" id="tabLogin"
+                  onclick="ativarTab('login')">
+                  <i class="bi bi-box-arrow-in-right"></i> Login
+                </button>
+                <button class="btn w-50 tab-btn tab-btn-cadastro-inactive" type="button" data-bs-toggle="collapse"
+                  data-bs-target="#collapseCadastro2" aria-expanded="false" aria-controls="collapseCadastro2"
+                  id="tabCadastro" onclick="ativarTab('cadastro')">
+                  <i class="bi bi-person-plus"></i> Criar Conta
+                </button>
+              </div>
+
+              <!-- LOGIN -->
+              <div class="collapse show" id="collapseLogin2" data-bs-parent="#loginModal">
+                <h4 class="mb-3 fw-bold" style="color: #ffffff; font-size: 1.6rem;">Entrar</h4>
+                <form action="{% url 'login' %}" method="POST">
+                  {% csrf_token %}
+                  <div class="mb-4">
+                    <label for="inputEmail2" class="form-label"
+                      style="color: rgba(255, 255, 255, 0.9); font-weight: 500;">E-mail ou Usuário</label>
+                    <input type="text" class="form-control" id="inputEmail2" name="email" placeholder="seu@email.com"
+                      required
+                      style="background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.2); color: #ffffff; padding: 16px 18px; border-radius: 14px; font-size: 1rem;" />
+                  </div>
+                  <div class="mb-4">
+                    <label for="inputPassword2" class="form-label"
+                      style="color: rgba(255, 255, 255, 0.9); font-weight: 500;">Senha</label>
+                    <input type="password" class="form-control" id="inputPassword2" name="password"
+                      placeholder="Sua senha" required
+                      style="background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.2); color: #ffffff; padding: 16px 18px; border-radius: 14px; font-size: 1rem;" />
+                  </div>
+                  <button type="submit" class="btn w-100 py-4 fw-bold"
+                    style="background: #f5a623 !important; border: none !important; color: #1e5f8e !important; border-radius: 14px; font-size: 1.2rem; transition: all 0.3s ease;">
+                    <i class="bi bi-check-circle"></i> Entrar
+                  </button>
+                </form>
+              </div>
+
+              <!-- CADASTRO -->
+              <div class="collapse" id="collapseCadastro2" data-bs-parent="#loginModal">
+                <h4 class="mb-3 fw-bold" style="color: #ffffff; font-size: 1.6rem;">Criar Conta</h4>
+                <form action="{% url 'register' %}" method="POST">
+                  {% csrf_token %}
+                  <div class="mb-4">
+                    <label for="registerName2" class="form-label"
+                      style="color: rgba(255, 255, 255, 0.9); font-weight: 500;">Nome Completo</label>
+                    <input type="text" class="form-control" id="registerName2" name="name" placeholder="Seu nome"
+                      required
+                      style="background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.2); color: #ffffff; padding: 16px 18px; border-radius: 14px; font-size: 1rem;" />
+                  </div>
+                  <div class="mb-4">
+                    <label for="registerEmail2" class="form-label"
+                      style="color: rgba(255, 255, 255, 0.9); font-weight: 500;">E-mail</label>
+                    <input type="email" class="form-control" id="registerEmail2" name="email"
+                      placeholder="seu@email.com" required
+                      style="background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.2); color: #ffffff; padding: 16px 18px; border-radius: 14px; font-size: 1rem;" />
+                  </div>
+                  <div class="mb-4">
+                    <label for="registerPassword2" class="form-label"
+                      style="color: rgba(255, 255, 255, 0.9); font-weight: 500;">Senha</label>
+                    <input type="password" class="form-control" id="registerPassword2" name="password"
+                      placeholder="Crie uma senha" required
+                      style="background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.2); color: #ffffff; padding: 16px 18px; border-radius: 14px; font-size: 1rem;" />
+                  </div>
+                  <button type="submit" class="btn w-100 py-4 fw-bold"
+                    style="background: #28a745 !important; border: none !important; color: #ffffff !important; border-radius: 14px; font-size: 1.2rem; transition: all 0.3s ease;">
+                    <i class="bi bi-person-plus"></i> Cadastrar
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      function ativarTab(tab) {
+        const tabLogin = document.getElementById('tabLogin');
+        const tabCadastro = document.getElementById('tabCadastro');
+
+        if (tab === 'login') {
+          // Login ATIVO, Cadastro INATIVO
+          tabLogin.className = 'btn w-50 tab-btn tab-btn-login active';
+          tabCadastro.className = 'btn w-50 tab-btn tab-btn-cadastro-inactive';
+        } else {
+          // Cadastro ATIVO, Login INATIVO
+          tabLogin.className = 'btn w-50 tab-btn tab-btn-login-inactive';
+          tabCadastro.className = 'btn w-50 tab-btn tab-btn-cadastro active';
+        }
+      }
+
+      // Para garantir que ao carregar a página o Login esteja ativo
+      document.addEventListener('DOMContentLoaded', function () {
+        // Verifica qual tab está visível
+        const loginCollapse = document.getElementById('collapseLogin2');
+        if (loginCollapse && loginCollapse.classList.contains('show')) {
+          ativarTab('login');
+        } else {
+          ativarTab('cadastro');
+        }
+      });
+
+    </script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) {
+          // Aplica estilo vermelho
+          logoutBtn.style.backgroundColor = '#dc3545';
+          logoutBtn.style.color = '#ffffff';
+          logoutBtn.style.border = '2px solid #dc3545';
+          logoutBtn.style.borderRadius = '25px';
+          logoutBtn.style.padding = '0.5rem 1.5rem';
+          logoutBtn.style.fontWeight = '600';
+
+          // Hover
+          logoutBtn.addEventListener('mouseenter', function () {
+            this.style.backgroundColor = '#b02a37';
+            this.style.borderColor = '#b02a37';
+            this.style.transform = 'translateY(-2px)';
+            this.style.boxShadow = '0 4px 15px rgba(220, 53, 69, 0.4)';
+          });
+
+          logoutBtn.addEventListener('mouseleave', function () {
+            this.style.backgroundColor = '#dc3545';
+            this.style.borderColor = '#dc3545';
+            this.style.transform = 'translateY(0px)';
+            this.style.boxShadow = 'none';
+          });
+
+          // Garante que o ícone também fique branco
+          const icon = logoutBtn.querySelector('i');
+          if (icon) {
+            icon.style.color = '#ffffff';
+          }
+        }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'main.js' %}"></script>
+    <script src="{% static 'auth.js' %}"></script>
+    <script src="{% static 'produtos.js' %}"></script>
+</body>
+
+</html>

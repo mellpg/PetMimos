@@ -1,0 +1,1013 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta
+      name="description"
+      content="Entre em contato com a PetMimos. Envie uma mensagem, veja nossa localização no mapa, telefones e horários de atendimento."
+    />
+    <meta
+      name="keywords"
+      content="petshop contato, telefone petshop, endereço petshop, enviar mensagem petshop, mapa petmimos"
+    />
+    <meta name="author" content="PetMimos" />
+    <meta name="robots" content="index, follow" />
+
+    <title>Contato & Localização | PetMimos</title>
+
+    <link rel="stylesheet" href="{% static 'css/modal.css' %}" />
+
+    <!-- Bootstrap Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --primary-blue: #1e5f8e;
+        --primary-blue-dark: #144a6e;
+        --primary-blue-light: #e8f4fd;
+        --secondary-yellow: #f5a623;
+        --secondary-yellow-dark: #e09112;
+        --secondary-yellow-light: #fff8e7;
+        --text-dark: #2c3e50;
+        --text-light: #ffffff;
+        --gray-bg: #f9f9f9;
+        --success-green: #28a745;
+        --transition-default: all 0.3s ease;
+      }
+
+      /* ============================================================
+       ESTILOS GERAIS
+       ============================================================ */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #ffe216;
+        color: var(--text-dark);
+        line-height: 1.6;
+        overflow-x: hidden;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      .navbar {
+        background: linear-gradient(
+          135deg,
+          var(--primary-blue) 0%,
+          var(--primary-blue-dark) 100%
+        ) !important;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        padding: 1rem 0;
+      }
+
+      .navbar-brand {
+        color: var(--secondary-yellow) !important;
+        font-size: 1.75rem;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        text-decoration: none;
+      }
+
+      .navbar-nav .nav-link {
+        color: var(--text-light) !important;
+        font-weight: 500;
+        margin: 0 0.5rem;
+        transition: var(--transition-default);
+        position: relative;
+      }
+
+      .navbar-nav .nav-link::after {
+        display: none !important;
+      }
+
+      .btn-custom {
+        background: var(--secondary-yellow);
+        color: var(--primary-blue-dark);
+        border: none;
+        padding: 0.5rem 1.5rem;
+        border-radius: 25px;
+        font-weight: 600;
+        transition: var(--transition-default);
+      }
+
+      .btn-custom:hover {
+        background: var(--secondary-yellow-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(245, 166, 35, 0.3);
+        color: white;
+      }
+
+      .page-header {
+        background: white;
+        border-radius: 0 0 30px 30px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      }
+
+      .contact-info-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.06);
+        height: 100%;
+      }
+
+      .info-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .info-item:last-child {
+        margin-bottom: 0;
+      }
+
+      .info-icon {
+        width: 50px;
+        height: 50px;
+        background: var(--primary-blue-light);
+        color: var(--primary-blue);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+      }
+
+      .info-details h5 {
+        color: var(--primary-blue-dark);
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+      }
+
+      .contact-form-container {
+        background: white;
+        border-radius: 20px;
+        padding: 2.5rem;
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.06);
+      }
+
+      .form-control:focus,
+      .form-select:focus {
+        border-color: var(--primary-blue);
+        box-shadow: 0 0 0 0.25rem rgba(30, 95, 142, 0.15);
+      }
+
+      .map-section {
+        background: linear-gradient(135deg, var(--primary-blue-light), white);
+        border-radius: 30px;
+        padding: 3rem 2rem;
+      }
+
+      .map-wrapper {
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        background: white;
+        line-height: 0;
+      }
+
+      .footer {
+        background: linear-gradient(
+          135deg,
+          var(--primary-blue-dark) 0%,
+          #0a3a55 100%
+        );
+        color: white;
+        margin-top: 4rem;
+        padding: 3rem 0 1rem 0;
+      }
+
+      .footer h5 {
+        color: var(--secondary-yellow);
+        margin-bottom: 1.5rem;
+        font-weight: 600;
+      }
+
+      .footer a {
+        color: rgba(255, 255, 255, 0.8);
+        text-decoration: none;
+        transition: var(--transition-default);
+      }
+
+      .footer a:hover {
+        color: var(--secondary-yellow);
+        display: inline-block;
+      }
+
+      .footer .social-icons a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        margin-right: 0.5rem;
+      }
+
+      .footer .social-icons a:hover {
+        background: var(--secondary-yellow);
+        color: var(--primary-blue-dark);
+      }
+
+      .footer-bottom {
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        text-align: center;
+        font-size: 0.875rem;
+      }
+
+      /* ============================================================
+       BOTÃO CHAT FLUTUANTE
+       ============================================================ */
+      .chat-button {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 65px;
+        height: 65px;
+        background: linear-gradient(
+          135deg,
+          var(--primary-blue) 0%,
+          var(--primary-blue-dark) 100%
+        );
+        color: white;
+        border-radius: 50%;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 6px 20px rgba(30, 95, 142, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        z-index: 9999;
+        animation: pulse-chat 2s infinite;
+        text-decoration: none;
+      }
+
+      .chat-button:hover {
+        transform: scale(1.1) rotate(-5deg);
+        background: linear-gradient(
+          135deg,
+          var(--secondary-yellow) 0%,
+          var(--secondary-yellow-dark) 100%
+        );
+        box-shadow: 0 8px 30px rgba(245, 166, 35, 0.5);
+      }
+
+      .chat-button i {
+        font-size: 2rem;
+        transition: all 0.3s ease;
+      }
+
+      .chat-button:hover i {
+        transform: rotate(10deg);
+      }
+
+      .chat-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: var(--secondary-yellow);
+        color: var(--primary-blue-dark);
+        border-radius: 50%;
+        width: 24px;
+        height: 24px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid white;
+        animation: pulse-badge 1.5s infinite;
+      }
+
+      @keyframes pulse-chat {
+        0% {
+          box-shadow: 0 0 0 0 rgba(30, 95, 142, 0.4);
+        }
+
+        70% {
+          box-shadow: 0 0 0 15px rgba(30, 95, 142, 0);
+        }
+
+        100% {
+          box-shadow: 0 0 0 0 rgba(30, 95, 142, 0);
+        }
+      }
+
+      @keyframes pulse-badge {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+
+        50% {
+          transform: scale(1.2);
+        }
+      }
+
+      @keyframes chat-bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+
+        50% {
+          transform: translateY(-3px);
+        }
+      }
+
+      .chat-button i {
+        animation: chat-bounce 2s infinite;
+      }
+
+      @media (max-width: 576px) {
+        .chat-button {
+          bottom: 20px;
+          right: 20px;
+          width: 56px;
+          height: 56px;
+        }
+
+        .chat-button i {
+          font-size: 1.6rem;
+        }
+
+        .chat-badge {
+          width: 20px;
+          height: 20px;
+          font-size: 0.6rem;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="{% url 'home' %}">
+            <i class="bi bi-heart-fill"></i> PetMimos 🐾
+          </a>
+
+          <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent"
+            aria-expanded="false"
+            aria-label="Abrir menu de navegação"
+          >
+            <span class="navbar-toggler-icon"></span>
+          </button>
+
+          <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+              <!-- Dropdown Home -->
+              <li class="nav-item dropdown">
+                <a
+                  class="nav-link dropdown-toggle"
+                  href="#"
+                  id="navbarHome"
+                  role="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  Home <i class="bi bi-chevron-down"></i>
+                </a>
+                <ul class="dropdown-menu" aria-labelledby="navbarHome">
+                  <li>
+                    <a class="dropdown-item" href="{% url 'home' %}#home"
+                      ><i class="bi bi-image"></i> Destaques</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{% url 'home' %}#icone-animais"
+                      ><i class="bi bi-heart-fill"></i> Nossos Pets</a
+                    >
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="{% url 'home' %}#depoimentos"
+                      ><i class="bi bi-chat-quote-fill"></i> Depoimentos</a
+                    >
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="{% url 'home' %}#quem-somos"
+                      ><i class="bi bi-suit-heart-fill"></i> Quem Somos</a
+                    >
+                  </li>
+                </ul>
+              </li>
+
+              <!-- Dropdown Serviços -->
+              <li class="nav-item dropdown">
+                <a
+                  class="nav-link dropdown-toggle"
+                  href="#"
+                  id="navbarServicos"
+                  role="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  Serviços <i class="bi bi-chevron-down"></i>
+                </a>
+                <ul class="dropdown-menu" aria-labelledby="navbarServicos">
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{% url 'pagina_servicos' %}#visao-geral"
+                      ><i class="bi bi-star-fill"></i> Todos os Serviços</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{% url 'pagina_servicos' %}#banho-tosa"
+                      ><i class="bi bi-scissors"></i> Estética & Higiene</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{% url 'pagina_servicos' %}#veterinaria"
+                      ><i class="bi bi-heart-pulse"></i> Clínica Veterinária</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{% url 'pagina_servicos' %}#hotel-creche"
+                      ><i class="bi bi-house-heart"></i> Hotel & Creche</a
+                    >
+                  </li>
+                  <li>
+                    <hr class="dropdown-divider" />
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{% url 'pagina_servicos' %}#precos"
+                      ><i class="bi bi-cash-coin"></i> Tabela de Preços</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{% url 'pagina_servicos' %}#faq-servicos"
+                      ><i class="bi bi-question-circle-fill"></i> Dúvidas
+                      Frequentes</a
+                    >
+                  </li>
+                </ul>
+              </li>
+
+              <!-- Dropdown Produtos -->
+              <li class="nav-item dropdown">
+                <a
+                  class="nav-link dropdown-toggle"
+                  href="#"
+                  id="navbarProdutos"
+                  role="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  Produtos <i class="bi bi-chevron-down"></i>
+                </a>
+                <ul class="dropdown-menu" aria-labelledby="navbarProdutos">
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{% url 'pagina_produtos' %}#vitrine"
+                      ><i class="bi bi-grid-fill"></i> Todos os Produtos</a
+                    >
+                  </li>
+                  <li>
+                    <hr class="dropdown-divider" />
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{% url 'pagina_produtos' %}#cat-racao"
+                      ><i class="bi bi-egg-fried"></i> Rações e Petiscos</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{% url 'pagina_produtos' %}#cat-brinquedos"
+                      ><i class="bi bi-controller"></i> Brinquedos</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{% url 'pagina_produtos' %}#cat-acessorios"
+                      ><i class="bi bi-house-heart"></i> Acessórios e Camas</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{% url 'pagina_produtos' %}#cat-saude"
+                      ><i class="bi bi-capsule"></i> Farmácia & Higiene</a
+                    >
+                  </li>
+                </ul>
+              </li>
+
+              <!-- Dropdown Contato -->
+              <li class="nav-item dropdown">
+                <a
+                  class="nav-link dropdown-toggle"
+                  href="#"
+                  id="navbarContato"
+                  role="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  Contato <i class="bi bi-chevron-down"></i>
+                </a>
+                <ul class="dropdown-menu" aria-labelledby="navbarContato">
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{% url 'pagina_contato' %}#formContato"
+                      ><i class="bi bi-envelope-fill"></i> Enviar Mensagem</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{% url 'pagina_contato' %}#formContato"
+                      ><i class="bi bi-telephone-fill"></i> Canais e Horários</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="{% url 'pagina_contato' %}#formContato"
+                      ><i class="bi bi-geo-alt-fill"></i> Onde nos
+                      Localizamos</a
+                    >
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="pt-5 mt-4">
+      <section class="page-header py-5 text-center mb-5">
+        <div class="container">
+          <h1 class="display-4 fw-bold" style="color: var(--primary-blue-dark)">
+            Fale Conosco
+          </h1>
+          <p class="lead text-muted max-width-600 mx-auto">
+            Dúvidas, sugestões ou agendamentos? Escolha o melhor canal ou
+            preencha o formulário abaixo.
+          </p>
+        </div>
+      </section>
+
+      <section class="container mb-5">
+        <div class="row g-4">
+          <!-- Coluna 1: Informações de Contato -->
+          <div class="col-lg-5">
+            <div class="contact-info-card">
+              <h3 class="fw-bold mb-4" style="color: var(--primary-blue-dark)">
+                Canais de Atendimento
+              </h3>
+              <p class="text-muted mb-4">
+                Nossa equipe está pronta para responder o mais rápido possível
+                dentro dos horários de atendimento.
+              </p>
+
+              <div class="info-item">
+                <div class="info-icon"><i class="bi bi-geo-alt-fill"></i></div>
+                <div class="info-details">
+                  <h5>Nosso Endereço</h5>
+                  <p class="text-muted m-0">
+                    Av. dos Pets, 123 — Bairro dos Mimos<br />São Paulo - SP,
+                    CEP 01234-567
+                  </p>
+                </div>
+              </div>
+
+              <div class="info-item">
+                <div class="info-icon">
+                  <i class="bi bi-telephone-fill"></i>
+                </div>
+                <div class="info-details">
+                  <h5>Telefones / WhatsApp</h5>
+                  <p class="text-muted m-0">
+                    Geral: (11) 5555-5555<br />WhatsApp: (11) 99999-9999
+                  </p>
+                </div>
+              </div>
+
+              <div class="info-item">
+                <div class="info-icon"><i class="bi bi-envelope-fill"></i></div>
+                <div class="info-details">
+                  <h5>E-mail Corporativo</h5>
+                  <p class="text-muted m-0">
+                    atendimento@petmimos.com.br<br />parcerias@petmimos.com.br
+                  </p>
+                </div>
+              </div>
+
+              <div class="info-item">
+                <div class="info-icon"><i class="bi bi-clock-fill"></i></div>
+                <div class="info-details">
+                  <h5>Horários de Funcionamento</h5>
+                  <p class="text-muted m-0">
+                    <strong>Petshop e Estética:</strong> Seg a Sáb: 8h às 19h<br />
+                    <span class="text-danger fw-bold"
+                      >Clínica Veterinária:</span
+                    >
+                    Plantão 24 horas
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Coluna 2: Formulário de Mensagem -->
+          <div class="col-lg-7">
+            <div class="contact-form-container">
+              <h3 class="fw-bold mb-4" style="color: var(--primary-blue-dark)">
+                Envie uma Mensagem
+              </h3>
+
+              <form
+                class="row g-3 needs-validation"
+                novalidate
+                id="formContato"
+              >
+                <div class="col-md-6">
+                  <label for="nomeContato" class="form-label fw-semibold"
+                    >Seu Nome *</label
+                  >
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="nomeContato"
+                    placeholder="Nome completo"
+                    required
+                  />
+                  <div class="invalid-feedback">
+                    Por favor, insira o seu nome.
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="emailContato" class="form-label fw-semibold"
+                    >Seu E-mail *</label
+                  >
+                  <input
+                    type="email"
+                    class="form-control"
+                    id="emailContato"
+                    placeholder="seuemail@exemplo.com"
+                    required
+                  />
+                  <div class="invalid-feedback">Insira um e-mail válido.</div>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="telContato" class="form-label fw-semibold"
+                    >Telefone / WhatsApp</label
+                  >
+                  <input
+                    type="tel"
+                    class="form-control"
+                    id="telContato"
+                    placeholder="(11) 99999-9999"
+                  />
+                </div>
+
+                <div class="col-md-6">
+                  <label for="assuntoContato" class="form-label fw-semibold"
+                    >Assunto *</label
+                  >
+                  <select class="form-select" id="assuntoContato" required>
+                    <option value="" selected disabled>
+                      Escolha uma opção...
+                    </option>
+                    <option value="agendamento">Agendamento de Serviços</option>
+                    <option value="duvida">Dúvidas Gerais</option>
+                    <option value="reclamacao">Sugestões ou Reclamações</option>
+                    <option value="parceria">Parcerias Comerciais</option>
+                  </select>
+                  <div class="invalid-feedback">
+                    Selecione o assunto da sua mensagem.
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <label for="msgContato" class="form-label fw-semibold"
+                    >Mensagem *</label
+                  >
+                  <textarea
+                    class="form-control"
+                    id="msgContato"
+                    rows="5"
+                    placeholder="Escreva aqui detalhadamente o que você precisa..."
+                    required
+                  ></textarea>
+                  <div class="invalid-feedback">
+                    Escreva o conteúdo da sua mensagem.
+                  </div>
+                </div>
+
+                <div class="col-12 mt-4">
+                  <button
+                    type="submit"
+                    class="btn btn-custom w-100 py-2.5 fs-5"
+                  >
+                    <i class="bi bi-send-fill me-2"></i> Enviar Mensagem
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="container mb-5">
+        <div class="map-section">
+          <h3
+            class="text-center mb-2 fw-bold"
+            style="color: var(--primary-blue-dark)"
+          >
+            Onde nos Localizamos
+          </h3>
+          <p class="text-center text-muted mb-4">
+            Venha nos visitar! Estacionamento gratuito com manobrista no local
+            para o seu conforto.
+          </p>
+
+          <div class="map-wrapper">
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3657.197525381148!2d-46.658869123772274!3d-23.561349661192803!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94ce59c8da0aa315%3A0xd59f9431f2c9776a!2sAv.%20Paulista%20-%20S%C3%A3o%20Paulo%2C%20SP!5e0!3m2!1spt-BR!2sbr!4v1710000000000!5m2!1spt-BR!2sbr"
+              width="100%"
+              height="450"
+              style="border: 0"
+              allowfullscreen=""
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              title="Mapa de localização da PetMimos"
+            >
+            </iframe>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="row g-4">
+          <div class="col-md-4">
+            <h5><i class="bi bi-heart-fill"></i> PetMimos</h5>
+            <p>
+              Oferecendo amor e cuidado para seu melhor amigo desde 2014. Nossa
+              paixão é ver pets felizes e saudáveis.
+            </p>
+            <div class="social-icons">
+              <a
+                href="https://www.facebook.com/share/p/1D76FcXmCZ/"
+                aria-label="Facebook"
+                ><i class="bi bi-facebook"></i
+              ></a>
+              <a
+                href="https://www.instagram.com/petmimos2026?igsh=MWV2bWdubnNhZnE4cA=="
+                aria-label="Instagram"
+                ><i class="bi bi-instagram"></i
+              ></a>
+              <a href="#" aria-label="WhatsApp"
+                ><i class="bi bi-whatsapp"></i
+              ></a>
+              <a
+                href="https://youtube.com/@petmimos-v2l?si=Le0rfvwV8EDXUbek"
+                aria-label="YouTube"
+                ><i class="bi bi-youtube"></i
+              ></a>
+            </div>
+          </div>
+
+          <div class="col-md-2">
+            <h5>Links Rápidos</h5>
+            <ul class="list-unstyled">
+              <li><a href="index.html#home">Home</a></li>
+              <li><a href="servicos.html">Serviços</a></li>
+              <li><a href="index.html#icone-animais">Pets</a></li>
+              <li><a href="index.html#depoimentos">Depoimentos</a></li>
+              <li><a href="index.html#quem-somos">Quem Somos</a></li>
+            </ul>
+          </div>
+
+          <div class="col-md-3">
+            <h5>Contato</h5>
+            <ul class="list-unstyled">
+              <li>
+                <i class="bi bi-geo-alt-fill"></i> Av. dos Pets, 123 - São
+                Paulo, SP
+              </li>
+              <li><i class="bi bi-telephone-fill"></i> (11) 99999-9999</li>
+              <li>
+                <i class="bi bi-envelope-fill"></i> contato@petmimos.com.br
+              </li>
+              <li><i class="bi bi-clock-fill"></i> Seg-Dom: 24 horas</li>
+            </ul>
+          </div>
+
+          <div class="col-md-3">
+            <h5>Newsletter</h5>
+            <p>Receba ofertas exclusivas e dicas para seu pet!</p>
+            <div class="input-group">
+              <input
+                type="email"
+                class="form-control"
+                placeholder="Seu e-mail"
+                aria-label="Seu e-mail para newsletter"
+              />
+              <button class="btn btn-custom" type="button">Assinar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <div class="row">
+            <div class="col-md-6 text-md-start text-center">
+              <p>&copy; 2026 PetMimos - Todos os direitos reservados.</p>
+            </div>
+            <div class="col-md-6 text-md-end text-center">
+              <a href="#">Política de Privacidade</a> |
+              <a href="#">Termos de Uso</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- BOTÃO CHAT FLUTUANTE -->
+    <a
+      href="{% url 'chat' %}"
+      class="chat-button"
+      id="chat-toggle-btn"
+      aria-label="Abrir chat"
+    >
+      <i class="bi bi-chat-dots-fill"></i>
+      <span class="chat-badge" id="chat-badge">1</span>
+    </a>
+
+    <!-- ============================================================
+     MODAL DE CONFIRMAÇÃO
+     ============================================================ -->
+    <div
+      class="modal fade"
+      id="petMimosModal"
+      tabindex="-1"
+      aria-labelledby="petMimosModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold" id="petMimosModalLabel">
+              <i class="bi bi-heart-fill"></i> PetMimos
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Fechar"
+            ></button>
+          </div>
+          <div class="modal-body text-center">
+            <div id="modalIcon"><i class="bi bi-check-circle-fill"></i></div>
+            <p id="modalMessage">Mensagem aqui!</p>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn fw-bold"
+              id="modalButton"
+              data-bs-dismiss="modal"
+            >
+              <i class="bi bi-check-lg"></i> Entendido
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        // ============================================================
+        // FORMULÁRIO DE CONTATO - FEEDBACK BONITO
+        // ============================================================
+        const form = document.getElementById("formContato");
+
+        if (form) {
+          form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            // Verifica se o formulário é válido
+            if (!form.checkValidity()) {
+              form.classList.add("was-validated");
+              mostrarStatusModal(
+                false,
+                "⚠️ Por favor, preencha todos os campos obrigatórios.\n\n" +
+                  "Verifique se todos os campos com * estão preenchidos corretamente.",
+              );
+              return;
+            }
+
+            mostrarStatusModal(
+              true,
+              "✅ Mensagem enviada com sucesso! 🎉<br><br>" +
+                "<strong>📋 O que acontece agora:</strong><br>" +
+                "• Nossa equipe recebeu sua mensagem<br>" +
+                "• Responderemos em até 24h<br>" +
+                "• Você receberá um e-mail de confirmação<br><br>" +
+                "🐾 Agradecemos pelo contato com a PetMimos! ❤️",
+            );
+
+            form.reset();
+            form.classList.remove("was-validated");
+          });
+        }
+
+        // ============================================================
+        // MOSTRAR STATUS MODAL (GLOBAL)
+        // ============================================================
+        window.mostrarStatusModal = function (sucesso, mensagem) {
+          const modalElement = document.getElementById("petMimosModal");
+          if (!modalElement) return;
+
+          const modal = new bootstrap.Modal(modalElement);
+          const icon = document.getElementById("modalIcon");
+          const message = document.getElementById("modalMessage");
+          const button = document.getElementById("modalButton");
+
+          if (sucesso) {
+            icon.innerHTML =
+              '<i class="bi bi-check-circle-fill" style="color: #28a745; font-size: 3.5rem;"></i>';
+            button.style.background = "#28a745";
+            button.style.color = "white";
+          } else {
+            icon.innerHTML =
+              '<i class="bi bi-exclamation-triangle-fill" style="color: #dc3545; font-size: 3.5rem;"></i>';
+            button.style.background = "#dc3545";
+            button.style.color = "white";
+          }
+
+          message.textContent = mensagem;
+          modal.show();
+        };
+      });
+    </script>
+    <script src="{% static 'main.js' %}"></script>
+    <script src="{% static 'auth.js' %}"></script>
+    <script src="{% static 'produtos.js' %}"></script>
+  </body>
+</html>

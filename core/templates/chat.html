@@ -1,0 +1,1320 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta
+      name="description"
+      content="Converse com a PetMimos - Atendimento inteligente para você e seu pet."
+    />
+    <meta name="author" content="PetMimos" />
+    <meta name="robots" content="index, follow" />
+    <meta name="csrf-token" content="{{ csrf_token }}" />
+
+    <title>Chat PetMimos | Atendimento Inteligente</title>
+    <link rel="stylesheet" href="{% static 'css/modal.css' %}" />
+
+    <!-- Bootstrap Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --primary-blue: #1e5f8e;
+        --primary-blue-dark: #144a6e;
+        --primary-blue-light: #e8f4fd;
+        --secondary-yellow: #f5a623;
+        --secondary-yellow-dark: #e09112;
+        --secondary-yellow-light: #fff8e7;
+        --text-dark: #2c3e50;
+        --text-light: #ffffff;
+        --gray-bg: #f9f9f9;
+        --success-green: #28a745;
+        --transition-default: all 0.3s ease;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background: #ffe216;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .navbar {
+        background: linear-gradient(
+          135deg,
+          var(--primary-blue) 0%,
+          var(--primary-blue-dark) 100%
+        ) !important;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        padding: 0.6rem 0;
+        flex-shrink: 0;
+        position: sticky;
+        top: 0;
+        z-index: 1050;
+      }
+      /* ============================================================
+   BOTÕES DO CHATBOT - ESTILO PROFISSIONAL
+   ============================================================ */
+
+      /* Container dos botões */
+      .quick-replies {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+        padding: 8px 0;
+      }
+
+      /* Estilo base dos botões */
+      .quick-reply-btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-width: 140px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Botão Confirmar (Verde) */
+      .quick-reply-btn.confirmar-btn {
+        background: linear-gradient(135deg, #28a745, #1e7e34);
+        color: white;
+        border: 2px solid #28a745;
+      }
+
+      .quick-reply-btn.confirmar-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        background: linear-gradient(135deg, #34ce57, #28a745);
+      }
+
+      .quick-reply-btn.confirmar-btn:active {
+        transform: translateY(0px);
+        box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+      }
+
+      /* Botão Cancelar (Vermelho) */
+      .quick-reply-btn.cancelar-btn {
+        background: linear-gradient(135deg, #dc3545, #b02a37);
+        color: white;
+        border: 2px solid #dc3545;
+      }
+
+      .quick-reply-btn.cancelar-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+        background: linear-gradient(135deg, #e74c5e, #dc3545);
+      }
+
+      .quick-reply-btn.cancelar-btn:active {
+        transform: translateY(0px);
+        box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
+      }
+
+      /* Botão desabilitado (loading) */
+      .quick-reply-btn:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none !important;
+      }
+
+      .quick-reply-btn:disabled:hover {
+        transform: none !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+      }
+
+      /* Efeito de loading (spinner) */
+      .quick-reply-btn.loading {
+        pointer-events: none;
+      }
+
+      .quick-reply-btn.loading::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: translate(-50%, -50%) rotate(360deg);
+        }
+      }
+
+      /* Ícones dentro dos botões */
+      .quick-reply-btn i {
+        font-size: 1.1rem;
+        margin-right: 4px;
+      }
+
+      /* Responsivo */
+      @media (max-width: 576px) {
+        .quick-replies {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .quick-reply-btn {
+          width: 100%;
+          padding: 14px 20px;
+          font-size: 1rem;
+          min-width: unset;
+          justify-content: center;
+        }
+      }
+
+      /* Efeito de brilho nos botões */
+      .quick-reply-btn::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(
+          circle,
+          rgba(255, 255, 255, 0.1) 0%,
+          transparent 60%
+        );
+        opacity: 0;
+        transition: opacity 0.5s ease;
+      }
+
+      .quick-reply-btn:hover::before {
+        opacity: 1;
+      }
+
+      /* Animação de entrada dos botões */
+      .quick-replies .quick-reply-btn {
+        animation: fadeInUp 0.4s ease both;
+      }
+
+      .quick-replies .quick-reply-btn:nth-child(1) {
+        animation-delay: 0.1s;
+      }
+      .quick-replies .quick-reply-btn:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .quick-replies .quick-reply-btn:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(15px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .navbar-brand {
+        color: var(--secondary-yellow) !important;
+        font-size: 1.3rem;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        text-decoration: none;
+      }
+
+      .navbar-brand i {
+        font-size: 1.1rem;
+      }
+
+      .btn-custom {
+        background: var(--secondary-yellow);
+        color: var(--primary-blue-dark);
+        border: none;
+        padding: 0.3rem 1rem;
+        border-radius: 25px;
+        font-weight: 600;
+        transition: var(--transition-default);
+        font-size: 0.85rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .btn-custom:hover {
+        background: var(--secondary-yellow-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(245, 166, 35, 0.3);
+        color: white;
+      }
+
+      .chat-container {
+        flex: 1;
+        padding: 0.75rem;
+        display: flex;
+        align-items: stretch;
+        min-height: 0;
+      }
+
+      .chat-wrapper {
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 900px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        max-height: calc(100vh - 80px);
+        height: calc(100vh - 80px);
+      }
+
+      .chat-header {
+        background: linear-gradient(
+          135deg,
+          var(--primary-blue) 0%,
+          var(--primary-blue-dark) 100%
+        );
+        padding: 0.9rem 1.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 3px solid var(--secondary-yellow);
+        flex-shrink: 0;
+      }
+
+      .chat-header-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .chat-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--secondary-yellow);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        color: var(--primary-blue-dark);
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .chat-header h5 {
+        color: white;
+        margin: 0;
+        font-weight: 700;
+        font-size: 1rem;
+        white-space: nowrap;
+      }
+
+      .chat-header small {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.7rem;
+        display: block;
+      }
+
+      .chat-status {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: #4ade80;
+        font-size: 0.75rem;
+        flex-shrink: 0;
+      }
+
+      .chat-status .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #4ade80;
+        animation: pulse-dot 1.5s infinite;
+      }
+
+      @keyframes pulse-dot {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+
+        50% {
+          opacity: 0.5;
+          transform: scale(0.8);
+        }
+      }
+
+      .chat-messages {
+        flex: 1;
+        padding: 1rem;
+        overflow-y: auto;
+        background: #f8faff;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 0;
+      }
+
+      .chat-messages::-webkit-scrollbar {
+        width: 4px;
+      }
+      .chat-messages::-webkit-scrollbar-track {
+        background: #eef2f7;
+        border-radius: 10px;
+      }
+      .chat-messages::-webkit-scrollbar-thumb {
+        background: var(--primary-blue);
+        border-radius: 10px;
+      }
+
+      .message {
+        max-width: 85%;
+        padding: 10px 14px;
+        border-radius: 16px;
+        font-size: 0.9rem;
+        line-height: 1.5;
+        animation: messageIn 0.3s ease;
+        word-wrap: break-word;
+      }
+
+      @keyframes messageIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .message-bot {
+        align-self: flex-start;
+        background: white;
+        color: var(--text-dark);
+        border-bottom-left-radius: 4px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      }
+
+      .message-bot .message-time {
+        color: #999;
+        font-size: 0.65rem;
+        margin-top: 4px;
+        display: block;
+      }
+
+      .message-user {
+        align-self: flex-end;
+        background: linear-gradient(
+          135deg,
+          var(--primary-blue) 0%,
+          var(--primary-blue-dark) 100%
+        );
+        color: white;
+        border-bottom-right-radius: 4px;
+      }
+
+      .message-user .message-time {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.65rem;
+        margin-top: 4px;
+        display: block;
+        text-align: right;
+      }
+
+      .quick-replies {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 6px;
+      }
+
+      .quick-reply-btn {
+        background: var(--primary-blue-light);
+        color: var(--primary-blue);
+        border: 2px solid var(--primary-blue-light);
+        border-radius: 20px;
+        padding: 5px 14px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: var(--transition-default);
+        white-space: nowrap;
+      }
+
+      .quick-reply-btn:hover {
+        background: var(--primary-blue);
+        color: white;
+        border-color: var(--primary-blue);
+        transform: translateY(-2px);
+      }
+
+      .chat-input-area {
+        padding: 0.75rem 1rem;
+        background: white;
+        border-top: 1px solid #eef2f7;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-shrink: 0;
+      }
+
+      .chat-input-area input {
+        flex: 1;
+        border: 2px solid #eef2f7;
+        border-radius: 25px;
+        padding: 8px 16px;
+        font-size: 0.9rem;
+        font-family: "Inter", sans-serif;
+        transition: var(--transition-default);
+        outline: none;
+        min-width: 0;
+      }
+
+      .chat-input-area input:focus {
+        border-color: var(--primary-blue);
+        box-shadow: 0 0 0 4px rgba(30, 95, 142, 0.1);
+      }
+
+      .chat-input-area input:disabled {
+        opacity: 0.6;
+      }
+
+      .chat-input-area button {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: none;
+        background: linear-gradient(
+          135deg,
+          var(--secondary-yellow) 0%,
+          var(--secondary-yellow-dark) 100%
+        );
+        color: var(--primary-blue-dark);
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: var(--transition-default);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .chat-input-area button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 16px rgba(245, 166, 35, 0.3);
+      }
+
+      .chat-input-area button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .typing-indicator {
+        align-self: flex-start;
+        background: white;
+        border-radius: 16px;
+        padding: 10px 14px;
+        display: none;
+        align-items: center;
+        gap: 5px;
+        border-bottom-left-radius: 4px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      }
+
+      .typing-indicator.show {
+        display: flex;
+      }
+
+      .typing-indicator span {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #999;
+        animation: typing 1.4s infinite both;
+      }
+
+      .typing-indicator span:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .typing-indicator span:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+
+      @keyframes typing {
+        0%,
+        80%,
+        100% {
+          transform: scale(0.6);
+          opacity: 0.4;
+        }
+
+        40% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .error-badge {
+        background: #fee2e2;
+        color: #dc2626;
+        padding: 6px 14px;
+        border-radius: 10px;
+        font-size: 0.75rem;
+        display: none;
+        align-items: center;
+        gap: 6px;
+        margin: 4px 0;
+        flex-shrink: 0;
+      }
+
+      .error-badge.show {
+        display: flex;
+      }
+
+      .btn-send.loading {
+        opacity: 0.6;
+        pointer-events: none;
+      }
+
+      .btn-send.loading i {
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (max-width: 576px) {
+        .chat-wrapper {
+          border-radius: 16px;
+          height: calc(100vh - 70px);
+          max-height: calc(100vh - 70px);
+        }
+        .chat-container {
+          padding: 0.5rem;
+        }
+        .chat-header {
+          padding: 0.6rem 0.8rem;
+        }
+        .chat-header h5 {
+          font-size: 0.85rem;
+        }
+        .chat-header small {
+          font-size: 0.6rem;
+        }
+        .chat-avatar {
+          width: 34px;
+          height: 34px;
+          font-size: 1rem;
+        }
+        .chat-status {
+          font-size: 0.65rem;
+        }
+        .chat-messages {
+          padding: 0.75rem;
+          gap: 8px;
+        }
+        .message {
+          max-width: 90%;
+          padding: 8px 12px;
+          font-size: 0.82rem;
+          border-radius: 14px;
+        }
+        .quick-reply-btn {
+          font-size: 0.7rem;
+          padding: 4px 10px;
+        }
+        .chat-input-area {
+          padding: 0.5rem 0.75rem;
+          gap: 6px;
+        }
+        .chat-input-area input {
+          padding: 6px 12px;
+          font-size: 0.82rem;
+          border-radius: 20px;
+        }
+        .chat-input-area button {
+          width: 38px;
+          height: 38px;
+          font-size: 1rem;
+        }
+        .navbar-brand {
+          font-size: 1.1rem;
+        }
+        .btn-custom {
+          font-size: 0.75rem;
+          padding: 0.25rem 0.8rem;
+        }
+        .error-badge {
+          font-size: 0.65rem;
+          padding: 4px 10px;
+        }
+        .typing-indicator {
+          padding: 8px 12px;
+        }
+        .typing-indicator span {
+          width: 6px;
+          height: 6px;
+        }
+      }
+
+      @media (min-width: 577px) and (max-width: 768px) {
+        .chat-wrapper {
+          border-radius: 20px;
+          height: calc(100vh - 80px);
+          max-height: calc(100vh - 80px);
+        }
+        .chat-container {
+          padding: 0.75rem;
+        }
+        .chat-header h5 {
+          font-size: 0.95rem;
+        }
+        .message {
+          max-width: 85%;
+          font-size: 0.88rem;
+        }
+        .chat-input-area input {
+          font-size: 0.88rem;
+        }
+      }
+
+      @media (min-width: 769px) {
+        .chat-wrapper {
+          max-height: 700px;
+          height: 80vh;
+          border-radius: 30px;
+        }
+        .chat-container {
+          padding: 1.5rem;
+        }
+        .chat-header {
+          padding: 1.2rem 1.5rem;
+        }
+        .chat-header h5 {
+          font-size: 1.05rem;
+        }
+        .chat-messages {
+          padding: 1.5rem;
+          gap: 12px;
+        }
+        .message {
+          max-width: 75%;
+          padding: 12px 18px;
+          font-size: 0.95rem;
+        }
+        .chat-input-area {
+          padding: 1rem 1.5rem;
+        }
+        .chat-input-area input {
+          padding: 10px 20px;
+          font-size: 0.95rem;
+        }
+        .chat-input-area button {
+          width: 48px;
+          height: 48px;
+          font-size: 1.3rem;
+        }
+        .navbar-brand {
+          font-size: 1.5rem;
+        }
+        .btn-custom {
+          font-size: 0.9rem;
+          padding: 0.4rem 1.2rem;
+        }
+        .quick-reply-btn {
+          font-size: 0.85rem;
+          padding: 6px 16px;
+        }
+        .chat-avatar {
+          width: 45px;
+          height: 45px;
+          font-size: 1.5rem;
+        }
+      }
+
+      @media (min-width: 1200px) {
+        .chat-wrapper {
+          max-width: 900px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <nav class="navbar navbar-expand-lg">
+        <div class="container">
+          <a class="navbar-brand" href="{% url 'home' %}">
+            <i class="bi bi-heart-fill"></i> PetMimos 🐾
+          </a>
+          <div>
+            <a href="{% url 'home' %}" class="btn-custom">
+              <i class="bi bi-arrow-left"></i> Voltar
+            </a>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <div class="chat-container">
+      <div class="chat-wrapper">
+        <div class="chat-header">
+          <div class="chat-header-info">
+            <div class="chat-avatar">🐾</div>
+            <div>
+              <h5>PetMimos Assistente</h5>
+              <small>Atendimento 24h com IA</small>
+            </div>
+          </div>
+          <div class="chat-status">
+            <span class="dot"></span>
+            <span id="statusText">Online</span>
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <div class="message message-bot">
+            🐾 Olá! Sou o assistente da PetMimos.<br />
+            Como posso ajudar você e seu pet hoje?
+            <span class="message-time">Agora</span>
+          </div>
+
+          <div class="quick-replies" id="quickReplies">
+            <button class="quick-reply-btn" data-msg="Quero agendar um banho">
+              🛁 Agendar Banho
+            </button>
+            <button
+              class="quick-reply-btn"
+              data-msg="Quero agendar uma consulta"
+            >
+              🏥 Consulta Veterinária
+            </button>
+            <button class="quick-reply-btn" data-msg="Quero comprar produtos">
+              🛒 Comprar Produtos
+            </button>
+            <button class="quick-reply-btn" data-msg="Quero saber os preços">
+              💰 Preços e Planos
+            </button>
+          </div>
+        </div>
+
+        <div class="error-badge" id="errorBadge">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <span id="errorMessage">Erro ao processar mensagem</span>
+        </div>
+
+        <div class="typing-indicator" id="typingIndicator">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+
+        <div class="chat-input-area">
+          <input
+            type="text"
+            id="chatInput"
+            placeholder="Digite sua mensagem..."
+          />
+          <button id="sendBtn" class="btn-send">
+            <i class="bi bi-send-fill"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const messagesContainer = document.getElementById("chatMessages");
+        const input = document.getElementById("chatInput");
+        const sendBtn = document.getElementById("sendBtn");
+        const quickReplies = document.querySelectorAll(".quick-reply-btn");
+        const typingIndicator = document.getElementById("typingIndicator");
+        const errorBadge = document.getElementById("errorBadge");
+        const errorMessage = document.getElementById("errorMessage");
+        const statusText = document.getElementById("statusText");
+
+        let isProcessing = false;
+        let conversationHistory = [];
+
+        function getCsrfToken() {
+          const meta = document.querySelector('meta[name="csrf-token"]');
+          return meta ? meta.getAttribute("content") : "";
+        }
+
+        // ============================================================
+        // CONFIRMAR AGENDAMENTO NO BANCO - CORRIGIDO
+        // ============================================================
+        async function confirmarAgendamento(
+          servico,
+          petNome,
+          data,
+          hora,
+          porte,
+        ) {
+          console.log(" ===== CONFIRMAR AGENDAMENTO =====");
+          console.log(" Serviço:", servico);
+          console.log(" Pet:", petNome);
+          console.log(" Data:", data);
+          console.log(" Hora:", hora);
+          console.log(" Porte:", porte);
+
+          // 🔥 VERIFICA SE ESTÁ LOGADO
+          const token =
+            localStorage.getItem("token") ||
+            localStorage.getItem("usuario_logado");
+          const logoutBtn = document.getElementById("logoutBtn");
+
+          if (!token && !logoutBtn) {
+            console.warn("⚠️ Usuário não está logado!");
+            addMessage(
+              "🔒 Você precisa estar logado para confirmar um agendamento!\n\nFaça login e tente novamente. 🐾",
+              "bot",
+            );
+            return;
+          }
+
+          // 🔥 MOSTRA MENSAGEM DE PROCESSANDO
+          const mensagemProcessando =
+            " Confirmando agendamento... Aguarde um momento. 🐾";
+          addMessage(mensagemProcessando, "bot");
+
+          try {
+            const csrfToken =
+              document
+                .querySelector('meta[name="csrf-token"]')
+                ?.getAttribute("content") || "";
+            console.log(
+              " CSRF Token:",
+              csrfToken ? "✅ Encontrado" : "❌ Não encontrado",
+            );
+
+            const response = await fetch("/api/confirmar/", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": csrfToken,
+              },
+              body: JSON.stringify({
+                servico: servico,
+                pet_nome: petNome,
+                data: data,
+                hora: hora,
+                porte: porte,
+              }),
+            });
+
+            console.log("📥 Status da resposta:", response.status);
+
+            let resultado;
+            try {
+              resultado = await response.json();
+            } catch (e) {
+              console.error("❌ Erro ao parsear JSON:", e);
+              removeUltimaMensagemBot();
+              addMessage(
+                "⚠️ Erro no servidor. Tente novamente mais tarde. 🐾",
+                "bot",
+              );
+              return;
+            }
+
+            console.log(" Resposta do servidor:", resultado);
+
+            removeUltimaMensagemBot();
+
+            if (response.ok && resultado.success) {
+              addMessage(resultado.response, "bot");
+            } else {
+              const mensagemErro =
+                resultado.response ||
+                resultado.detail ||
+                "Erro desconhecido. Tente novamente.";
+              addMessage("❌ " + mensagemErro, "bot");
+            }
+          } catch (error) {
+            console.error("❌ Erro na requisição:", error);
+            removeUltimaMensagemBot();
+            addMessage(
+              "⚠️ Erro ao conectar ao servidor. Verifique sua conexão e tente novamente! 🐾",
+              "bot",
+            );
+          }
+        }
+
+        // ============================================================
+        // REMOVER ÚLTIMA MENSAGEM DO BOT
+        // ============================================================
+        function removeUltimaMensagemBot() {
+          const messages = document.querySelectorAll(".message-bot");
+          if (messages.length > 0) {
+            const lastMessage = messages[messages.length - 1];
+            if (
+              lastMessage.textContent.includes("⏳ Confirmando agendamento")
+            ) {
+              lastMessage.remove();
+            }
+          }
+        }
+
+        // ============================================================
+        // MOSTRAR QUICK REPLIES
+        // ============================================================
+        function mostrarQuickReplies() {
+          const container = document.getElementById("quickReplies");
+          if (container) {
+            container.style.display = "flex";
+          }
+        }
+
+        // ============================================================
+        // PROCESSAR MENSAGENS ESPECIAIS (CONFIRMAR/CANCELAR)
+        // ============================================================
+        function processarMensagemEspecial(message) {
+          console.log(" Mensagem especial recebida:", message);
+
+          if (
+            message.startsWith("CONFIRMAR_BANHO") ||
+            message.startsWith("CONFIRMAR_CONSULTA") ||
+            message.startsWith("CONFIRMAR_HOTEL")
+          ) {
+            const partes = message.split("|");
+            console.log(" Partes:", partes);
+
+            const servico = partes[0].replace("CONFIRMAR_", "").toLowerCase();
+            const petNome = partes[1] || "Pet";
+            const data = partes[2] || "";
+            const hora = partes[3] || "";
+            const porte = partes[4] || "Médio";
+
+            console.log(" Confirmando:", {
+              servico,
+              petNome,
+              data,
+              hora,
+              porte,
+            });
+
+            confirmarAgendamento(servico, petNome, data, hora, porte);
+            return true;
+          }
+
+          if (message === "CANCELAR") {
+            addMessage(
+              "❌ Agendamento cancelado.\n\nSe precisar de ajuda, estou aqui! 🐾",
+              "bot",
+            );
+            mostrarQuickReplies();
+            return true;
+          }
+
+          return false;
+        }
+
+        // ============================================================
+        // 🔥 CAPTURAR CLIQUE EM BOTÕES DINÂMICOS (DELEGATION)
+        // ============================================================
+        document.addEventListener("click", function (e) {
+          const btn = e.target.closest(".quick-reply-btn");
+          if (!btn) return;
+
+          const message = btn.getAttribute("data-msg");
+          if (!message) return;
+
+          console.log("🖱️ Botão clicado:", message);
+
+          if (processarMensagemEspecial) {
+            processarMensagemEspecial(message);
+          } else {
+            console.error(
+              "❌ Função processarMensagemEspecial não encontrada!",
+            );
+          }
+        });
+
+        // ============================================================
+        // ENVIAR MENSAGEM PARA API
+        // ============================================================
+        async function sendMessageToApi(message) {
+          try {
+            const response = await fetch("/api/chat/", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": getCsrfToken(),
+              },
+              body: JSON.stringify({
+                message: message,
+                history: conversationHistory,
+              }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+              throw new Error(data.error || "Erro na API");
+            }
+
+            return data;
+          } catch (error) {
+            console.error("❌ Erro na API:", error);
+            throw error;
+          }
+        }
+
+        // ============================================================
+        // ENVIAR MENSAGEM (PRINCIPAL)
+        // ============================================================
+        async function sendMessage(message) {
+          if (!message || message.trim() === "" || isProcessing) return;
+
+          if (processarMensagemEspecial(message)) {
+            return;
+          }
+
+          isProcessing = true;
+          input.disabled = true;
+          sendBtn.disabled = true;
+          sendBtn.classList.add("loading");
+          statusText.textContent = "Digitando...";
+
+          addMessage(message, "user");
+          input.value = "";
+
+          const quickRepliesContainer = document.getElementById("quickReplies");
+          if (quickRepliesContainer) {
+            quickRepliesContainer.style.display = "none";
+          }
+
+          showTyping();
+
+          try {
+            const result = await sendMessageToApi(message);
+
+            if (result.history) {
+              conversationHistory = result.history;
+            }
+
+            hideTyping();
+            errorBadge.classList.remove("show");
+            addMessage(result.response, "bot");
+          } catch (error) {
+            hideTyping();
+            showError(
+              "Ops! Tive um problema. Tente novamente ou fale pelo WhatsApp (11) 99999-9999",
+            );
+            addMessage(
+              "🐾 Desculpe, estou com um pequeno problema técnico. Pode tentar novamente ou falar conosco pelo WhatsApp (11) 99999-9999. ❤️",
+              "bot",
+            );
+          } finally {
+            isProcessing = false;
+            input.disabled = false;
+            sendBtn.disabled = false;
+            sendBtn.classList.remove("loading");
+            input.focus();
+            statusText.textContent = "Online";
+          }
+        }
+
+        // ============================================================
+        // ADICIONAR MENSAGEM
+        // ============================================================
+        function addMessage(text, sender) {
+          var messageDiv = document.createElement("div");
+          messageDiv.className = "message message-" + sender;
+
+          var formattedText = text.replace(/\n/g, "<br>");
+          messageDiv.innerHTML = formattedText;
+
+          var timeSpan = document.createElement("span");
+          timeSpan.className = "message-time";
+          var now = new Date();
+          timeSpan.textContent = now.toLocaleTimeString("pt-BR", {
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+          messageDiv.appendChild(timeSpan);
+
+          messagesContainer.appendChild(messageDiv);
+          scrollToBottom();
+        }
+
+        function scrollToBottom() {
+          setTimeout(function () {
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+          }, 50);
+        }
+
+        function showTyping() {
+          typingIndicator.classList.add("show");
+          scrollToBottom();
+        }
+
+        function hideTyping() {
+          typingIndicator.classList.remove("show");
+        }
+
+        function showError(msg) {
+          errorMessage.textContent = msg;
+          errorBadge.classList.add("show");
+          setTimeout(function () {
+            errorBadge.classList.remove("show");
+          }, 8000);
+        }
+
+        // ============================================================
+        // EVENTOS
+        // ============================================================
+        sendBtn.addEventListener("click", function () {
+          var message = input.value.trim();
+          if (message) sendMessage(message);
+        });
+
+        input.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            var message = input.value.trim();
+            if (message) sendMessage(message);
+          }
+        });
+
+        quickReplies.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var message = this.getAttribute("data-msg");
+            sendMessage(message);
+          });
+        });
+
+        input.focus();
+        scrollToBottom();
+
+        console.log("🤖 Chatbot IA PetMimos iniciado!");
+      });
+
+      document.addEventListener("click", function (e) {
+        // Botão Confirmar
+        if (e.target.classList.contains("confirmar-btn")) {
+          const dados = JSON.parse(e.target.dataset.dados);
+
+          // Mostra loading
+          const btn = e.target;
+          btn.innerHTML = "⏳ Processando...";
+          btn.disabled = true;
+
+          // 🔥 USA A URL CORRETA
+          fetch("/api/confirmar/", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRFToken": getCsrfToken(),
+            },
+            body: JSON.stringify(dados),
+          })
+            .then((response) => response.json())
+            .then((data) => {
+              if (data.success) {
+                adicionarMensagemChat(
+                  "bot",
+                  data.message || "✅ Agendamento confirmado com sucesso! 🎉",
+                );
+                mostrarStatusModal(
+                  true,
+                  data.message || "✅ Agendamento confirmado!",
+                );
+              } else {
+                adicionarMensagemChat(
+                  "bot",
+                  "❌ " + (data.message || data.error || "Erro ao confirmar."),
+                );
+              }
+            })
+            .catch((error) => {
+              console.error("❌ Erro:", error);
+              adicionarMensagemChat(
+                "bot",
+                "❌ Erro ao confirmar. Tente novamente.",
+              );
+            })
+            .finally(() => {
+              btn.innerHTML = "✅ Confirmado!";
+              btn.disabled = false;
+            });
+        }
+
+        // Botão Cancelar
+        if (e.target.classList.contains("cancelar-btn")) {
+          adicionarMensagemChat(
+            "bot",
+            "❌ Agendamento cancelado. Posso ajudar com mais alguma coisa? 🐾",
+          );
+        }
+      });
+
+      function getCsrfToken() {
+        const meta = document.querySelector('meta[name="csrf-token"]');
+        return meta ? meta.getAttribute("content") : "";
+      }
+
+      function adicionarMensagemChat(remetente, texto) {
+        const chatContainer = document.getElementById("chatMessages");
+        if (chatContainer) {
+          const msgDiv = document.createElement("div");
+          msgDiv.className =
+            remetente === "bot" ? "bot-message" : "user-message";
+          msgDiv.innerHTML = texto.replace(/\n/g, "<br>");
+          chatContainer.appendChild(msgDiv);
+          chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+      }
+    </script>
+
+    <script src="{% static 'main.js' %}"></script>
+    <script src="{% static 'auth.js' %}"></script>
+    <script src="{% static 'produtos.js' %}"></script>
+  </body>
+</html>

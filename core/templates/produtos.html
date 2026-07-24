@@ -1,0 +1,1752 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description"
+    content="PetMimos - Nossa Loja. Encontre rações, brinquedos, acessórios e medicamentos com os melhores preços para o seu pet." />
+  <meta name="keywords"
+    content="petshop produtos, ração cachorro, brinquedos gato, acessórios pet, farmácia veterinária" />
+  <meta name="author" content="PetMimos" />
+  <meta name="robots" content="index, follow" />
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <link rel="stylesheet" href="{% static 'css/modal.css' %}">
+
+  <title>Nossos Produtos | PetMimos</title>
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    :root {
+      --primary-blue: #1e5f8e;
+      --primary-blue-dark: #144a6e;
+      --primary-blue-light: #e8f4fd;
+      --secondary-yellow: #f5a623;
+      --secondary-yellow-dark: #e09112;
+      --secondary-yellow-light: #fff8e7;
+      --text-dark: #2c3e50;
+      --text-light: #ffffff;
+      --gray-bg: #f9f9f9;
+      --success-green: #28a745;
+      --transition-default: all 0.3s ease;
+    }
+
+
+    /* ============================================================
+   MODAL DE COMPRA - CORRIGIDO
+   ============================================================ */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 10000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-container {
+      background: white;
+      border-radius: 24px;
+      max-width: 480px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      animation: modalSlideUp 0.3s ease;
+    }
+
+    @keyframes modalSlideUp {
+      from {
+        transform: translateY(30px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    /* Header do modal de compra */
+    .modal-container .modal-header {
+      background: linear-gradient(135deg, #1e5f8e, #144a6e);
+      padding: 18px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid #f5a623;
+    }
+
+    .modal-container .modal-header h3 {
+      color: white;
+      margin: 0;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-container .modal-header h3 i {
+      color: #f5a623;
+    }
+
+    /* 🔥 BOTÃO X SEM CÍRCULO - CORRIGIDO */
+    .modal-container .modal-close {
+      background: none !important;
+      border: none !important;
+      color: white !important;
+      font-size: 1.5rem !important;
+      cursor: pointer !important;
+      padding: 5px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 36px !important;
+      height: 36px !important;
+      border-radius: 0 !important;
+      transition: transform 0.3s ease !important;
+      box-shadow: none !important;
+      outline: none !important;
+    }
+
+    .modal-container .modal-close:hover {
+      transform: rotate(90deg) !important;
+    }
+
+    .modal-container .modal-close:focus {
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    /* Body do modal */
+    .modal-container .modal-body {
+      padding: 24px;
+    }
+
+    .product-info-modal {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: #e8f4fd;
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .product-info-modal img {
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .product-info-modal .product-name {
+      font-weight: 700;
+      color: #144a6e;
+    }
+
+    .product-info-modal .product-price {
+      color: #e09112;
+      font-weight: 700;
+    }
+
+    /* Quantity */
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8faff;
+      border: 2px solid #eef2f7;
+      border-radius: 12px;
+      padding: 5px;
+    }
+
+    .quantity-control button {
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: white;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #1e5f8e;
+      transition: all 0.2s ease;
+    }
+
+    .quantity-control button:hover {
+      background: #1e5f8e;
+      color: white;
+    }
+
+    .quantity-control input {
+      flex: 1;
+      border: none;
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: 700;
+      background: transparent;
+      outline: none;
+      width: 60px;
+    }
+
+    .order-summary {
+      background: #e8f4fd;
+      padding: 15px 20px;
+      border-radius: 12px;
+      margin: 20px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .order-summary .total-value {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #144a6e;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .modal-actions .btn-cancel {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid #eef2f7;
+      border-radius: 12px;
+      background: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .modal-actions .btn-cancel:hover {
+      background: #f5f5f5;
+    }
+
+    .modal-actions .btn-buy {
+      flex: 2;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: #f5a623;
+      color: #144a6e;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .modal-actions .btn-buy:hover {
+      background: #e09112;
+    }
+
+    .modal-actions .btn-buy.loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .modal-actions .btn-buy.loading i {
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* RESPONSIVO */
+    @media (max-width: 576px) {
+      .modal-container {
+        width: 95%;
+        margin: 10px;
+        border-radius: 16px;
+      }
+
+      .modal-container .modal-header {
+        padding: 14px 16px;
+      }
+
+      .modal-container .modal-header h3 {
+        font-size: 0.95rem;
+      }
+
+      .modal-container .modal-close {
+        font-size: 1.2rem !important;
+        width: 30px !important;
+        height: 30px !important;
+      }
+
+      .modal-container .modal-body {
+        padding: 16px;
+      }
+
+      .product-info-modal {
+        padding: 12px;
+        gap: 10px;
+      }
+
+      .product-info-modal img {
+        width: 50px;
+        height: 50px;
+      }
+
+      .quantity-control button {
+        width: 34px;
+        height: 34px;
+        font-size: 1rem;
+      }
+
+      .quantity-control input {
+        font-size: 1rem;
+        width: 50px;
+      }
+
+      .order-summary {
+        padding: 12px 16px;
+      }
+
+      .order-summary .total-value {
+        font-size: 1.2rem;
+      }
+
+      .modal-actions {
+        flex-direction: column;
+      }
+
+      .modal-actions .btn-cancel,
+      .modal-actions .btn-buy {
+        flex: 1;
+      }
+    }
+
+    .modal-header .btn-close {
+      width: 32px !important;
+      height: 32px !important;
+      opacity: 0.5 !important;
+      transition: opacity 0.3s ease !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      background: transparent url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23000'%3e%3cpath d='M.293.293a1 1 0 011.414 0L8 6.586 14.293.293a1 1 0 111.414 1.414L9.414 8l6.293 6.293a1 1 0 01-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 01-1.414-1.414L6.586 8 .293 1.707a1 1 0 010-1.414z'/%3e%3c/svg%3e") center/14px auto no-repeat !important;
+    }
+
+    .modal-header .btn-close:hover {
+      opacity: 1 !important;
+      transform: rotate(90deg) !important;
+    }
+
+    .modal-body {
+      padding: 30px 28px 20px 28px !important;
+      text-align: center !important;
+    }
+
+    .modal-body #modalIcon {
+      font-size: 3.5rem !important;
+      line-height: 1 !important;
+      margin-bottom: 16px !important;
+    }
+
+    .modal-body #modalIcon i {
+      color: #28a745 !important;
+    }
+
+    .modal-body #modalMessage {
+      color: #2c3e50 !important;
+      font-size: 1.05rem !important;
+      line-height: 1.6 !important;
+      margin-bottom: 0 !important;
+      white-space: pre-line !important;
+    }
+
+    .modal-footer {
+      border-top: none !important;
+      padding: 10px 24px 24px 24px !important;
+      justify-content: center !important;
+    }
+
+    .modal-footer .btn {
+      background: #f5a623 !important;
+      color: #144a6e !important;
+      border: none !important;
+      border-radius: 25px !important;
+      padding: 10px 35px !important;
+      font-weight: 700 !important;
+      font-size: 0.95rem !important;
+      transition: all 0.3s ease !important;
+      min-width: 120px !important;
+    }
+
+    .modal-footer .btn:hover {
+      background: #e09112 !important;
+      transform: translateY(-2px) !important;
+      box-shadow: 0 6px 20px rgba(245, 166, 35, 0.3) !important;
+    }
+
+    .modal-footer .btn i {
+      margin-right: 8px !important;
+    }
+
+    @media (max-width: 576px) {
+      .modal-content {
+        margin: 10px !important;
+        border-radius: 16px !important;
+      }
+
+      .modal-header {
+        padding: 14px 16px !important;
+      }
+
+      .modal-header .modal-title {
+        font-size: 0.95rem !important;
+      }
+
+      .modal-header .modal-title i {
+        font-size: 1.1rem !important;
+      }
+
+      .modal-header .btn-close {
+        width: 28px !important;
+        height: 28px !important;
+        background-size: 12px auto !important;
+      }
+
+      .modal-body {
+        padding: 20px 16px 16px 16px !important;
+      }
+
+      .modal-body #modalIcon {
+        font-size: 2.8rem !important;
+      }
+
+      .modal-body #modalMessage {
+        font-size: 0.9rem !important;
+      }
+
+      .modal-footer {
+        padding: 8px 16px 18px 16px !important;
+      }
+
+      .modal-footer .btn {
+        padding: 8px 24px !important;
+        font-size: 0.85rem !important;
+        min-width: 100px !important;
+      }
+    }
+
+    .modal.fade .modal-dialog {
+      transform: scale(0.9) translateY(20px);
+      transition: all 0.3s ease;
+    }
+
+    .modal.show .modal-dialog {
+      transform: scale(1) translateY(0);
+    }
+
+    /* ============================================================
+       ESTILOS GERAIS
+       ============================================================ */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Inter", sans-serif;
+      background-color: #ffe216;
+      color: var(--text-dark);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    .navbar {
+      background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%) !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      padding: 1rem 0;
+    }
+
+    .navbar-brand {
+      color: var(--secondary-yellow) !important;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      text-decoration: none;
+    }
+
+    .navbar-nav .nav-link {
+      color: var(--text-light) !important;
+      font-weight: 500;
+      margin: 0 0.5rem;
+      transition: var(--transition-default);
+      position: relative;
+    }
+
+    .navbar-nav .nav-link::after {
+      display: none !important;
+    }
+
+    .btn-custom {
+      background: var(--secondary-yellow);
+      color: var(--primary-blue-dark);
+      border: none;
+      padding: 0.5rem 1.5rem;
+      border-radius: 25px;
+      font-weight: 600;
+      transition: var(--transition-default);
+    }
+
+    .btn-custom:hover {
+      background: var(--secondary-yellow-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(245, 166, 35, 0.3);
+      color: white;
+    }
+
+    .page-header {
+      background: white;
+      border-radius: 0 0 30px 30px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .filter-sidebar {
+      background: white;
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .filter-title {
+      color: var(--primary-blue-dark);
+      font-weight: 700;
+      border-bottom: 2px solid var(--primary-blue-light);
+      padding-bottom: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .product-card {
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+      transition: var(--transition-default);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      border: none;
+    }
+
+    .product-card:hover {
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .product-img-wrapper {
+      position: relative;
+      height: 200px;
+      background: #f8f9fa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 1rem;
+    }
+
+    .product-img-wrapper img {
+      max-height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    .product-discount-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--success-green);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 15px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .product-body {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .product-category {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      color: #8c98a5;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .product-name {
+      color: var(--text-dark);
+      font-weight: 600;
+      font-size: 1rem;
+      line-height: 1.4;
+      margin-bottom: 0.5rem;
+      height: 2.8rem;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      line-clamp: 2;
+    }
+
+    .product-rating {
+      color: var(--secondary-yellow);
+      font-size: 0.85rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .price-box {
+      margin-top: auto;
+      margin-bottom: 1rem;
+    }
+
+    .old-price {
+      font-size: 0.85rem;
+      color: #8c98a5;
+      text-decoration: line-through;
+      margin-bottom: 0.1rem;
+    }
+
+    .current-price {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary-blue-dark);
+    }
+
+    .footer {
+      background: linear-gradient(135deg, var(--primary-blue-dark) 0%, #0a3a55 100%);
+      color: white;
+      margin-top: 4rem;
+      padding: 3rem 0 1rem 0;
+    }
+
+    .footer h5 {
+      color: var(--secondary-yellow);
+      margin-bottom: 1.5rem;
+      font-weight: 600;
+    }
+
+    .footer a {
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      transition: var(--transition-default);
+    }
+
+    .footer a:hover {
+      color: var(--secondary-yellow);
+      display: inline-block;
+    }
+
+    .footer .social-icons a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      margin-right: 0.5rem;
+    }
+
+    .footer .social-icons a:hover {
+      background: var(--secondary-yellow);
+      color: var(--primary-blue-dark);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      text-align: center;
+      font-size: 0.875rem;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 10000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-container {
+      background: white;
+      border-radius: 24px;
+      max-width: 450px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8faff;
+      border: 2px solid #eef2f7;
+      border-radius: 12px;
+      padding: 5px;
+    }
+
+    .quantity-control button {
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: white;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #1e5f8e;
+    }
+
+    .quantity-control button:hover {
+      background: #1e5f8e;
+      color: white;
+    }
+
+    .quantity-control input {
+      flex: 1;
+      border: none;
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: 700;
+      background: transparent;
+      outline: none;
+      width: 60px;
+    }
+
+    .stock-info {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: #666;
+    }
+
+    .order-summary {
+      background: #e8f4fd;
+      padding: 15px 20px;
+      border-radius: 12px;
+      margin: 20px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .order-summary .total-value {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #144a6e;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .modal-actions .btn-cancel {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid #eef2f7;
+      border-radius: 12px;
+      background: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-actions .btn-buy {
+      flex: 2;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: #f5a623;
+      color: #144a6e;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .modal-actions .btn-buy:hover {
+      background: #e09112;
+    }
+
+    .modal-actions .btn-buy.loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .modal-actions .btn-buy.loading i {
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .no-products {
+      text-align: center;
+      padding: 60px 20px;
+      background: white;
+      border-radius: 20px;
+      width: 100%;
+    }
+
+    .no-products i {
+      font-size: 4rem;
+      color: var(--primary-blue-light);
+      margin-bottom: 15px;
+    }
+
+    .no-products h4 {
+      color: var(--text-dark);
+      margin-bottom: 10px;
+    }
+
+    .no-products p {
+      color: #888;
+    }
+
+    #catTodos {
+      accent-color: var(--primary-blue);
+    }
+
+    #catTodos+label {
+      font-weight: 700 !important;
+      color: var(--primary-blue) !important;
+    }
+
+    #catTodos+label i {
+      color: var(--secondary-yellow);
+    }
+
+    @media (max-width: 768px) {
+      .modal-content {
+        margin: 10px;
+        border-radius: 16px !important;
+      }
+
+      .modal-header {
+        padding: 14px 16px 0 16px !important;
+      }
+
+      .modal-header .modal-title {
+        font-size: 0.95rem;
+      }
+
+      .modal-header .btn-close {
+        width: 28px;
+        height: 28px;
+        background-size: 10px auto !important;
+      }
+
+      .modal-body {
+        padding: 14px 16px 10px 16px !important;
+      }
+
+      .modal-body #modalIcon {
+        font-size: 3rem;
+      }
+
+      .modal-body #modalMessage {
+        font-size: 0.95rem;
+      }
+
+      .modal-footer {
+        padding: 0 16px 18px 16px !important;
+      }
+
+      .modal-footer .btn {
+        padding: 9px 28px;
+        font-size: 0.9rem;
+        min-width: 100px;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .modal-dialog {
+        margin: 8px !important;
+      }
+
+      .modal-content {
+        margin: 0;
+        border-radius: 14px !important;
+      }
+
+      .modal-header {
+        padding: 12px 14px 0 14px !important;
+      }
+
+      .modal-header .modal-title {
+        font-size: 0.9rem;
+      }
+
+      .modal-header .btn-close {
+        width: 24px;
+        height: 24px;
+        background-size: 9px auto !important;
+        padding: 4px;
+      }
+
+      .modal-body {
+        padding: 12px 14px 8px 14px !important;
+      }
+
+      .modal-body #modalIcon {
+        font-size: 2.5rem;
+        margin-bottom: 6px !important;
+      }
+
+      .modal-body #modalMessage {
+        font-size: 0.9rem;
+      }
+
+      .modal-footer {
+        padding: 0 14px 14px 14px !important;
+      }
+
+      .modal-footer .btn {
+        padding: 8px 20px;
+        font-size: 0.85rem;
+        min-width: 80px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <nav class="navbar navbar-expand-lg fixed-top">
+      <div class="container">
+        <a class="navbar-brand" href="{% url 'home' %}">
+          <i class="bi bi-heart-fill"></i> PetMimos 🐾
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
+          aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Abrir menu de navegação">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+          <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+            <!-- Dropdown Home -->
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" id="navbarHome" role="button" data-bs-toggle="dropdown"
+                aria-expanded="false">
+                Home <i class="bi bi-chevron-down"></i>
+              </a>
+              <ul class="dropdown-menu" aria-labelledby="navbarHome">
+                <li><a class="dropdown-item" href="{% url 'home' %}#home"><i class="bi bi-image"></i> Destaques</a></li>
+                <li><a class="dropdown-item" href="{% url 'home' %}#icone-animais"><i class="bi bi-heart-fill"></i>
+                    Nossos Pets</a></li>
+                <li><a class="dropdown-item" href="{% url 'home' %}#depoimentos"><i class="bi bi-chat-quote-fill"></i>
+                    Depoimentos</a></li>
+                <li><a class="dropdown-item" href="{% url 'home' %}#quem-somos"><i class="bi bi-suit-heart-fill"></i>
+                    Quem Somos</a></li>
+              </ul>
+            </li>
+
+            <!-- Dropdown Serviços -->
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" id="navbarServicos" role="button" data-bs-toggle="dropdown"
+                aria-expanded="false">
+                Serviços <i class="bi bi-chevron-down"></i>
+              </a>
+              <ul class="dropdown-menu" aria-labelledby="navbarServicos">
+                <li><a class="dropdown-item" href="{% url 'pagina_servicos' %}#visao-geral"><i
+                      class="bi bi-star-fill"></i> Todos os Serviços</a></li>
+                <li><a class="dropdown-item" href="{% url 'pagina_servicos' %}#banho-tosa"><i
+                      class="bi bi-scissors"></i> Estética & Higiene</a></li>
+                <li><a class="dropdown-item" href="{% url 'pagina_servicos' %}#veterinaria"><i
+                      class="bi bi-heart-pulse"></i> Clínica Veterinária</a></li>
+                <li><a class="dropdown-item" href="{% url 'pagina_servicos' %}#hotel-creche"><i
+                      class="bi bi-house-heart"></i> Hotel & Creche</a></li>
+                <li>
+                  <hr class="dropdown-divider" />
+                </li>
+                <li><a class="dropdown-item" href="{% url 'pagina_servicos' %}#precos"><i class="bi bi-cash-coin"></i>
+                    Tabela de Preços</a></li>
+                <li><a class="dropdown-item" href="{% url 'pagina_servicos' %}#faq-servicos"><i
+                      class="bi bi-question-circle-fill"></i> Dúvidas Frequentes</a></li>
+              </ul>
+            </li>
+
+            <!-- Dropdown Produtos -->
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" id="navbarProdutos" role="button" data-bs-toggle="dropdown"
+                aria-expanded="false">
+                Produtos <i class="bi bi-chevron-down"></i>
+              </a>
+              <ul class="dropdown-menu" aria-labelledby="navbarProdutos">
+                <li><a class="dropdown-item" href="{% url 'pagina_produtos' %}#vitrine"><i class="bi bi-grid-fill"></i>
+                    Todos os Produtos</a></li>
+                <li>
+                  <hr class="dropdown-divider" />
+                </li>
+                <li><a class="dropdown-item" href="{% url 'pagina_produtos' %}#cat-racao"><i
+                      class="bi bi-egg-fried"></i> Rações e Petiscos</a></li>
+                <li><a class="dropdown-item" href="{% url 'pagina_produtos' %}#cat-brinquedos"><i
+                      class="bi bi-controller"></i> Brinquedos</a></li>
+                <li><a class="dropdown-item" href="{% url 'pagina_produtos' %}#cat-acessorios"><i
+                      class="bi bi-house-heart"></i> Acessórios e Camas</a></li>
+                <li><a class="dropdown-item" href="{% url 'pagina_produtos' %}#cat-saude"><i class="bi bi-capsule"></i>
+                    Farmácia & Higiene</a></li>
+              </ul>
+            </li>
+
+            <!-- Dropdown Contato -->
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" id="navbarContato" role="button" data-bs-toggle="dropdown"
+                aria-expanded="false">
+                Contato <i class="bi bi-chevron-down"></i>
+              </a>
+              <ul class="dropdown-menu" aria-labelledby="navbarContato">
+                <li><a class="dropdown-item" href="{% url 'pagina_contato' %}#formContato"><i
+                      class="bi bi-envelope-fill"></i> Enviar Mensagem</a></li>
+                <li><a class="dropdown-item" href="{% url 'pagina_contato' %}#formContato"><i
+                      class="bi bi-telephone-fill"></i> Canais e Horários</a></li>
+                <li><a class="dropdown-item" href="{% url 'pagina_contato' %}#formContato"><i
+                      class="bi bi-geo-alt-fill"></i> Onde nos Localizamos</a></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="pt-5 mt-4">
+    <section class="page-header py-5 text-center mb-5">
+      <div class="container">
+        <h1 class="display-4 fw-bold" style="color: var(--primary-blue-dark)">
+          Nossa Pet Shop
+        </h1>
+        <p class="lead text-muted max-width-600 mx-auto">
+          As melhores marcas de rações, mimos, brinquedos inovadores e
+          medicamentos para a saúde completa do seu companheiro.
+        </p>
+      </div>
+    </section>
+
+    <section id="vitrine" class="container mb-5">
+      <div class="row g-4">
+        <!-- FILTROS -->
+        <div class="col-lg-3">
+          <div class="filter-sidebar">
+            <h5 class="filter-title"><i class="bi bi-funnel-fill"></i> Filtrar Por</h5>
+
+            <div class="mb-4">
+    <h6 class="fw-bold text-secondary">Categorias</h6>
+    <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" value="" id="catRacao" checked />
+        <label class="form-check-label" for="catRacao">Rações e Petiscos</label>
+    </div>
+    <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" value="" id="catBrinquedos" />
+        <label class="form-check-label" for="catBrinquedos">Brinquedos</label>
+    </div>
+    <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" value="" id="catAcessorios" />
+        <label class="form-check-label" for="catAcessorios">Acessórios e Camas</label>
+    </div>
+    <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" value="" id="catSaude" />
+        <label class="form-check-label" for="catSaude">Farmácia / Higiene</label>
+    </div>
+</div>
+            <hr class="my-3" />
+
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox" value="" id="catTodos" checked
+                style="accent-color: var(--primary-blue)" />
+              <label class="form-check-label" for="catTodos" style="font-weight: 700; color: var(--primary-blue)">
+                <i class="bi bi-grid-fill"></i> Todos os Produtos
+              </label>
+            </div>
+
+            <div class="mb-4">
+              <h6 class="fw-bold text-secondary">Espécie</h6>
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" name="radioAnimal" id="animalTodos" checked />
+                <label class="form-check-label" for="animalTodos">Todos os pets</label>
+              </div>
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" name="radioAnimal" id="animalCaes" />
+                <label class="form-check-label" for="animalCaes">Cachorros</label>
+              </div>
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" name="radioAnimal" id="animalGatos" />
+                <label class="form-check-label" for="animalGatos">Gatos</label>
+              </div>
+            </div>
+
+            <div class="mb-2">
+              <h6 class="fw-bold text-secondary">Faixa de Preço</h6>
+              <input type="range" class="form-range" min="0" max="300" id="rangePreco" />
+              <div class="d-flex justify-content-between size-sm text-muted">
+                <span>R$ 0</span>
+                <span>Até R$ 300</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PRODUTOS -->
+        <div class="col-lg-9">
+          <div
+            class="bg-white rounded-4 p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between shadow-sm gap-3">
+            <span class="text-muted fw-medium">Exibindo 6 produtos encontrados</span>
+            <div class="d-flex align-items-center gap-2">
+              <label for="sortSelect" class="text-nowrap text-muted size-sm">Ordenar por:</label>
+              <select class="form-select form-select-sm" id="sortSelect" style="width: 180px">
+                <option value="relevancia">Mais Relevantes</option>
+                <option value="menor">Menor Preço</option>
+                <option value="maior">Maior Preço</option>
+                <option value="novidade">Novidades</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- GRID DE PRODUTOS -->
+<div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-md-3">
+    <!-- Produto 1 - Ração -->
+    <div class="col">
+        <div class="product-card">
+            <div class="product-img-wrapper">
+                <span class="product-discount-badge">-15%</span>
+                <img src="{% static 'images/racao.PNG' %}" alt="Ração Premium para Cães Adultos" />
+            </div>
+            <div class="product-body">
+                <div class="product-category">Rações</div>
+                <h5 class="product-name">Ração Premium NutriPlus para Cães Adultos Raças Médias - 15kg</h5>
+                <div class="product-rating">
+                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                    <span class="text-muted">(48)</span>
+                </div>
+                <div class="price-box">
+                    <div class="old-price">R$ 189,90</div>
+                    <div class="current-price">R$ 161,40</div>
+                </div>
+                <button class="btn btn-custom w-100 btn-comprar" data-id="1"
+                    data-nome="Ração Premium NutriPlus para Cães Adultos Raças Médias - 15kg" 
+                    data-preco="161.40"
+                    data-estoque="15"
+                    data-imagem="{% static 'images/racao.PNG' %}">
+                    <i class="bi bi-bag-plus"></i> Comprar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Produto 2 - Arranhador -->
+    <div class="col">
+        <div class="product-card">
+            <div class="product-img-wrapper">
+                <img src="https://images.unsplash.com/photo-1545249390-6bdfa286032f?auto=format&fit=crop&w=300&q=80"
+                    alt="Arranhador para Gatos Tower" />
+            </div>
+            <div class="product-body">
+                <div class="product-category">Brinquedos</div>
+                <h5 class="product-name">Arranhador Torre Mimos para Gatos com Playground e Sisal</h5>
+                <div class="product-rating">
+                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i>
+                    <span class="text-muted">(32)</span>
+                </div>
+                <div class="price-box">
+                    <div class="old-price" style="visibility: hidden">R$ 0</div>
+                    <div class="current-price">R$ 119,90</div>
+                </div>
+                <button class="btn btn-custom w-100 btn-comprar" data-id="2"
+                    data-nome="Arranhador Torre Mimos para Gatos com Playground e Sisal" 
+                    data-preco="119.90"
+                    data-estoque="150"
+                    data-imagem="https://images.unsplash.com/photo-1545249390-6bdfa286032f?auto=format&fit=crop&w=300&q=80">
+                    <i class="bi bi-bag-plus"></i> Comprar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Produto 3 - Cama -->
+    <div class="col">
+        <div class="product-card">
+            <div class="product-img-wrapper">
+                <span class="product-discount-badge">Promoção</span>
+                <img src="https://images.unsplash.com/photo-1576201836106-db1758fd1c97?auto=format&fit=crop&w=300&q=80"
+                    alt="Cama Nuvem Ergonômica" />
+            </div>
+            <div class="product-body">
+                <div class="product-category">Acessórios</div>
+                <h5 class="product-name">Cama Nuvem Redonda Impermeável Lavável para Pets - Tamanho G</h5>
+                <div class="product-rating">
+                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star"></i>
+                    <span class="text-muted">(19)</span>
+                </div>
+                <div class="price-box">
+                    <div class="old-price">R$ 149,00</div>
+                    <div class="current-price">R$ 125,00</div>
+                </div>
+                <button class="btn btn-custom w-100 btn-comprar" data-id="3"
+                    data-nome="Cama Nuvem Redonda Impermeável Lavável para Pets" 
+                    data-preco="125.00"
+                    data-estoque="120"
+                    data-imagem="https://images.unsplash.com/photo-1576201836106-db1758fd1c97?auto=format&fit=crop&w=300&q=80">
+                    <i class="bi bi-bag-plus"></i> Comprar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Produto 4 - Mordedor -->
+    <div class="col">
+        <div class="product-card">
+            <div class="product-img-wrapper">
+                <img src="https://images.tcdn.com.br/img/img_prod/573283/brinquedo_osso_mordedor_cachorro_dental_petit_resistente_odontopet_mastigacao_caes_538205_1_49355d7f58157c6a2fedd823df2abdc7_20251002182658.jpg"
+                    alt="Brinquedo Mordedor Osso" />
+            </div>
+            <div class="product-body">
+                <div class="product-category">Brinquedos</div>
+                <h5 class="product-name">Brinquedo Mordedor de Borracha Maciça Atóxica texturizado</h5>
+                <div class="product-rating">
+                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                    <span class="text-muted">(84)</span>
+                </div>
+                <div class="price-box">
+                    <div class="old-price" style="visibility: hidden">R$ 0</div>
+                    <div class="current-price">R$ 34,90</div>
+                </div>
+                <button class="btn btn-custom w-100 btn-comprar" data-id="4"
+                    data-nome="Brinquedo Mordedor de Borracha Maciça Atóxica texturizado" 
+                    data-preco="34.90"
+                    data-estoque="1000"
+                    data-imagem="https://images.tcdn.com.br/img/img_prod/573283/brinquedo_osso_mordedor_cachorro_dental_petit_resistente_odontopet_mastigacao_caes_538205_1_49355d7f58157c6a2fedd823df2abdc7_20251002182658.jpg">
+                    <i class="bi bi-bag-plus"></i> Comprar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Produto 5 - Coleira -->
+    <div class="col">
+        <div class="product-card">
+            <div class="product-img-wrapper">
+                <img src="https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=300&q=80"
+                    alt="Coleira Peitoral Guia" />
+            </div>
+            <div class="product-body">
+                <div class="product-category">Acessórios</div>
+                <h5 class="product-name">Coleira Peitoral Ergonômica Ajustável com Guia de Segurança Antipuxão</h5>
+                <div class="product-rating">
+                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star text-muted"></i>
+                    <span class="text-muted">(12)</span>
+                </div>
+                <div class="price-box">
+                    <div class="old-price" style="visibility: hidden">R$ 0</div>
+                    <div class="current-price">R$ 59,90</div>
+                </div>
+                <button class="btn btn-custom w-100 btn-comprar" data-id="5"
+                    data-nome="Coleira Peitoral Ergonômica Ajustável com Guia de Segurança" 
+                    data-preco="59.90"
+                    data-estoque="50"
+                    data-imagem="https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=300&q=80">
+                    <i class="bi bi-bag-plus"></i> Comprar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Produto 6 - Shampoo -->
+    <div class="col">
+        <div class="product-card">
+            <div class="product-img-wrapper">
+                <span class="product-discount-badge">-5%</span>
+                <img src="https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?auto=format&fit=crop&w=300&q=80"
+                    alt="Shampoo Antipulgas Neutro" />
+            </div>
+            <div class="product-body">
+                <div class="product-category">Farmácia / Higiene</div>
+                <h5 class="product-name">Shampoo Antiparasitário Neutro Mimos Soft Care - 500ml</h5>
+                <div class="product-rating">
+                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i>
+                    <span class="text-muted">(27)</span>
+                </div>
+                <div class="price-box">
+                    <div class="old-price">R$ 42,00</div>
+                    <div class="current-price">R$ 39,90</div>
+                </div>
+                <button class="btn btn-custom w-100 btn-comprar" data-id="6"
+                    data-nome="Shampoo Antiparasitário Neutro Mimos Soft Care - 500ml" 
+                    data-preco="39.90"
+                    data-estoque="80"
+                    data-imagem="https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?auto=format&fit=crop&w=300&q=80">
+                    <i class="bi bi-bag-plus"></i> Comprar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+          <!-- Paginação -->
+          <nav class="mt-5" aria-label="Navegação de páginas de produtos">
+            <ul class="pagination justify-content-center">
+              <li class="page-item disabled"><a class="page-link" href="#" tabindex="-1">Anterior</a></li>
+              <li class="page-item active"><a class="page-link" href="#"
+                  style="background-color: var(--primary-blue); border-color: var(--primary-blue);">1</a></li>
+              <li class="page-item"><a class="page-link" href="#" style="color: var(--primary-blue)">2</a></li>
+              <li class="page-item"><a class="page-link" href="#" style="color: var(--primary-blue)">Próximo</a></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-md-4">
+          <h5><i class="bi bi-heart-fill"></i> PetMimos</h5>
+          <p>Oferecendo amor e cuidado para seu melhor amigo desde 2014. Nossa paixão é ver pets felizes e saudáveis.
+          </p>
+          <div class="social-icons">
+            <a href="https://www.facebook.com/share/p/1D76FcXmCZ/" aria-label="Facebook"><i
+                class="bi bi-facebook"></i></a>
+            <a href="https://www.instagram.com/petmimos2026?igsh=MWV2bWdubnNhZnE4cA==" aria-label="Instagram"><i
+                class="bi bi-instagram"></i></a>
+            <a href="#" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+            <a href="https://youtube.com/@petmimos-v2l?si=Le0rfvwV8EDXUbek" aria-label="YouTube"><i
+                class="bi bi-youtube"></i></a>
+          </div>
+        </div>
+
+        <div class="col-md-2">
+          <h5>Links Rápidos</h5>
+          <ul class="list-unstyled">
+            <li><a href="index.html#home">Home</a></li>
+            <li><a href="servicos.html">Serviços</a></li>
+            <li><a href="index.html#icone-animais">Pets</a></li>
+            <li><a href="index.html#depoimentos">Depoimentos</a></li>
+            <li><a href="index.html#quem-somos">Quem Somos</a></li>
+          </ul>
+        </div>
+
+        <div class="col-md-3">
+          <h5>Contato</h5>
+          <ul class="list-unstyled">
+            <li><i class="bi bi-geo-alt-fill"></i> Av. dos Pets, 123 - São Paulo, SP</li>
+            <li><i class="bi bi-telephone-fill"></i> (11) 99999-9999</li>
+            <li><i class="bi bi-envelope-fill"></i> contato@petmimos.com.br</li>
+            <li><i class="bi bi-clock-fill"></i> Seg-Dom: 24 horas</li>
+          </ul>
+        </div>
+
+        <div class="col-md-3">
+          <h5>Newsletter</h5>
+          <p>Receba ofertas exclusivas e dicas para seu pet!</p>
+          <div class="input-group">
+            <input type="email" class="form-control" placeholder="Seu e-mail" aria-label="Seu e-mail para newsletter" />
+            <button class="btn btn-custom" type="button">Assinar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="row">
+          <div class="col-md-6 text-md-start text-center">
+            <p>&copy; 2026 PetMimos - Todos os direitos reservados.</p>
+          </div>
+          <div class="col-md-6 text-md-end text-center">
+            <a href="#">Política de Privacidade</a> | <a href="#">Termos de Uso</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL DE COMPRA CORRIGIDO -->
+  <div class="modal-overlay" id="compraModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3><i class="bi bi-cart-plus-fill"></i> Confirmar Compra</h3>
+        <button class="modal-close" id="modalCloseBtn">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="product-info-modal">
+          <img src="" alt="Produto" id="modalProductImage" />
+          <div>
+            <div class="product-name" id="modalProductName">Produto</div>
+            <div class="product-price" id="modalProductPrice">R$ 0,00</div>
+          </div>
+        </div>
+
+        <div class="quantity-section">
+          <label style="font-weight: 600; margin-bottom: 8px; display: block">Quantidade</label>
+          <div class="quantity-control">
+            <button id="quantidadeMenos">−</button>
+            <input type="number" id="quantidadeInput" value="1" min="1" />
+            <button id="quantidadeMais">+</button>
+          </div>
+          <div class="stock-info">
+            <span>Estoque: <span id="estoqueDisponivel">10</span> unidades</span>
+          </div>
+        </div>
+
+        <div class="order-summary">
+          <span style="font-weight: 600">Total</span>
+          <span class="total-value" id="totalPedido">R$ 0,00</span>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn-cancel" id="modalCancelBtn">Cancelar</button>
+          <button class="btn-buy" id="modalConfirmBtn">
+            <i class="bi bi-check-circle-fill"></i> Finalizar Compra
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+     MODAL DE CONFIRMAÇÃO (APENAS 1)
+     ============================================================ -->
+  <div class="modal fade" id="petMimosModal" tabindex="-1" aria-labelledby="petMimosModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="petMimosModalLabel">
+            <i class="bi bi-heart-fill"></i> PetMimos
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body text-center">
+          <div id="modalIcon"><i class="bi bi-check-circle-fill"></i></div>
+          <p id="modalMessage">Mensagem aqui!</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn fw-bold" id="modalButton" data-bs-dismiss="modal">
+            <i class="bi bi-check-lg"></i> Entendido
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+ <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const modal = document.getElementById("compraModal");
+  const closeBtn = document.getElementById("modalCloseBtn");
+  const cancelBtn = document.getElementById("modalCancelBtn");
+  const confirmBtn = document.getElementById("modalConfirmBtn");
+
+  const quantidadeInput = document.getElementById("quantidadeInput");
+  const btnMenos = document.getElementById("quantidadeMenos");
+  const btnMais = document.getElementById("quantidadeMais");
+  const totalPedido = document.getElementById("totalPedido");
+  const modalProductImage = document.getElementById("modalProductImage");
+  const modalProductName = document.getElementById("modalProductName");
+  const modalProductPrice = document.getElementById("modalProductPrice");
+  const estoqueDisponivel = document.getElementById("estoqueDisponivel");
+
+  let produtoAtual = {};
+
+  function abrirModal(produto) {
+    produtoAtual = produto;
+    window.produtoAtual = produto;
+    modalProductImage.src = produto.imagem;
+    modalProductName.textContent = produto.nome;
+    modalProductPrice.textContent = "R$ " + produto.preco.toFixed(2);
+    estoqueDisponivel.textContent = produto.estoque;
+    quantidadeInput.value = 1;
+    atualizarTotal();
+    modal.classList.add("active");
+  }
+
+  function fecharModal() {
+    modal.classList.remove("active");
+  }
+
+  function atualizarTotal() {
+    var qtd = parseInt(quantidadeInput.value) || 1;
+    var total = qtd * produtoAtual.preco;
+    totalPedido.textContent = "R$ " + total.toFixed(2);
+  }
+
+  document.querySelectorAll(".btn-comprar").forEach(function (btn) {
+    btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      var produto = {
+        id: parseInt(this.dataset.id) || 0,
+        nome: this.dataset.nome || "Produto",
+        preco: parseFloat(this.dataset.preco) || 0,
+        estoque: parseInt(this.dataset.estoque) || 0,
+        imagem: this.dataset.imagem || "https://via.placeholder.com/60x60/1e5f8e/fff?text=Pet",
+      };
+      abrirModal(produto);
+    });
+  });
+
+  btnMenos.addEventListener("click", function () {
+    var val = parseInt(quantidadeInput.value) || 1;
+    if (val > 1) {
+      quantidadeInput.value = val - 1;
+      atualizarTotal();
+    }
+  });
+
+  btnMais.addEventListener("click", function () {
+    var val = parseInt(quantidadeInput.value) || 1;
+    if (val < produtoAtual.estoque) {
+      quantidadeInput.value = val + 1;
+      atualizarTotal();
+    } else {
+      alert("Estoque máximo: " + produtoAtual.estoque + " unidades");
+    }
+  });
+
+  quantidadeInput.addEventListener("change", function () {
+    var val = parseInt(this.value) || 1;
+    if (val < 1) val = 1;
+    if (val > produtoAtual.estoque) val = produtoAtual.estoque;
+    this.value = val;
+    atualizarTotal();
+  });
+
+  closeBtn.addEventListener("click", fecharModal);
+  cancelBtn.addEventListener("click", fecharModal);
+  modal.addEventListener("click", function (e) {
+    if (e.target === this) fecharModal();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.classList.contains("active")) {
+      fecharModal();
+    }
+  });
+
+  // ============================================================
+  // FUNÇÃO FINALIZAR COMPRA - CORRIGIDA
+  // ============================================================
+  confirmBtn.addEventListener("click", async function () {
+    var qtd = parseInt(quantidadeInput.value) || 1;
+
+    // 🔥 VERIFICA LOGIN DE MÚLTIPLAS FORMAS
+    const token = localStorage.getItem("token") || localStorage.getItem("usuario_logado");
+    const logoutBtn = document.getElementById('logoutBtn');
+    const userMenu = document.querySelector('.user-menu');
+    const hasSession = document.cookie.includes('sessionid') || document.cookie.includes('csrftoken');
+
+    // Se tiver token OU botão logout OU menu de usuário OU cookie de sessão, está logado
+    const isLoggedIn = token || logoutBtn || userMenu || hasSession;
+
+    console.log("🔍 Status login na compra:", {
+      token: !!token,
+      logoutBtn: !!logoutBtn,
+      userMenu: !!userMenu,
+      hasSession: hasSession,
+      isLoggedIn: isLoggedIn
+    });
+
+    if (!isLoggedIn) {
+      mostrarStatusModal(false, "🔒 Você precisa estar logado para comprar!\n\nFaça login e tente novamente.");
+      return;
+    }
+
+    if (qtd < 1) {
+      mostrarStatusModal(false, "⚠️ Quantidade mínima é 1!");
+      return;
+    }
+
+    var btn = this;
+    btn.classList.add('loading');
+    btn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Processando...';
+    btn.disabled = true;
+
+    try {
+      var productName = produtoAtual?.nome || 'Produto';
+
+      var csrfToken = '';
+      var csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
+      if (csrfInput) {
+        csrfToken = csrfInput.value;
+      } else {
+        var metaCsrf = document.querySelector('meta[name="csrf-token"]');
+        if (metaCsrf) {
+          csrfToken = metaCsrf.getAttribute('content');
+        }
+      }
+
+      var response = await fetch("/products/buy/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": csrfToken,
+        },
+        body: JSON.stringify({
+          product_name: productName,
+          quantity: qtd,
+        }),
+      });
+
+      var resultado = await response.json();
+
+      if (modal.classList.contains('active')) {
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+
+      if (response.ok) {
+        setTimeout(function () {
+          mostrarStatusModal(
+            true,
+            "✅ Compra finalizada com sucesso!\n\n" +
+            "Produto: " + (resultado.produto || productName) + "\n" +
+            "Quantidade: " + qtd + "\n" +
+            "Estoque restante: " + (resultado.estoque_restante || '?') + " unidades\n\n" +
+            "Obrigado por comprar na PetMimos! 🐾"
+          );
+        }, 300);
+
+        setTimeout(function () {
+          window.location.reload();
+        }, 3000);
+      } else {
+        mostrarStatusModal(false, "❌ " + (resultado.detail || "Erro na compra. Tente novamente!"));
+      }
+    } catch (error) {
+      console.error("Erro:", error);
+      mostrarStatusModal(false, "❌ Erro ao finalizar compra. Tente novamente!");
+    } finally {
+      btn.classList.remove('loading');
+      btn.innerHTML = '<i class="bi bi-check-circle-fill"></i> Finalizar Compra';
+      btn.disabled = false;
+    }
+  });
+});
+
+// ============================================================
+// FUNÇÃO mostrarStatusModal - CORRIGIDA (SEM CÍRCULO FEIO)
+// ============================================================
+function mostrarStatusModal(sucesso, mensagem) {
+  // Fecha o modal de compra
+  const modalCompra = document.getElementById('compraModal');
+  if (modalCompra && modalCompra.classList.contains('active')) {
+    modalCompra.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  const meuModalElemento = document.getElementById("petMimosModal");
+  if (!meuModalElemento) return;
+
+  // Remove qualquer instância anterior
+  let modalBootstrap = bootstrap.Modal.getInstance(meuModalElemento);
+  if (modalBootstrap) {
+    modalBootstrap.dispose();
+  }
+  modalBootstrap = new bootstrap.Modal(meuModalElemento);
+
+  const elementoIcone = document.getElementById("modalIcon");
+  const elementoMensagem = document.getElementById("modalMessage");
+  const elementoBotao = document.getElementById("modalButton");
+
+  if (!elementoIcone || !elementoMensagem || !elementoBotao) return;
+
+  if (sucesso) {
+    elementoIcone.innerHTML = '<i class="bi bi-check-circle-fill" style="color: #28a745; font-size: 3.5rem;"></i>';
+    elementoBotao.style.background = '#28a745';
+    elementoBotao.style.color = 'white';
+    elementoBotao.className = 'btn fw-bold px-5 py-2';
+    elementoBotao.innerHTML = '<i class="bi bi-check-lg"></i> Entendido';
+  } else {
+    elementoIcone.innerHTML = '<i class="bi bi-exclamation-triangle-fill" style="color: #dc3545; font-size: 3.5rem;"></i>';
+    elementoBotao.style.background = '#dc3545';
+    elementoBotao.style.color = 'white';
+    elementoBotao.className = 'btn fw-bold px-5 py-2';
+    elementoBotao.innerHTML = '<i class="bi bi-check-lg"></i> Entendido';
+  }
+
+  elementoMensagem.textContent = mensagem;
+  modalBootstrap.show();
+
+  // Fecha automaticamente após 5 segundos (sucesso) ou 8 segundos (erro)
+  setTimeout(function () {
+    const modalInstance = bootstrap.Modal.getInstance(meuModalElemento);
+    if (modalInstance) {
+      modalInstance.hide();
+    }
+  }, sucesso ? 5000 : 8000);
+}
+</script>
+
+<script>
+console.log("🔥 Teste: Script inline funcionou!");
+
+// Testa se os elementos existem
+setTimeout(function() {
+    console.log("catRacao:", document.getElementById('catRacao'));
+    console.log("catBrinquedos:", document.getElementById('catBrinquedos'));
+    console.log("catTodos:", document.getElementById('catTodos'));
+    console.log("Produtos encontrados:", document.querySelectorAll('.product-card').length);
+}, 500);
+</script>
+
+<script src="{% static 'main.js' %}"></script>
+<script src="{% static 'auth.js' %}"></script>
+<script src="{% static 'produtos.js' %}"></script>
+</body>
+
+</html>

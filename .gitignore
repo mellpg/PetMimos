@@ -1,0 +1,249 @@
+# ============================================
+# AMBIENTES VIRTUAIS
+# ============================================
+venv/
+env/
+.env/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+
+# ============================================
+# ARQUIVOS DE AMBIENTE (SENHAS, CHAVES, ETC)
+# ============================================
+.env
+.env.local
+.env.production
+.env.development
+*.env
+*.key
+*.pem
+*.crt
+*.p12
+secrets.json
+config.local.py
+settings_local.py
+settings_production.py
+credentials.json
+service-account.json
+*.secret
+
+# ============================================
+# PYTHON
+# ============================================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.dll
+*.dylib
+*.sl
+*.egg
+*.egg-info/
+dist/
+build/
+*.manifest
+*.spec
+pip-log.txt
+pip-delete-this-directory.txt
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+*.log
+*.pid
+*.seed
+*.pid.lock
+
+# ============================================
+# DJANGO
+# ============================================
+*.sqlite3
+*.db
+db.sqlite3
+db.sqlite3-journal
+/media/
+/staticfiles/
+/static/
+*.mo
+*.po
+*.pot
+*.pyc
+*.pyo
+**/migrations/*.py
+!**/migrations/__init__.py
+**/migrations/*.pyc
+!**/migrations/__pycache__/
+
+# ============================================
+# BANCO DE DADOS (PROTEÇÃO EXTRA)
+# ============================================
+*.sql
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.mdb
+*.accdb
+*.bak
+*.backup
+
+# ============================================
+# EDITORES E IDE
+# ============================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+.vs/
+*.code-workspace
+*.sublime-project
+*.sublime-workspace
+*.iml
+
+# ============================================
+# ARQUIVOS DE LOG
+# ============================================
+*.log
+logs/
+*.log.*
+django.log
+trace.log
+error.log
+access.log
+
+# ============================================
+# CACHE E TEMPORÁRIOS
+# ============================================
+*.tmp
+*.temp
+.cache/
+.parcel-cache/
+.cache/
+*.cache
+*.cached
+*.pycache/
+*.pyc
+*.pyo
+*.pyd
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+.next/
+.nuxt/
+.cache/
+.vercel/
+.output/
+.netlify/
+
+# ============================================
+# SISTEMA OPERACIONAL
+# ============================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+*.dmp
+*.spl
+*.svn
+*.cvs
+*.git
+*.hg
+*.bzr
+
+# ============================================
+# ARQUIVOS DE TESTE (CUIDADO!)
+# ============================================
+*.test.py
+test_*.py
+tests/__pycache__/
+
+# ============================================
+# DEPENDÊNCIAS (OPCIONAL - PODE COMENTAR)
+# ============================================
+# node_modules/
+# bower_components/
+# vendor/
+
+# ============================================
+# ARQUIVOS DE COMPRESSÃO (SE NÃO QUISER SUBIR)
+# ============================================
+*.zip
+*.rar
+*.7z
+*.tar.gz
+*.tgz
+*.gz
+*.bz2
+*.xz
+
+# ============================================
+# ARQUIVOS DE BACKUP
+# ============================================
+*.bak
+*.backup
+*.old
+*.orig
+*.rej
+*.patch
+*.diff
+*.merge
+
+# ============================================
+# CONFIGURAÇÕES SENSÍVEIS
+# ============================================
+# Arquivos de configuração com dados sensíveis
+settings_local.py
+settings_dev.py
+settings_prod.py
+config.yaml
+config.yml
+config.json
+*.config
+*.conf
+*.ini
+*.cfg
+
+# ============================================
+# CHAVES E CERTIFICADOS (SEGURANÇA EXTREMA)
+# ============================================
+*.key
+*.pem
+*.crt
+*.cert
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.truststore
+*.pgp
+*.gpg
+*.asc
+*.sig
+*.enc
+*.encrypted
+*.cipher
+
+# ============================================
+# ARQUIVOS GERAIS DE SEGURANÇA
+# ============================================
+*.secret
+*.token
+*.apikey
+*.password
+*.credential
+*.credentials
