@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil do Usuário</title>
+
+    {% load static %}
+
+    <link rel="stylesheet" href="{% static 'css/modal.css' %}">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap"
+        rel="stylesheet" />
+
+    <style>
+        /* ============================================================
+            ESTILOS DO PERFIL - PETMIMOS (MINIMALISTA)
+            ============================================================ */
+
+        /* Reset e variáveis */
+        :root {
+            --primary-blue: #1e5f8e;
+            --primary-blue-dark: #144a6e;
+            --primary-blue-light: #e8f4fd;
+            --secondary-yellow: #f5a623;
+            --secondary-yellow-dark: #e09112;
+            --text-dark: #2c3e50;
+            --text-light: #ffffff;
+            --gray-bg: #f8f9fa;
+            --success-green: #28a745;
+            --transition-default: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Inter", sans-serif;
+            background-color: #f0f2f5;
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-blue-dark) 100%) !important;
+            box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
+            padding: 0.7rem 0;
+        }
+
+        .navbar-brand {
+            color: var(--secondary-yellow) !important;
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            text-decoration: none;
+            transition: var(--transition-default);
+        }
+
+        .navbar-brand:hover {
+            color: var(--secondary-yellow-dark) !important;
+            transform: scale(1.02);
+        }
+
+        .btn-custom {
+            background: var(--secondary-yellow);
+            color: var(--primary-blue-dark);
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 25px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: var(--transition-default);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-custom:hover {
+            background: var(--secondary-yellow-dark);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 166, 35, 0.2);
+        }
+
+        /* Card principal do perfil - MINIMALISTA */
+        .perfil-card {
+            background: white;
+            border-radius: 24px;
+            padding: 45px 40px 40px 40px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+            max-width: 950px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            border: none;
+        }
+
+        /* Fundo decorativo suave */
+        .perfil-card::before {
+            content: '🐾';
+            position: absolute;
+            top: -30px;
+            right: -20px;
+            font-size: 100px;
+            opacity: 0.04;
+            transform: rotate(20deg);
+        }
+
+        .perfil-card::after {
+            content: '🐕';
+            position: absolute;
+            bottom: -20px;
+            left: -30px;
+            font-size: 80px;
+            opacity: 0.04;
+            transform: rotate(-10deg);
+        }
+
+        /* Foto do perfil - SEM BORDA AMARELA */
+        .profile-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-blue-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px auto;
+            border: 3px solid white;
+            box-shadow: 0 4px 16px rgba(30, 95, 142, 0.15);
+            position: relative;
+            z-index: 1;
+            transition: var(--transition-default);
+        }
+
+        .profile-photo:hover {
+            transform: scale(1.03);
+            box-shadow: 0 6px 24px rgba(30, 95, 142, 0.2);
+        }
+
+        .profile-photo i {
+            font-size: 4rem;
+            color: white;
+        }
+
+        /* Círculo para escolha de imagem - MINIMALISTA */
+        .profile-dog-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: var(--gray-bg);
+            border: 2px dashed #d0d5dd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 15px auto 10px auto;
+            cursor: pointer;
+            transition: var(--transition-default);
+        }
+
+        .profile-dog-circle:hover {
+            background: #e8ecf0;
+            transform: scale(1.04);
+            border-color: var(--primary-blue);
+        }
+
+        .profile-dog-circle i {
+            font-size: 2.5rem;
+            color: #b0b8c5;
+        }
+
+        /* Nome do usuário */
+        .profile-body h2 {
+            color: var(--primary-blue-dark);
+            font-weight: 700;
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+
+        .profile-body .text-muted {
+            text-align: center;
+            color: #888 !important;
+            font-size: 0.9rem;
+        }
+
+        /* Formulário de alteração de nome - MINIMALISTA */
+        .profile-body form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 12px 0;
+            background: var(--gray-bg);
+            padding: 12px 20px;
+            border-radius: 12px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .profile-body form label {
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 0.85rem;
+        }
+
+        .profile-body form input {
+            flex: 1;
+            min-width: 180px;
+            padding: 8px 14px;
+            border: 1.5px solid #e0e4e8;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            transition: var(--transition-default);
+            outline: none;
+            background: white;
+        }
+
+        .profile-body form input:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(30, 95, 142, 0.08);
+        }
+
+        .profile-body form button {
+            background: var(--secondary-yellow);
+            color: var(--primary-blue-dark);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: var(--transition-default);
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .profile-body form button:hover {
+            background: var(--secondary-yellow-dark);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Badge de pets - SEM BORDA AMARELA */
+        .badge-pet {
+            display: inline-block;
+            background: var(--primary-blue-light);
+            color: var(--primary-blue-dark);
+            padding: 6px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-align: center;
+            width: fit-content;
+            margin: 5px auto 0 auto;
+            display: table;
+            transition: var(--transition-default);
+            border: none;
+        }
+
+        .badge-pet:hover {
+            transform: scale(1.02);
+            background: #d4e8f5;
+        }
+
+        /* Input file estilizado */
+        .profile-dog .form-control {
+            border: 1.5px solid #e0e4e8 !important;
+            border-radius: 10px !important;
+            padding: 10px !important;
+            font-family: 'Inter', sans-serif !important;
+            font-size: 0.85rem !important;
+            transition: var(--transition-default) !important;
+            background: var(--gray-bg) !important;
+            max-width: 250px;
+        }
+
+        .profile-dog .form-control:focus {
+            border-color: var(--primary-blue) !important;
+            box-shadow: 0 0 0 3px rgba(30, 95, 142, 0.08) !important;
+        }
+
+        /* Cards de informação - MINIMALISTA */
+        .info-card {
+            border: none !important;
+            border-radius: 16px !important;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04) !important;
+            transition: all 0.3s ease !important;
+            height: 100%;
+            background: var(--gray-bg) !important;
+        }
+
+        .info-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07) !important;
+        }
+
+        .info-card .icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: var(--primary-blue-light);
+            color: var(--primary-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            transition: var(--transition-default);
+        }
+
+        .info-card:hover .icon {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .info-card h5 {
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 2px;
+        }
+
+        .info-card p {
+            color: #888 !important;
+            font-size: 0.85rem;
+            margin: 0;
+        }
+
+        /* Estatísticas - MINIMALISTA */
+        .info-card.text-center h3 {
+            font-weight: 700;
+            font-size: 2rem;
+            margin-bottom: 2px;
+            transition: var(--transition-default);
+        }
+
+        .info-card.text-center:hover h3 {
+            transform: scale(1.04);
+        }
+
+        .info-card.text-center .text-primary {
+            color: var(--primary-blue) !important;
+        }
+
+        .info-card.text-center .text-success {
+            color: var(--success-green) !important;
+        }
+
+        .info-card.text-center .text-warning {
+            color: var(--secondary-yellow) !important;
+        }
+
+        .info-card.text-center .text-danger {
+            color: #dc3545 !important;
+        }
+
+        .info-card.text-center p {
+            font-weight: 500;
+            font-size: 0.8rem;
+            color: #999 !important;
+            margin: 0;
+        }
+
+        /* Botões de ação - MINIMALISTA */
+        .btn-primary {
+            background: var(--primary-blue) !important;
+            border: none !important;
+            color: white !important;
+            padding: 10px 28px !important;
+            border-radius: 25px !important;
+            font-weight: 600 !important;
+            transition: all 0.3s ease !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            font-size: 0.9rem !important;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-blue-dark) !important;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(30, 95, 142, 0.2);
+        }
+
+        .btn-warning {
+            background: var(--secondary-yellow) !important;
+            border: none !important;
+            color: var(--primary-blue-dark) !important;
+            padding: 10px 28px !important;
+            border-radius: 25px !important;
+            font-weight: 600 !important;
+            transition: all 0.3s ease !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            font-size: 0.9rem !important;
+        }
+
+        .btn-warning:hover {
+            background: var(--secondary-yellow-dark) !important;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(245, 166, 35, 0.2);
+            color: white !important;
+        }
+
+        /* Divisor - MINIMALISTA */
+        .perfil-card hr {
+            border: none;
+            height: 1px;
+            background: #e8ecf0;
+            margin: 28px 0;
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .perfil-card {
+                padding: 25px 20px;
+                border-radius: 18px;
+            }
+
+            .profile-photo {
+                width: 90px;
+                height: 90px;
+            }
+
+            .profile-photo i {
+                font-size: 3rem;
+            }
+
+            .profile-body h2 {
+                font-size: 1.4rem;
+            }
+
+            .profile-body form {
+                flex-direction: column;
+                padding: 15px;
+            }
+
+            .profile-body form input {
+                width: 100%;
+                min-width: unset;
+            }
+
+            .btn-primary,
+            .btn-warning {
+                padding: 10px 20px !important;
+                font-size: 0.85rem !important;
+                width: 100%;
+                justify-content: center !important;
+            }
+
+            .btn-warning.ms-2 {
+                margin-left: 0 !important;
+            }
+
+            .info-card.text-center h3 {
+                font-size: 1.6rem;
+            }
+
+            .perfil-card::before,
+            .perfil-card::after {
+                display: none;
+            }
+
+            .profile-dog .form-control {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .perfil-card {
+                padding: 18px 14px;
+                border-radius: 14px;
+            }
+
+            .badge-pet {
+                font-size: 0.75rem;
+                padding: 4px 14px;
+            }
+
+            .info-card {
+                padding: 14px !important;
+            }
+
+            .info-card .icon {
+                width: 38px;
+                height: 38px;
+                font-size: 1.1rem;
+            }
+
+            .info-card h5 {
+                font-size: 0.8rem;
+            }
+
+            .profile-dog-circle {
+                width: 75px;
+                height: 75px;
+            }
+
+            .profile-dog-circle i {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+        <nav class="navbar navbar-expand-lg">
+            <div class="container">
+                <a class="navbar-brand" href="{% url 'home' %}">
+                    <i class="bi bi-heart-fill"></i> PetMimos 🐾
+                </a>
+
+                <a href="{% url 'home' %}" class="btn-custom">
+                    <i class="bi bi-arrow-left"></i> Voltar
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="container py-5">
+            <div class="perfil-card">
+                <div class="profile-photo">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+
+                <div class="profile-body">
+                    <h2>Nome do usuário aqui que logou</h2>
+                    <p class="text-muted">
+                        Nome do cliente aqui que logou (ele pode alterar esse campo se quiser)
+                    </p>
+                    <form action="/atualizar-nome" method="POST">
+                        <label for="novo_nome">Alterar Nome:</label>
+                        <input type="text" id="novo_nome" name="nome" required>
+                        <button type="submit">Salvar alteração</button>
+                    </form>
+
+                    <span class="badge-pet">
+                        Exemplo: Tutor de 2 Pets (adicionar os pets que ele tem aqui)
+                    </span>
+
+                    <div class="profile-dog text-center">
+                        <div class="profile-dog-circle">
+                            <i class="bi bi-camera-fill"></i>
+                        </div>
+                        <input type="file" id="arquivo" class="form-control mt-2 mx-auto" style="max-width: 250px;">
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="row g-4">
+
+                        <div class="col-md-4">
+                            <div class="card info-card p-4">
+
+                                <div class="icon">
+                                    <i class="bi bi-envelope-fill"></i>
+                                </div>
+
+                                <h5 class="mt-3">
+                                    Email
+                                </h5>
+
+                                <p class="text-muted">
+                                    email do usuario logado aqui
+                                </p>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="row mt-5 g-4">
+
+                        <div class="col-md-4">
+
+                            <div class="card info-card p-4 text-center">
+
+                                <h3 class="text-primary">
+                                    quantidade de agendamentos
+                                </h3>
+
+                                <p>Agendamentos</p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <div class="card info-card p-4 text-center">
+
+                                <h3 class="text-success">
+                                    quantidade de pets aqui
+                                </h3>
+
+                                <p>Pets</p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <div class="card info-card p-4 text-center">
+
+                                <h3 class="text-warning">
+                                    quantidade de compras
+                                </h3>
+
+                                <p>Compras</p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="mt-5">
+
+                        <button class="btn btn-primary btn-lg">
+                            <i class="bi bi-pencil-square"></i>
+                            (vou aprender a fazer essa lógica)
+                            Editar Perfil
+                        </button>
+
+                        <button class="btn btn-warning btn-lg ms-2">
+                            <i class="bi bi-shield-lock"></i>
+                            (vou aprender a fazer essa lógica)
+                            Alterar Senha
+                        </button>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

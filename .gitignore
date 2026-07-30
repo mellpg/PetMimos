@@ -1,6 +1,11 @@
 # ============================================
 # AMBIENTES VIRTUAIS
 # ============================================
+# Banco de dados - NUNCA versionar!
+*.sqlite3
+*.db
+*.sqlite
+db.sqlite3
 venv/
 env/
 .env/
