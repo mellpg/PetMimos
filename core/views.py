@@ -298,3 +298,4 @@ def calcular_preco(servico, porte):
 def listar_produtos(request):
     produtos = Product.objects.all().values("id", "name", "price", "stock_quantity")
     return JsonResponse(list(produtos), safe=False)
+

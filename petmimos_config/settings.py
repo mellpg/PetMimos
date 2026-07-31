@@ -60,7 +60,17 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
 ]
+# ============================================================
+# MEDIA FILES (UPLOAD DE IMAGENS)
+# ============================================================
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
 
+# ============================================================
+# AUTENTICAÇÃO (PARA ALTERAR SENHA)
+# ============================================================
+LOGIN_URL = "/login/"
+LOGIN_REDIRECT_URL = "/perfil/"
 # NUNCA use isso em produção:
 # CORS_ALLOW_ALL_ORIGINS = True  # ❌ PERIGOSO!
 

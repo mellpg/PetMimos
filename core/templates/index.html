@@ -871,6 +871,12 @@
           </ul>
 
           {% if user.is_authenticated %}
+          <div class="d-flex gap-2 align-items-center">
+            <!-- BOTÃO MEU PERFIL -->
+            <a href="{% url 'perfil' %}" class="btn btn-outline-light"
+              style="border-radius: 25px; padding: 0.5rem 1.2rem; font-weight: 600; border-color: rgba(255,255,255,0.3); transition: all 0.3s ease; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+              <i class="bi bi-person-circle"></i> Meu Perfil
+            </a>
           <button class="btn btn-custom" id="logoutBtn" type="button"
             style="background-color: #dc3545 !important; color: #ffffff !important; border: 2px solid #dc3545 !important; border-radius: 25px !important; padding: 0.5rem 1.5rem !important; font-weight: 600 !important;">
             <i class="bi bi-box-arrow-right"></i> Logout
