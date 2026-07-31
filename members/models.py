@@ -5,9 +5,20 @@ import os
 
 
 class Perfil(models.Model):
+    # OneToOneField
+    # Liga UM perfil a UM usuário
+
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="perfil")
+    # Permite acessar via user.perfil
     foto = models.ImageField(
-        upload_to="perfis/", blank=True, null=True, verbose_name="Foto do Perfil"
+        # ImageField -> Django gerencia o upload
+        # auto_now=True -> salva data de alteração
+        # Relacionamento:
+        # 1 user para 1 perfil
+        upload_to="perfis/",
+        blank=True,
+        null=True,
+        verbose_name="Foto do Perfil",
     )
     data_atualizacao = models.DateTimeField(
         auto_now=True, verbose_name="Última atualização"
