@@ -124,7 +124,9 @@ def perfil_usuario(request):
     total_servicos = Booking.objects.filter(
         user=request.user, service__isnull=False
     ).count()
-    pets = Pet.objects.filter(user=request.user).order_by("-created_at")
+    
+    # 🔥 CORRIGIDO: removeu o order_by com campo inexistente
+    pets = Pet.objects.filter(user=request.user)
 
     context = {
         "usuario": request.user,
@@ -136,7 +138,6 @@ def perfil_usuario(request):
         "pets": pets,
     }
     return render(request, "perfil.html", context)
-
 
 # ============================================================
 # VIEW: ATUALIZAR NOME

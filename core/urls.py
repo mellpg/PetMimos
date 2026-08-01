@@ -17,4 +17,5 @@ urlpatterns = [
     
     # 🔥 ADICIONE ESTA LINHA PARA O CHATBOT CONFIRMAR
     path('chatbot/confirmar/', views.confirmar_agendamento, name='chatbot_confirmar'),
+    
 ]

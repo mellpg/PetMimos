@@ -318,6 +318,7 @@
                 opacity: 0;
                 transform: scale(0.9);
             }
+
             to {
                 opacity: 1;
                 transform: scale(1);
@@ -340,6 +341,7 @@
                 transform: translateY(30px);
                 opacity: 0;
             }
+
             to {
                 transform: translateY(0);
                 opacity: 1;
@@ -544,12 +546,15 @@
                 width: 95%;
                 margin: 10px;
             }
+
             .modal-body-custom {
                 padding: 20px;
             }
+
             .modal-actions {
                 flex-direction: column;
             }
+
             .modal-actions .btn-cancel,
             .modal-actions .btn-confirm {
                 flex: 1;
@@ -899,45 +904,46 @@
 
                 <form id="form-banho">
                     <div class="form-group">
-                        <input type="text" id="inputPetName" class="form-control" placeholder="Ex: Thor, Luna, Mel" required>
-    
-                    <div class="form-group">
-                        <label><i class="bi bi-calendar3"></i> Data</label>
-                        <input type="date" id="inputDate" min="2026-06-24" required>
-                    </div>
-                    <div class="form-group">
-                        <label><i class="bi bi-clock"></i> Horário</label>
-                        <select id="selectTime" required>
-                            <option value="">Selecione um horário</option>
-                            <option value="08:00">08:00</option>
-                            <option value="09:00">09:00</option>
-                            <option value="10:00">10:00</option>
-                            <option value="11:00">11:00</option>
-                            <option value="13:00">13:00</option>
-                            <option value="14:00">14:00</option>
-                            <option value="15:00">15:00</option>
-                            <option value="16:00">16:00</option>
-                            <option value="17:00">17:00</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label><i class="bi bi-box"></i> Porte do Pet</label>
-                        <select id="banhoPorte">
-                            <option value="Pequeno">Pequeno (até 10kg) - R$ 45,00</option>
-                            <option value="Médio">Médio (10kg a 25kg) - R$ 60,00</option>
-                            <option value="Grande">Grande (acima de 25kg) - R$ 80,00</option>
-                        </select>
-                    </div>
-                    <div class="booking-summary">
-                        <span class="label">Valor estimado</span>
-                        <span class="value" id="banhoValor">R$ 45,00</span>
-                    </div>
-                    <div class="modal-actions">
-                        <button type="button" class="btn-cancel" data-modal="modalBanho">Cancelar</button>
-                        <button type="submit" class="btn-confirm" id="btnConfirmarBanho">
-                            <i class="bi bi-check-lg"></i> Confirmar Agendamento
-                        </button>
-                    </div>
+                        <input type="text" id="inputPetName" class="form-control" placeholder="Ex: Thor, Luna, Mel"
+                            required>
+
+                        <div class="form-group">
+                            <label><i class="bi bi-calendar3"></i> Data</label>
+                            <input type="date" id="inputDate" min="2026-06-24" required>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="bi bi-clock"></i> Horário</label>
+                            <select id="selectTime" required>
+                                <option value="">Selecione um horário</option>
+                                <option value="08:00">08:00</option>
+                                <option value="09:00">09:00</option>
+                                <option value="10:00">10:00</option>
+                                <option value="11:00">11:00</option>
+                                <option value="13:00">13:00</option>
+                                <option value="14:00">14:00</option>
+                                <option value="15:00">15:00</option>
+                                <option value="16:00">16:00</option>
+                                <option value="17:00">17:00</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="bi bi-box"></i> Porte do Pet</label>
+                            <select id="banhoPorte">
+                                <option value="Pequeno">Pequeno (até 10kg) - R$ 45,00</option>
+                                <option value="Médio">Médio (10kg a 25kg) - R$ 60,00</option>
+                                <option value="Grande">Grande (acima de 25kg) - R$ 80,00</option>
+                            </select>
+                        </div>
+                        <div class="booking-summary">
+                            <span class="label">Valor estimado</span>
+                            <span class="value" id="banhoValor">R$ 45,00</span>
+                        </div>
+                        <div class="modal-actions">
+                            <button type="button" class="btn-cancel" data-modal="modalBanho">Cancelar</button>
+                            <button type="submit" class="btn-confirm" id="btnConfirmarBanho">
+                                <i class="bi bi-check-lg"></i> Confirmar Agendamento
+                            </button>
+                        </div>
                 </form>
 
                 <div class="success-message" id="sucessoBanho">
@@ -1013,9 +1019,10 @@
                         <input type="date" id="hotelDataFim" min="2026-06-25" required>
                     </div>
                     <div class="form-group">
-    <label><i class="bi bi-paw"></i> Nome do Pet *</label>
-    <input type="text" id="hotelPetName" class="form-control" placeholder="Ex: Thor, Luna, Mel" required>
-</div>
+                        <label><i class="bi bi-paw"></i> Nome do Pet *</label>
+                        <input type="text" id="hotelPetName" class="form-control" placeholder="Ex: Thor, Luna, Mel"
+                            required>
+                    </div>
                     <div class="form-group">
                         <label><i class="bi bi-box"></i> Porte do Pet</label>
                         <select id="hotelPorte">
@@ -1076,322 +1083,335 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    // ============================================================
-    // FUNÇÃO PARA VERIFICAR SE ESTÁ LOGADO
-    // ============================================================
-    function estaLogado() {
-        const logoutBtn = document.getElementById('logoutBtn');
-        if (logoutBtn) return true;
-        const token = localStorage.getItem("token") || localStorage.getItem("usuario_logado");
-        return !!token;
-    }
-
-    function getCsrfToken() {
-        const meta = document.querySelector('meta[name="csrf-token"]');
-        return meta ? meta.getAttribute('content') : '';
-    }
-
-    // ============================================================
-    // MODAIS DOS SERVIÇOS
-    // ============================================================
-    document.addEventListener('DOMContentLoaded', function () {
-
-        function abrirModal(id) {
-            const modal = document.getElementById(id);
-            if (modal) {
-                modal.classList.add('active');
-                document.body.style.overflow = 'hidden';
-            }
+    <script>
+        // ============================================================
+        // FUNÇÃO PARA VERIFICAR SE ESTÁ LOGADO
+        // ============================================================
+        function estaLogado() {
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) return true;
+            const token = localStorage.getItem("token") || localStorage.getItem("usuario_logado");
+            return !!token;
         }
 
-        function fecharModal(id) {
-            const modal = document.getElementById(id);
-            if (modal) {
-                modal.classList.remove('active');
-                document.body.style.overflow = '';
-                const form = modal.querySelector('form');
-                if (form) {
-                    form.style.display = 'block';
-                    form.reset();
-                }
-                const successMsg = modal.querySelector('.success-message');
-                if (successMsg) {
-                    successMsg.classList.remove('show');
-                    successMsg.style.display = 'none';
-                }
-            }
+        function getCsrfToken() {
+            const meta = document.querySelector('meta[name="csrf-token"]');
+            return meta ? meta.getAttribute('content') : '';
         }
 
-        document.querySelectorAll('.modal-overlay').forEach(modal => {
-            modal.addEventListener('click', function (e) {
-                if (e.target === this) fecharModal(this.id);
+        // ============================================================
+        // MODAIS DOS SERVIÇOS
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function () {
+
+            function abrirModal(id) {
+                const modal = document.getElementById(id);
+                if (modal) {
+                    modal.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                }
+            }
+
+            function fecharModal(id) {
+                const modal = document.getElementById(id);
+                if (modal) {
+                    modal.classList.remove('active');
+                    document.body.style.overflow = '';
+                    const form = modal.querySelector('form');
+                    if (form) {
+                        form.style.display = 'block';
+                        form.reset();
+                    }
+                    const successMsg = modal.querySelector('.success-message');
+                    if (successMsg) {
+                        successMsg.classList.remove('show');
+                        successMsg.style.display = 'none';
+                    }
+                }
+            }
+
+            document.querySelectorAll('.modal-overlay').forEach(modal => {
+                modal.addEventListener('click', function (e) {
+                    if (e.target === this) fecharModal(this.id);
+                });
             });
-        });
 
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') {
-                document.querySelectorAll('.modal-overlay.active').forEach(modal => {
-                    fecharModal(modal.id);
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.modal-overlay.active').forEach(modal => {
+                        fecharModal(modal.id);
+                    });
+                }
+            });
+
+            document.querySelectorAll('.modal-close, .btn-cancel[data-modal]').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const modalId = this.dataset.modal;
+                    if (modalId) fecharModal(modalId);
+                });
+            });
+
+            document.querySelectorAll('.btn-open-modal').forEach(btn => {
+                btn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const modalId = this.dataset.modal;
+                    if (modalId) abrirModal(modalId);
+                });
+            });
+
+            const banhoPorte = document.getElementById('banhoPorte');
+            const banhoValor = document.getElementById('banhoValor');
+            if (banhoPorte) {
+                banhoPorte.addEventListener('change', function () {
+                    const valores = {
+                        'Pequeno': 'R$ 45,00',
+                        'Médio': 'R$ 60,00',
+                        'Grande': 'R$ 80,00'
+                    };
+                    banhoValor.textContent = valores[this.value] || 'R$ 45,00';
+                });
+            }
+
+            const hotelPorte = document.getElementById('hotelPorte');
+            const hotelValor = document.getElementById('hotelValor');
+            if (hotelPorte) {
+                hotelPorte.addEventListener('change', function () {
+                    const valores = {
+                        'Pequeno': 'R$ 80,00',
+                        'Médio': 'R$ 100,00',
+                        'Grande': 'R$ 130,00'
+                    };
+                    hotelValor.textContent = valores[this.value] || 'R$ 80,00';
+                });
+            }
+
+            document.querySelectorAll('.success-message .btn-custom').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const modal = this.closest('.modal-overlay');
+                    if (modal) fecharModal(modal.id);
+                });
+            });
+
+            // ============================================================
+            // 🔥 FORMULÁRIO DE BANHO - SALVA NO BANCO
+            // ============================================================
+            const formBanho = document.getElementById('form-banho');
+            if (formBanho) {
+                formBanho.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+
+                    // 🔥 VERIFICA LOGIN
+                    if (!estaLogado()) {
+                        mostrarStatusModal(false, "🔒 Você precisa estar logado para agendar um serviço!\n\nFaça login e tente novamente. 🐾");
+                        return;
+                    }
+
+                    const petName = document.getElementById('inputPetName').value.trim();
+                    if (!petName) {
+                        mostrarStatusModal(false, '⚠️ Por favor, informe o nome do pet.');
+                        return;
+                    }
+
+                    const data = document.getElementById('inputDate').value;
+                    const horario = document.getElementById('selectTime').value;
+                    const porte = document.getElementById('banhoPorte').value;
+
+                    if (!data || !horario) {
+                        mostrarStatusModal(false, '⚠️ Por favor, preencha data e horário.');
+                        return;
+                    }
+
+                    // 🔥 MOSTRA LOADING NO BOTÃO
+                    const btnSubmit = this.querySelector('.btn-confirm');
+                    const textoOriginal = btnSubmit.innerHTML;
+                    btnSubmit.innerHTML = '<i class="bi bi-arrow-repeat"></i> Salvando...';
+                    btnSubmit.disabled = true;
+
+                    try {
+                        // 🔥 CHAMA A API PARA SALVAR NO BANCO
+                        const response = await fetch('/api/confirmar/', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': getCsrfToken(),
+                            },
+                            body: JSON.stringify({
+                                servico: 'banho',
+                                pet_nome: petName,
+                                data: data,
+                                hora: horario,
+                                porte: porte
+                            })
+                        });
+
+                        const resultado = await response.json();
+                        console.log('📥 Resposta do servidor:', resultado);
+
+                        btnSubmit.innerHTML = textoOriginal;
+                        btnSubmit.disabled = false;
+
+                        if (response.ok && resultado.success) {
+                            // 🔥 SUCESSO - Mostra a mensagem de sucesso
+                            this.style.display = 'none';
+                            const sucesso = document.getElementById('sucessoBanho');
+                            if (sucesso) {
+                                sucesso.style.display = 'block';
+                                sucesso.classList.add('show');
+                            }
+                            // 🔥 Mostra o modal de confirmação bonito
+                            mostrarStatusModal(true, resultado.response);
+                        } else {
+                            mostrarStatusModal(false, '❌ ' + (resultado.response || resultado.detail || 'Erro ao agendar.'));
+                        }
+                    } catch (error) {
+                        console.error('❌ Erro:', error);
+                        btnSubmit.innerHTML = textoOriginal;
+                        btnSubmit.disabled = false;
+                        mostrarStatusModal(false, '⚠️ Erro ao conectar ao servidor. Tente novamente.');
+                    }
+                });
+            }
+
+            // ============================================================
+            // 🔥 FORMULÁRIO DE HOTEL - SALVA NO BANCO
+            // ============================================================
+            const formHotel = document.getElementById('form-hotel');
+            if (formHotel) {
+                formHotel.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+
+                    // 🔥 VERIFICA LOGIN
+                    if (!estaLogado()) {
+                        mostrarStatusModal(false, "🔒 Você precisa estar logado para reservar o Hotelzinho!\n\nFaça login e tente novamente. 🐾");
+                        return;
+                    }
+
+                    const petName = document.getElementById('hotelPetName')?.value.trim();
+                    const dataInicio = document.getElementById('hotelDataInicio').value;
+                    const dataFim = document.getElementById('hotelDataFim').value;
+                    const porte = document.getElementById('hotelPorte').value;
+                    const observacao = document.getElementById('hotelObservacao').value.trim();
+
+                    if (!petName) {
+                        mostrarStatusModal(false, '⚠️ Por favor, informe o nome do pet.');
+                        return;
+                    }
+
+                    if (!dataInicio || !dataFim) {
+                        mostrarStatusModal(false, '⚠️ Por favor, informe as datas de entrada e saída.');
+                        return;
+                    }
+
+                    if (dataFim <= dataInicio) {
+                        mostrarStatusModal(false, '⚠️ A data de saída deve ser posterior à data de entrada.');
+                        return;
+                    }
+
+                    // 🔥 MOSTRA LOADING
+                    const btnSubmit = this.querySelector('.btn-confirm');
+                    const textoOriginal = btnSubmit.innerHTML;
+                    btnSubmit.innerHTML = '<i class="bi bi-arrow-repeat"></i> Salvando...';
+                    btnSubmit.disabled = true;
+
+                    try {
+                        const response = await fetch('/api/confirmar/', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': getCsrfToken(),
+                            },
+                            body: JSON.stringify({
+                                servico: 'hotel',
+                                pet_nome: petName,
+                                data: dataInicio + ' a ' + dataFim,
+                                hora: 'Diária',
+                                porte: porte,
+                                observacao: observacao
+                            })
+                        });
+
+                        const resultado = await response.json();
+                        console.log('📥 Resposta do servidor:', resultado);
+
+                        btnSubmit.innerHTML = textoOriginal;
+                        btnSubmit.disabled = false;
+
+                        if (response.ok && resultado.success) {
+                            this.style.display = 'none';
+                            const sucesso = document.getElementById('sucessoHotel');
+                            if (sucesso) {
+                                sucesso.style.display = 'block';
+                                sucesso.classList.add('show');
+                            }
+                            mostrarStatusModal(true, resultado.response);
+                        } else {
+                            mostrarStatusModal(false, '❌ ' + (resultado.response || resultado.detail || 'Erro ao reservar.'));
+                        }
+                    } catch (error) {
+                        console.error('❌ Erro:', error);
+                        btnSubmit.innerHTML = textoOriginal;
+                        btnSubmit.disabled = false;
+                        mostrarStatusModal(false, '⚠️ Erro ao conectar ao servidor. Tente novamente.');
+                    }
                 });
             }
         });
 
-        document.querySelectorAll('.modal-close, .btn-cancel[data-modal]').forEach(btn => {
-            btn.addEventListener('click', function () {
-                const modalId = this.dataset.modal;
-                if (modalId) fecharModal(modalId);
-            });
-        });
-
-        document.querySelectorAll('.btn-open-modal').forEach(btn => {
-            btn.addEventListener('click', function (e) {
-                e.preventDefault();
-                const modalId = this.dataset.modal;
-                if (modalId) abrirModal(modalId);
-            });
-        });
-
-        const banhoPorte = document.getElementById('banhoPorte');
-        const banhoValor = document.getElementById('banhoValor');
-        if (banhoPorte) {
-            banhoPorte.addEventListener('change', function () {
-                const valores = {
-                    'Pequeno': 'R$ 45,00',
-                    'Médio': 'R$ 60,00',
-                    'Grande': 'R$ 80,00'
-                };
-                banhoValor.textContent = valores[this.value] || 'R$ 45,00';
-            });
-        }
-
-        const hotelPorte = document.getElementById('hotelPorte');
-        const hotelValor = document.getElementById('hotelValor');
-        if (hotelPorte) {
-            hotelPorte.addEventListener('change', function () {
-                const valores = {
-                    'Pequeno': 'R$ 80,00',
-                    'Médio': 'R$ 100,00',
-                    'Grande': 'R$ 130,00'
-                };
-                hotelValor.textContent = valores[this.value] || 'R$ 80,00';
-            });
-        }
-
-        document.querySelectorAll('.success-message .btn-custom').forEach(btn => {
-            btn.addEventListener('click', function () {
-                const modal = this.closest('.modal-overlay');
-                if (modal) fecharModal(modal.id);
-            });
-        });
-
         // ============================================================
-        // 🔥 FORMULÁRIO DE BANHO - SALVA NO BANCO
+        // FUNÇÃO mostrarStatusModal (GLOBAL)
         // ============================================================
-        const formBanho = document.getElementById('form-banho');
-        if (formBanho) {
-            formBanho.addEventListener('submit', async function (e) {
-                e.preventDefault();
-
-                // 🔥 VERIFICA LOGIN
-                if (!estaLogado()) {
-                    mostrarStatusModal(false, "🔒 Você precisa estar logado para agendar um serviço!\n\nFaça login e tente novamente. 🐾");
-                    return;
-                }
-
-                const petName = document.getElementById('inputPetName').value.trim();
-                if (!petName) {
-                    mostrarStatusModal(false, '⚠️ Por favor, informe o nome do pet.');
-                    return;
-                }
-
-                const data = document.getElementById('inputDate').value;
-                const horario = document.getElementById('selectTime').value;
-                const porte = document.getElementById('banhoPorte').value;
-
-                if (!data || !horario) {
-                    mostrarStatusModal(false, '⚠️ Por favor, preencha data e horário.');
-                    return;
-                }
-
-                // 🔥 MOSTRA LOADING NO BOTÃO
-                const btnSubmit = this.querySelector('.btn-confirm');
-                const textoOriginal = btnSubmit.innerHTML;
-                btnSubmit.innerHTML = '<i class="bi bi-arrow-repeat"></i> Salvando...';
-                btnSubmit.disabled = true;
-
-                try {
-                    // 🔥 CHAMA A API PARA SALVAR NO BANCO
-                    const response = await fetch('/api/confirmar/', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRFToken': getCsrfToken(),
-                        },
-                        body: JSON.stringify({
-                            servico: 'banho',
-                            pet_nome: petName,
-                            data: data,
-                            hora: horario,
-                            porte: porte
-                        })
-                    });
-
-                    const resultado = await response.json();
-                    console.log('📥 Resposta do servidor:', resultado);
-
-                    btnSubmit.innerHTML = textoOriginal;
-                    btnSubmit.disabled = false;
-
-                    if (response.ok && resultado.success) {
-                        // 🔥 SUCESSO - Mostra a mensagem de sucesso
-                        this.style.display = 'none';
-                        const sucesso = document.getElementById('sucessoBanho');
-                        if (sucesso) {
-                            sucesso.style.display = 'block';
-                            sucesso.classList.add('show');
-                        }
-                        // 🔥 Mostra o modal de confirmação bonito
-                        mostrarStatusModal(true, resultado.response);
-                    } else {
-                        mostrarStatusModal(false, '❌ ' + (resultado.response || resultado.detail || 'Erro ao agendar.'));
-                    }
-                } catch (error) {
-                    console.error('❌ Erro:', error);
-                    btnSubmit.innerHTML = textoOriginal;
-                    btnSubmit.disabled = false;
-                    mostrarStatusModal(false, '⚠️ Erro ao conectar ao servidor. Tente novamente.');
-                }
+        function mostrarStatusModal(sucesso, mensagem) {
+            document.querySelectorAll('.modal-overlay.active').forEach(modal => {
+                modal.classList.remove('active');
+                document.body.style.overflow = '';
             });
+
+            const meuModalElemento = document.getElementById("petMimosModal");
+            if (!meuModalElemento) return;
+
+            const modalBootstrap = new bootstrap.Modal(meuModalElemento);
+
+            const elementoIcone = document.getElementById("modalIcon");
+            const elementoMensagem = document.getElementById("modalMessage");
+            const elementoBotao = document.getElementById("modalButton");
+
+            if (!elementoIcone || !elementoMensagem || !elementoBotao) return;
+
+            if (sucesso) {
+                elementoIcone.innerHTML = '<i class="bi bi-check-circle-fill" style="color: #28a745; font-size: 3.5rem;"></i>';
+                elementoBotao.style.background = '#28a745';
+                elementoBotao.style.color = 'white';
+                elementoBotao.className = 'btn fw-bold px-5 py-2';
+                elementoBotao.innerHTML = '<i class="bi bi-check-lg"></i> Entendido';
+            } else {
+                elementoIcone.innerHTML = '<i class="bi bi-exclamation-triangle-fill" style="color: #dc3545; font-size: 3.5rem;"></i>';
+                elementoBotao.style.background = '#dc3545';
+                elementoBotao.style.color = 'white';
+                elementoBotao.className = 'btn fw-bold px-5 py-2';
+                elementoBotao.innerHTML = '<i class="bi bi-check-lg"></i> Entendido';
+            }
+
+            elementoMensagem.textContent = mensagem;
+            modalBootstrap.show();
         }
 
-        // ============================================================
-        // 🔥 FORMULÁRIO DE HOTEL - SALVA NO BANCO
-        // ============================================================
-        const formHotel = document.getElementById('form-hotel');
-        if (formHotel) {
-            formHotel.addEventListener('submit', async function (e) {
-                e.preventDefault();
 
-                // 🔥 VERIFICA LOGIN
-                if (!estaLogado()) {
-                    mostrarStatusModal(false, "🔒 Você precisa estar logado para reservar o Hotelzinho!\n\nFaça login e tente novamente. 🐾");
-                    return;
-                }
-
-                const petName = document.getElementById('hotelPetName')?.value.trim();
-                const dataInicio = document.getElementById('hotelDataInicio').value;
-                const dataFim = document.getElementById('hotelDataFim').value;
-                const porte = document.getElementById('hotelPorte').value;
-                const observacao = document.getElementById('hotelObservacao').value.trim();
-
-                if (!petName) {
-                    mostrarStatusModal(false, '⚠️ Por favor, informe o nome do pet.');
-                    return;
-                }
-
-                if (!dataInicio || !dataFim) {
-                    mostrarStatusModal(false, '⚠️ Por favor, informe as datas de entrada e saída.');
-                    return;
-                }
-
-                if (dataFim <= dataInicio) {
-                    mostrarStatusModal(false, '⚠️ A data de saída deve ser posterior à data de entrada.');
-                    return;
-                }
-
-                // 🔥 MOSTRA LOADING
-                const btnSubmit = this.querySelector('.btn-confirm');
-                const textoOriginal = btnSubmit.innerHTML;
-                btnSubmit.innerHTML = '<i class="bi bi-arrow-repeat"></i> Salvando...';
-                btnSubmit.disabled = true;
-
-                try {
-                    const response = await fetch('/api/confirmar/', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRFToken': getCsrfToken(),
-                        },
-                        body: JSON.stringify({
-                            servico: 'hotel',
-                            pet_nome: petName,
-                            data: dataInicio + ' a ' + dataFim,
-                            hora: 'Diária',
-                            porte: porte,
-                            observacao: observacao
-                        })
-                    });
-
-                    const resultado = await response.json();
-                    console.log('📥 Resposta do servidor:', resultado);
-
-                    btnSubmit.innerHTML = textoOriginal;
-                    btnSubmit.disabled = false;
-
-                    if (response.ok && resultado.success) {
-                        this.style.display = 'none';
-                        const sucesso = document.getElementById('sucessoHotel');
-                        if (sucesso) {
-                            sucesso.style.display = 'block';
-                            sucesso.classList.add('show');
-                        }
-                        mostrarStatusModal(true, resultado.response);
-                    } else {
-                        mostrarStatusModal(false, '❌ ' + (resultado.response || resultado.detail || 'Erro ao reservar.'));
-                    }
-                } catch (error) {
-                    console.error('❌ Erro:', error);
-                    btnSubmit.innerHTML = textoOriginal;
-                    btnSubmit.disabled = false;
-                    mostrarStatusModal(false, '⚠️ Erro ao conectar ao servidor. Tente novamente.');
-                }
-            });
-        }
-    });
-
-    // ============================================================
-    // FUNÇÃO mostrarStatusModal (GLOBAL)
-    // ============================================================
-    function mostrarStatusModal(sucesso, mensagem) {
-        document.querySelectorAll('.modal-overlay.active').forEach(modal => {
-            modal.classList.remove('active');
-            document.body.style.overflow = '';
-        });
-
-        const meuModalElemento = document.getElementById("petMimosModal");
-        if (!meuModalElemento) return;
-
-        const modalBootstrap = new bootstrap.Modal(meuModalElemento);
-
-        const elementoIcone = document.getElementById("modalIcon");
-        const elementoMensagem = document.getElementById("modalMessage");
-        const elementoBotao = document.getElementById("modalButton");
-
-        if (!elementoIcone || !elementoMensagem || !elementoBotao) return;
-
-        if (sucesso) {
-            elementoIcone.innerHTML = '<i class="bi bi-check-circle-fill" style="color: #28a745; font-size: 3.5rem;"></i>';
-            elementoBotao.style.background = '#28a745';
-            elementoBotao.style.color = 'white';
-            elementoBotao.className = 'btn fw-bold px-5 py-2';
-            elementoBotao.innerHTML = '<i class="bi bi-check-lg"></i> Entendido';
-        } else {
-            elementoIcone.innerHTML = '<i class="bi bi-exclamation-triangle-fill" style="color: #dc3545; font-size: 3.5rem;"></i>';
-            elementoBotao.style.background = '#dc3545';
-            elementoBotao.style.color = 'white';
-            elementoBotao.className = 'btn fw-bold px-5 py-2';
-            elementoBotao.innerHTML = '<i class="bi bi-check-lg"></i> Entendido';
-        }
-
-        elementoMensagem.textContent = mensagem;
-        modalBootstrap.show();
-    }
-</script>
+    </script>
     <script src="{% static 'main.js' %}"></script>
     <script src="{% static 'auth.js' %}"></script>
     <script src="{% static 'produtos.js' %}"></script>
+    <script>
+        // Variáveis globais acessíveis em todos os scripts
+        window.userIsAuthenticated = {{ user_is_authenticated | yesno: "true,false" }};
+        window.userName = "{{ user_name|default:'' }}";
+        window.userEmail = "{{ user_email|default:'' }}";
+
+        console.log('✅ Serviços - Usuário logado:', window.userIsAuthenticated);
+        console.log('✅ Serviços - Nome:', window.userName);
+    </script>
     <script src="{% static 'services.js' %}"></script>
+
+
 </body>
 
 </html>

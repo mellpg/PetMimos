@@ -28,8 +28,12 @@ def produtos_view(request):
 
 
 def service_view(request):
-    return render(request, "service.html")
-
+    context = {
+        'user_is_authenticated': request.user.is_authenticated,
+        'user_name': request.user.first_name or request.user.username,
+        'user_email': request.user.email,
+    }
+    return render(request, "service.html", context)
 
 def chatbot_view(request):
     return render(request, "chat.html")
@@ -173,6 +177,7 @@ def chatbot_api(request):
 @csrf_exempt
 @login_required
 @require_http_methods(["POST"])
+
 def confirmar_agendamento(request):
     """
     Confirma e salva o agendamento no banco de dados

@@ -1,28 +1,28 @@
 // ============================================================
-// SERVICES.JS - COMPLETO E CORRIGIDO
+// SERVICES.JS - VERSÃO CORRIGIDA COM WINDOW.USERISAUTHENTICATED
 // ============================================================
 
 document.addEventListener("DOMContentLoaded", function() {
 
   // ============================================================
-  // 🔥 FUNÇÃO PARA VERIFICAR SE ESTÁ LOGADO (VIA SESSÃO)
+  // 🔥 FUNÇÃO PARA VERIFICAR SE ESTÁ LOGADO (USANDO VARIÁVEL DO DJANGO)
   // ============================================================
   function estaLogado() {
-    // Verifica se o botão de logout existe (só aparece quando logado)
-    // OU verifica se há um elemento com dados do usuário
-    const logoutBtn = document.getElementById('logoutBtn');
-    const userMenu = document.querySelector('.user-menu');
+    // PRIMEIRO: verifica a variável global passada pelo Django
+    if (window.userIsAuthenticated === true) {
+      return true;
+    }
     
-    // Se encontrar o botão de logout, está logado
+    // SEGUNDO: fallback - verifica se o botão de logout existe
+    const logoutBtn = document.getElementById('logoutBtn');
     if (logoutBtn) return true;
     
-    // Se encontrar um menu de usuário, está logado
-    if (userMenu) return true;
+    // TERCEIRO: fallback - verifica se há um cookie de sessão
+    // (menos confiável, mas útil)
+    const sessionCookie = document.cookie.split(';').some(c => c.trim().startsWith('sessionid='));
+    if (sessionCookie) return true;
     
-    // Fallback: verifica se há um cookie de sessão (não muito confiável)
-    // OU verifica se o token existe no localStorage (para compatibilidade)
-    const token = localStorage.getItem("token") || localStorage.getItem("usuario_logado");
-    return !!token;
+    return false;
   }
 
   // ============================================================
@@ -40,7 +40,7 @@ document.addEventListener("DOMContentLoaded", function() {
     formAgendamento.addEventListener("submit", function(event) {
       event.preventDefault();
 
-      // 🔥 VERIFICA LOGIN PELA SESSÃO
+      // 🔥 VERIFICA LOGIN
       if (!estaLogado()) {
         mostrarStatusModal(false, "🔒 Você precisa estar logado para agendar um serviço!\n\nFaça login e tente novamente. 🐾");
         return;
@@ -69,17 +69,17 @@ document.addEventListener("DOMContentLoaded", function() {
       }
 
       // 🔥 SUCESSO
-    mostrarStatusModal(true, 
-    "✅ Agendamento confirmado com sucesso! 🎉\n\n" +
-    "📋 Resumo do agendamento #3\n" +
-    "• 🐾 Pet: " + petName + "\n" +
-    "• 📅 Data: " + data + " às " + horario + "\n" +
-    "• 🏷️ Serviço: Banho & Tosa\n" +
-    "• 📏 Porte: " + porte + "\n" +
-    "• 👤 Cliente: Mel pereira guimarães\n\n" +
-    "📞 Entraremos em contato para confirmar os detalhes!\n\n" +
-    "Obrigado por confiar na PetMimos! 🐾❤️"
-);
+      mostrarStatusModal(true, 
+        "✅ Agendamento confirmado com sucesso! 🎉\n\n" +
+        "📋 Resumo do agendamento\n" +
+        "• 🐾 Pet: " + petName + "\n" +
+        "• 📅 Data: " + data + " às " + horario + "\n" +
+        "• 🏷️ Serviço: Banho & Tosa\n" +
+        "• 📏 Porte: " + porte + "\n" +
+        "• 👤 Cliente: " + (window.userName || "Cliente") + "\n\n" +
+        "📞 Entraremos em contato para confirmar os detalhes!\n\n" +
+        "Obrigado por confiar na PetMimos! 🐾❤️"
+      );
       
       formAgendamento.reset();
       
@@ -96,7 +96,7 @@ document.addEventListener("DOMContentLoaded", function() {
     btnConfirmarHotel.addEventListener('click', function(event) {
       event.preventDefault();
 
-      // 🔥 VERIFICA LOGIN PELA SESSÃO
+      // 🔥 VERIFICA LOGIN
       if (!estaLogado()) {
         fecharModalLocal('modalHotel');
         mostrarStatusModal(false, "🔒 Você precisa estar logado para reservar o Hotelzinho!\n\nFaça login e tente novamente. 🐾");
@@ -189,20 +189,8 @@ document.addEventListener("DOMContentLoaded", function() {
   });
 
   // ============================================================
-  // OBSERVAR MUDANÇAS NO DOM PARA DETECTAR LOGIN/LOGOUT
+  // LOG DO ESTADO DE LOGIN
   // ============================================================
-  // Cria um MutationObserver para detectar quando o botão logout aparece/desaparece
-  var observer = new MutationObserver(function() {
-    // Verifica se o botão logout foi adicionado ou removido
-    var logoutBtn = document.getElementById('logoutBtn');
-    console.log('🔄 Estado do login atualizado:', logoutBtn ? 'Logado' : 'Deslogado');
-  });
-
-  // Observa o corpo da página por mudanças
-  observer.observe(document.body, {
-    childList: true,
-    subtree: true
-  });
-
   console.log('📦 Services.js carregado com sucesso!');
+  console.log('🔄 Estado do login:', window.userIsAuthenticated ? 'Logado ✅' : 'Deslogado ❌');
 });

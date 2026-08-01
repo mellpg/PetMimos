@@ -123,6 +123,7 @@
             position: relative;
             overflow: hidden;
             border: none;
+            text-align: center;
         }
 
         .perfil-card::before {
@@ -182,7 +183,7 @@
         }
 
         /* ============================================================
-            FORMULÁRIO DE NOME
+            FORMULÁRIO DE NOME - CENTRALIZADO
             ============================================================ */
         .profile-body form {
             display: flex;
@@ -190,13 +191,11 @@
             align-items: center;
             justify-content: center;
             gap: 10px;
-            margin: 12px 0;
+            margin: 12px auto;
             background: var(--gray-bg);
             padding: 12px 20px;
             border-radius: 12px;
             max-width: 500px;
-            margin-left: auto;
-            margin-right: auto;
         }
 
         .profile-body form label {
@@ -242,7 +241,7 @@
         }
 
         /* ============================================================
-            BADGE DE PETS
+            BADGE DE PETS - CENTRALIZADA
             ============================================================ */
         .badge-pet {
             display: inline-block;
@@ -252,10 +251,7 @@
             border-radius: 20px;
             font-weight: 600;
             font-size: 0.85rem;
-            text-align: center;
-            width: fit-content;
             margin: 5px auto 0 auto;
-            display: table;
             transition: all 0.3s ease;
             border: none;
         }
@@ -266,8 +262,12 @@
         }
 
         /* ============================================================
-            UPLOAD DE FOTO
+            UPLOAD DE FOTO - CENTRALIZADO
             ============================================================ */
+        .profile-dog {
+            text-align: center;
+        }
+
         .profile-dog-circle {
             width: 100px;
             height: 100px;
@@ -327,6 +327,7 @@
             align-items: center;
             justify-content: center;
             font-size: 1.3rem;
+            margin: 0 auto;
             transition: all 0.3s ease;
         }
 
@@ -386,7 +387,7 @@
         }
 
         /* ============================================================
-            BOTÕES
+            BOTÕES - CENTRALIZADOS
             ============================================================ */
         .btn-primary {
             background: var(--primary-blue) !important;
@@ -528,6 +529,7 @@
 
             .btn-warning.ms-2 {
                 margin-left: 0 !important;
+                margin-top: 10px;
             }
 
             .info-card.text-center h3 {
@@ -537,6 +539,13 @@
             .perfil-card::before,
             .perfil-card::after {
                 display: none;
+            }
+
+            .acoes-botoes {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
             }
         }
 
@@ -574,6 +583,16 @@
                 font-size: 1.8rem;
             }
         }
+
+        /* ============================================================
+            CLASSE PARA CENTRALIZAR BOTÕES
+            ============================================================ */
+        .acoes-botoes {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
     </style>
 </head>
 
@@ -599,7 +618,7 @@
                             <i class="bi bi-box-arrow-right"></i> Sair
                         </button>
                     </form>
-                    </div>
+                </div>
             </div>
         </nav>
     </header>
@@ -619,7 +638,7 @@
         {% endfor %}
     </div>
     {% endif %}
-    
+
     <!-- ============================================================
         PERFIL
         ============================================================ -->
@@ -630,7 +649,7 @@
                     {% if perfil.foto %}
                     <img src="{{ perfil.foto.url }}" alt="Foto de {{ usuario.first_name }}">
                     {% else %}
-                        <i class="bi bi-person-fill"></i>
+                    <i class="bi bi-person-fill"></i>
                     {% endif %}
                 </div>
 
@@ -640,21 +659,22 @@
                     <p class="text-muted">
                         {{ usuario.email }} · Membro desde {{ usuario.date_joined|date:"d/m/Y" }}
                     </p>
-<!-- Formulário de alteração de nome -->
-<form action="{% url 'atualizar_nome' %}" method="POST">
-    {% csrf_token %}
+
+                    <!-- Formulário de alteração de nome - CENTRALIZADO -->
+                    <form action="{% url 'atualizar_nome' %}" method="POST">
+                        {% csrf_token %}
                         <label for="novo_nome">Alterar Nome:</label>
                         <input type="text" id="novo_nome" name="nome" value="{{ usuario.first_name }}" required>
                         <button type="submit">Salvar alteração</button>
                     </form>
 
-                    <!-- Badge de pets -->
+                    <!-- Badge de pets - CENTRALIZADA -->
                     <span class="badge-pet">
                         🐾 Tutor de {{ total_pets }} Pet{% if total_pets != 1 %}s{% endif %}
                     </span>
 
-                    <!-- Upload de foto -->
-                    <div class="profile-dog text-center">
+                    <!-- Upload de foto - CENTRALIZADO -->
+                    <div class="profile-dog">
                         <form action="{% url 'atualizar_foto' %}" method="POST" enctype="multipart/form-data">
                             {% csrf_token %}
                             <div class="profile-dog-circle" onclick="document.getElementById('fotoInput').click();">
@@ -667,16 +687,16 @@
                             <input type="file" id="fotoInput" name="foto" class="form-control mt-2 mx-auto" style="max-width: 250px; display: none;"
                                 onchange="this.form.submit();">
                             <small class="text-muted">Clique no círculo para alterar a foto</small>
-                            </form>
+                        </form>
                     </div>
 
                     <hr class="my-4">
 
                     <!-- Informações do usuário -->
-                    <div class="row g-4">
+                    <div class="row g-4 justify-content-center">
                         <div class="col-md-4">
-                            <div class="card info-card p-4">
-                                <div class="icon">
+                            <div class="card info-card p-4 text-center">
+                                <div class="icon mx-auto">
                                     <i class="bi bi-envelope-fill"></i>
                                 </div>
                                 <h5 class="mt-3">Email</h5>
@@ -686,7 +706,7 @@
                     </div>
 
                     <!-- Estatísticas -->
-                    <div class="row mt-5 g-4">
+                    <div class="row mt-5 g-4 justify-content-center">
                         <div class="col-md-4">
                             <div class="card info-card p-4 text-center">
                                 <h3 class="text-primary">{{ total_agendamentos }}</h3>
@@ -709,12 +729,12 @@
                         </div>
                     </div>
 
-                    <!-- Botões de ação -->
-                    <div class="mt-5">
+                    <!-- Botões de ação - CENTRALIZADOS -->
+                    <div class="mt-5 acoes-botoes">
                         <a href="{% url 'editar_perfil' %}" class="btn btn-primary btn-lg">
                             <i class="bi bi-pencil-square"></i> Editar Perfil
                         </a>
-                        <a href="{% url 'alterar_senha' %}" class="btn btn-warning btn-lg ms-2">
+                        <a href="{% url 'alterar_senha' %}" class="btn btn-warning btn-lg">
                             <i class="bi bi-shield-lock"></i> Alterar Senha
                         </a>
                     </div>

@@ -42,6 +42,7 @@ class Pet(models.Model):
     user = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name="pets", verbose_name="Dono"
     )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Criado em")  # ← ADICIONE ESTA LINHA
 
     def __str__(self):
         return f"{self.name} ({self.user.username})"

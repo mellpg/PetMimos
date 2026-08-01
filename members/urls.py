@@ -17,5 +17,6 @@ urlpatterns = [
     path("alterar-senha/", views.alterar_senha, name="alterar_senha"),
     path(
         "editar-perfil/", views.editar_perfil, name="editar_perfil"
-    ),  # ← ADICIONE ESTA# ← MUDOU
+    ), 
+     path("members/logout/", views.logout_user, name="logout"),# ← ADICIONE ESTA# ← MUDOU
 ]
