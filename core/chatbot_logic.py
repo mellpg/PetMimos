@@ -1,42 +1,24 @@
 # core/chatbot_logic.py
-import google.generativeai as genai
 from django.conf import settings
 import random
 import re
 from datetime import datetime, timedelta
 import json
+from groq import Groq  # Adicione esta importação
 
 # ============================================================
-# CONFIGURAÇÃO DO GEMINI
+# CONFIGURAÇÃO DO GROQ
 # ============================================================
 try:
-    genai.configure(api_key=settings.GEMINI_API_KEY)
-    MODELO_GEMINI = "models/gemini-3.5-flash-lite"
+    # Inicializa o cliente Groq
+    GROQ_CLIENT = Groq(api_key=settings.GROQ_API_KEY)  # Adicione GROQ_API_KEY no settings.py
+    MODELO_GROQ = "llama3-70b-8192"  # ou "mixtral-8x7b-32768", "gemma2-9b-it"
     
-    generation_config = {
-        "temperature": 0.85,
-        "top_p": 0.95,
-        "top_k": 40,
-        "max_output_tokens": 600,
-    }
-    
-    safety_settings = [
-        {"category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_MEDIUM_AND_ABOVE"},
-        {"category": "HARM_CATEGORY_HATE_SPEECH", "threshold": "BLOCK_MEDIUM_AND_ABOVE"},
-        {"category": "HARM_CATEGORY_SEXUALLY_EXPLICIT", "threshold": "BLOCK_MEDIUM_AND_ABOVE"},
-        {"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "BLOCK_MEDIUM_AND_ABOVE"},
-    ]
-    
-    model = genai.GenerativeModel(
-        model_name=MODELO_GEMINI,
-        generation_config=generation_config,
-        safety_settings=safety_settings
-    )
-    GEMINI_DISPONIVEL = True
-    print(f"✅ Gemini configurado com: {MODELO_GEMINI}")
+    GROQ_DISPONIVEL = True
+    print(f"✅ Groq configurado com: {MODELO_GROQ}")
 except Exception as e:
-    GEMINI_DISPONIVEL = False
-    print(f"⚠️ Gemini não disponível: {e}")
+    GROQ_DISPONIVEL = False
+    print(f"⚠️ Groq não disponível: {e}")
 
 # ============================================================
 # CONTEXTO DA PETMIMOS
@@ -70,6 +52,8 @@ REGRAS DE COMPORTAMENTO:
 - Se perguntar sobre política, futebol ou coisas fora do contexto, diga que não pode ajudar
 - SEMPRE finalize com uma pergunta
 - NUNCA use linguagem ofensiva
+- NUNCA use asteriscos (*) ou formatação markdown nas respostas
+- Seja direto, claro e mantenha o tom amigável
 """
 
 # ============================================================
@@ -93,7 +77,6 @@ PALAVRAS_IGNORAR = [
     'pet', 'nome', 'chama', 'chamo', 'chamado', 'chamada', 'hoje', 'amanhã', 'amanha',
     'depois', 'tarde', 'noite', 'manhã', 'manha', 'urgente', 'emergência', 'emergencia',
     'cachorro', 'gato', 'cão', 'gata', 'filhote', 'idoso', 'doente',
-    
 ]
 
 def extrair_informacoes(texto):
@@ -213,6 +196,7 @@ def calcular_valor(servico, porte):
         'hotel': {'Pequeno': 80, 'Médio': 100, 'Grande': 130},
     }
     return valores.get(servico, {}).get(porte, 60)
+
 def gerar_botoes_confirmacao(servico, pet_nome, data, hora, porte, data_fim=None):
     dados = {
         'servico': servico,
@@ -234,7 +218,6 @@ def gerar_botoes_confirmacao(servico, pet_nome, data, hora, porte, data_fim=None
     </button>
 </div>
 """
-
 
 # ============================================================
 # RESPOSTAS INTELIGENTES - SEM ASTERISCOS
@@ -477,7 +460,7 @@ Como podemos ajudar seu pet hoje? 🐾
     ])
 
 # ============================================================
-# FUNÇÃO PRINCIPAL - CORRIGIDA
+# FUNÇÃO PRINCIPAL - COM GROQ
 # ============================================================
 def get_chatbot_response(user_message, conversation_history=None):
     if conversation_history is None:
@@ -555,23 +538,45 @@ def get_chatbot_response(user_message, conversation_history=None):
     if any(word in user_message.lower() for word in ['agendar', 'banho', 'consulta', 'hotel', 'marcar', 'reservar', 'quero']):
         return get_resposta_inteligente(user_message, info, conversation_history)
     
-    # 🔥 PERGUNTAS NORMAIS USA O GEMINI
-    if GEMINI_DISPONIVEL:
+    # 🔥 PERGUNTAS NORMAIS USA O GROQ
+    if GROQ_DISPONIVEL:
         try:
-            chat = model.start_chat(history=[])
-            chat.send_message(PETMIMOS_CONTEXT)
+            # Prepara o histórico para o Groq
+            messages = [
+                {"role": "system", "content": PETMIMOS_CONTEXT}
+            ]
             
+            # Adiciona o histórico da conversa
             for msg in conversation_history[-10:]:
-                role = "user" if msg.get("role") == "user" else "model"
-                chat.send_message(msg.get("content", ""))
+                role = "user" if msg.get("role") == "user" else "assistant"
+                messages.append({
+                    "role": role,
+                    "content": msg.get("content", "")
+                })
             
-            response = chat.send_message(user_message)
-            # Remove asteriscos da resposta do Gemini
-            response_text = response.text.replace('**', '')
+            # Adiciona a mensagem atual
+            messages.append({
+                "role": "user",
+                "content": user_message
+            })
+            
+            # Chama a API do Groq
+            completion = GROQ_CLIENT.chat.completions.create(
+                model=MODELO_GROQ,
+                messages=messages,
+                temperature=0.85,
+                max_tokens=600,
+                top_p=0.95,
+                stream=False
+            )
+            
+            response_text = completion.choices[0].message.content
+            # Remove asteriscos da resposta do Groq
+            response_text = response_text.replace('**', '').replace('*', '')
             return response_text
             
         except Exception as e:
-            print(f"❌ Erro no Gemini: {e}")
+            print(f"❌ Erro no Groq: {e}")
             return get_resposta_inteligente(user_message, info, conversation_history)
     
     return get_resposta_inteligente(user_message, info, conversation_history)

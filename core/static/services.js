@@ -1,29 +1,36 @@
 // ============================================================
-// SERVICES.JS - VERSÃO CORRIGIDA COM WINDOW.USERISAUTHENTICATED
+// SERVICES.JS - VERSÃO CORRIGIDA (USA WINDOW.USERISAUTHENTICATED)
 // ============================================================
 
 document.addEventListener("DOMContentLoaded", function() {
 
   // ============================================================
-  // 🔥 FUNÇÃO PARA VERIFICAR SE ESTÁ LOGADO (USANDO VARIÁVEL DO DJANGO)
+  // 🔥 FUNÇÃO PARA VERIFICAR SE ESTÁ LOGADO
   // ============================================================
   function estaLogado() {
-    // PRIMEIRO: verifica a variável global passada pelo Django
+    // PRIORIDADE 1: Usa a variável global passada pelo Django
     if (window.userIsAuthenticated === true) {
-      return true;
+        console.log('✅ Usuário logado via window.userIsAuthenticated');
+        return true;
     }
     
-    // SEGUNDO: fallback - verifica se o botão de logout existe
+    // PRIORIDADE 2: Fallback - verifica se o botão de logout existe
     const logoutBtn = document.getElementById('logoutBtn');
-    if (logoutBtn) return true;
+    if (logoutBtn) {
+        console.log('✅ Usuário logado via logoutBtn');
+        return true;
+    }
     
-    // TERCEIRO: fallback - verifica se há um cookie de sessão
-    // (menos confiável, mas útil)
-    const sessionCookie = document.cookie.split(';').some(c => c.trim().startsWith('sessionid='));
-    if (sessionCookie) return true;
-    
+    console.log('❌ Usuário NÃO está logado');
     return false;
-  }
+}
+
+  // ============================================================
+  // LOG DO ESTADO DE LOGIN (USANDO A VARIÁVEL GLOBAL)
+  // ============================================================
+  console.log('📦 Services.js carregado com sucesso!');
+  console.log('🔄 Estado do login (window):', window.userIsAuthenticated ? 'Logado ✅' : 'Deslogado ❌');
+  console.log('🔄 Estado do login (função):', estaLogado() ? 'Logado ✅' : 'Deslogado ❌');
 
   // ============================================================
   // FUNÇÃO PARA OBTER TOKEN (FALLBACK)
@@ -189,8 +196,10 @@ document.addEventListener("DOMContentLoaded", function() {
   });
 
   // ============================================================
-  // LOG DO ESTADO DE LOGIN
+  // EXPORTA FUNÇÕES PARA USO GLOBAL
   // ============================================================
-  console.log('📦 Services.js carregado com sucesso!');
-  console.log('🔄 Estado do login:', window.userIsAuthenticated ? 'Logado ✅' : 'Deslogado ❌');
+  window.estaLogado = estaLogado;
+  window.fecharModalLocal = fecharModalLocal;
+  
+  console.log('✅ Services.js inicializado completamente!');
 });

@@ -4,7 +4,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
+    path("140801/", admin.site.urls),
     path("", include("members.urls")),
     path("", include("core.urls")),
 ]
