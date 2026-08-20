@@ -196,3 +196,10 @@
 .modal.show .modal-dialog {
     transform: scale(1) translateY(0);
 }
+/* Remove o glow azul de TODOS os inputs */
+input:focus,
+textarea:focus,
+select:focus {
+    box-shadow: none !important;
+    outline: none !important;
+}
