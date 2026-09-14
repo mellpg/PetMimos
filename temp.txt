@@ -2,3 +2,20 @@ chave api : AQ.Ab8RN6Ly4S79WREo9BrHdpXKjrn4zikj9oTlv5f8FQAp_VNaJg
 
 
 test url https://mellpg.app.n8n.cloud/webhook-test/3c2b0223-ea50-4f6a-a27b-5c96637ce403
+
+
+
+
+corrigir erro que nao ta carregando os dropdown [13/Sep/2026 22:02:56] "GET / HTTP/1.1" 200 56435
+[13/Sep/2026 22:02:57] "GET / HTTP/1.1" 200 56435
+[13/Sep/2026 22:03:01] "GET /perfil/ HTTP/1.1" 200 21819
+[13/Sep/2026 22:03:06] "GET /editar-perfil/ HTTP/1.1" 200 3872
+[13/Sep/2026 22:03:09] "GET /perfil/ HTTP/1.1" 200 21819
+[13/Sep/2026 22:03:10] "GET / HTTP/1.1" 200 56435
+[13/Sep/2026 22:03:50] "GET /produtos-pagina/ HTTP/1.1" 200 56235
+[13/Sep/2026 22:03:50] "GET /static/images/racao.PNG HTTP/1.1" 200 1000235
+
+
+
+1) nao estao redirecionando algumas vezes pra suas devidas seções
+2)
