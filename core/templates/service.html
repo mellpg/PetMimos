@@ -1085,14 +1085,10 @@
             </div>
         </div>
     </div>
-    <!-- ============================================================
-       SCRIPTS - ORDEM CORRETA
-       ============================================================ -->
     
-    <!-- 🔥 BOOTSTRAP JS (APENAS UMA VEZ) -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     
-    <!-- 🔥 PRIMEIRO: Define a variável global (ANTES de qualquer script que use ela) -->
+    
     <script>
         window.userIsAuthenticated = {{ user_is_authenticated|yesno:"true,false" }};
         window.userName = "{{ user_name|default:'' }}";
@@ -1101,16 +1097,14 @@
         console.log('✅ service.html - Nome:', window.userName);
     </script>
     
-    <!-- 🔥 DEPOIS: Carrega todos os scripts (APENAS UMA VEZ CADA) -->
+   
     <script src="{% static 'main.js' %}"></script>
     <script src="{% static 'auth.js' %}"></script>
     <script src="{% static 'produtos.js' %}"></script>
     <script src="{% static 'services.js' %}"></script>
     
     <script>
-// ============================================================
-// FUNÇÃO PARA VERIFICAR SE ESTÁ LOGADO
-// ============================================================
+
 function estaLogado() {
     if (window.userIsAuthenticated === true) {
         console.log('✅ Usuário logado (window)');
@@ -1127,9 +1121,7 @@ function getCsrfToken() {
     return meta ? meta.getAttribute('content') : '';
 }
 
-// ============================================================
-// FUNÇÃO mostrarStatusModal (GLOBAL)
-// ============================================================
+
 function mostrarStatusModal(sucesso, mensagem) {
     // Fecha todos os modais abertos
     document.querySelectorAll('.modal-overlay.active').forEach(function(modal) {
@@ -1184,9 +1176,6 @@ function mostrarStatusModal(sucesso, mensagem) {
     }, 5000);
 }
 
-// ============================================================
-// MODAIS DOS SERVIÇOS - CORRIGIDO
-// ============================================================
 document.addEventListener('DOMContentLoaded', function () {
 
     function abrirModal(id) {
@@ -1285,9 +1274,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // ============================================================
-    // 🔥 FORMULÁRIO DE BANHO
-    // ============================================================
+    
     const formBanho = document.getElementById('form-banho');
     if (formBanho) {
         formBanho.addEventListener('submit', async function (e) {
@@ -1360,9 +1347,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // ============================================================
-    // 🔥 FORMULÁRIO DE HOTEL
-    // ============================================================
+    
     const formHotel = document.getElementById('form-hotel');
     if (formHotel) {
         formHotel.addEventListener('submit', async function (e) {
@@ -1442,7 +1427,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    console.log('✅ Modais dos serviços inicializados!');
+    
 });
 </script>
 </body>

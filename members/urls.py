@@ -1,13 +1,13 @@
+# members/urls.py
 from django.urls import path
 from . import views
-from core import views as outro_views
+from core.views import home_view
 
 urlpatterns = [
-    path("", outro_views.home_view, name="home"),
+    path("", home_view, name="home"),  # HOME usa a view do core
     path("login/", views.login_view, name="login"),
     path("register/", views.register_user, name="register"),
     path("logout/", views.logout_user, name="logout"),
-    path("members/logout/", views.logout_user, name="logout_members"),  # ← ADICIONE ESTA LINHA
     path("bloqueado/", views.conta_bloqueada, name="conta_bloqueada"),
     
     # PERFIL

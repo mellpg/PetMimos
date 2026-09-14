@@ -6,13 +6,14 @@ from datetime import datetime, timedelta
 import json
 from groq import Groq  # Adicione esta importação
 
+
 # ============================================================
 # CONFIGURAÇÃO DO GROQ
 # ============================================================
 try:
     # Inicializa o cliente Groq
     GROQ_CLIENT = Groq(api_key=settings.GROQ_API_KEY)  # Adicione GROQ_API_KEY no settings.py
-    MODELO_GROQ = "llama3-70b-8192"  # ou "mixtral-8x7b-32768", "gemma2-9b-it"
+    MODELO_GROQ = "llama3-70b-8192"  
     
     GROQ_DISPONIVEL = True
     print(f"✅ Groq configurado com: {MODELO_GROQ}")

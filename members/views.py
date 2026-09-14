@@ -1,6 +1,4 @@
-# ============================================================
-# members/views.py - VERSÃO LIMPA E CORRIGIDA
-# ============================================================
+# members/views.py - CORRIGIDO
 
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
@@ -10,23 +8,16 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from .models import Perfil
 from core.models import Pet, Booking
+from core.views import home_view  
 
 # ============================================================
 # DICIONÁRIO PARA CONTAR TENTATIVAS (EM MEMÓRIA)
 # ============================================================
 tentativas = {}
 
-
-# ============================================================
-# VIEW: PÁGINA DE BLOQUEIO
-# ============================================================
-def conta_bloqueada(request):
-    return render(request, "lockout.html")
+# members/views.py - LOGIN VIEW CORRIGIDA COM LOGS
 
 
-# ============================================================
-# VIEW: LOGIN (COM CONTROLE DE TENTATIVAS)
-# ============================================================
 def login_view(request):
     if request.method == "POST":
         login_input = request.POST.get("email") or request.POST.get("username")
@@ -36,28 +27,41 @@ def login_view(request):
             return render(request, "lockout.html")
 
         user_obj = User.objects.filter(email=login_input).first()
-        username_final = user_obj.username if user_obj else login_input
-
+        if not user_obj:
+            user_obj = User.objects.filter(username=login_input).first()
+        
+        if not user_obj:
+            tentativas[login_input] = tentativas.get(login_input, 0) + 1
+            # 🔥 GUARDA O ERRO NA SESSÃO PARA MOSTRAR NO MODAL
+            request.session['login_error'] = f"❌ O usuário '{login_input}' não existe. Faça seu cadastro primeiro!"
+            return redirect("home")
+        
+        username_final = user_obj.username
         user = authenticate(request, username=username_final, password=senha_digitada)
 
         if user is not None:
             login(request, user)
             tentativas[login_input] = 0
             Perfil.objects.get_or_create(user=user)
+            
+            request.session['show_welcome'] = True
+            request.session['user_name'] = user.first_name or user.username
+            request.session.save()
+            
             messages.success(
                 request, f"Bem-vindo(a) de volta, {user.first_name or user.username}!"
             )
             return redirect("home")
         else:
             tentativas[login_input] = tentativas.get(login_input, 0) + 1
-            messages.error(request, "E-mail/Usuário ou senha incorretos.")
-            return render(request, "index.html")
+            request.session['login_error'] = "❌ Senha incorreta! Tente novamente."
+            return redirect("home")
 
     return render(request, "index.html")
 
 
 # ============================================================
-# VIEW: CADASTRO DE USUÁRIO
+# VIEW: CADASTRO DE USUÁRIO (COM MODAL DE BOAS-VINDAS)
 # ============================================================
 def register_user(request):
     if request.method == "POST":
@@ -85,6 +89,12 @@ def register_user(request):
         Perfil.objects.get_or_create(user=user)
 
         login(request, user)
+        
+        # 🔥 CONFIGURA O MODAL DE BOAS-VINDAS
+        request.session['show_welcome'] = True
+        request.session['user_name'] = user.first_name or user.username
+        request.session.save()
+        
         messages.success(
             request,
             f"Conta criada com sucesso! Bem-vindo(a), {user.first_name or user.username}!",
@@ -104,14 +114,14 @@ def logout_user(request):
 
 
 # ============================================================
-# ════════════════════════════════════════════════════════════════
-# VIEWS DO PERFIL (ADICIONADAS)
-# ════════════════════════════════════════════════════════════════
+# VIEW: CONTA BLOQUEADA
 # ============================================================
+def conta_bloqueada(request):
+    return render(request, "lockout.html")
 
 
 # ============================================================
-# VIEW: PERFIL DO USUÁRIO (COMPLETO)
+# VIEW: PERFIL DO USUÁRIO
 # ============================================================
 @login_required
 def perfil_usuario(request):
@@ -125,7 +135,6 @@ def perfil_usuario(request):
         user=request.user, service__isnull=False
     ).count()
     
-    # 🔥 CORRIGIDO: removeu o order_by com campo inexistente
     pets = Pet.objects.filter(user=request.user)
 
     context = {
@@ -138,6 +147,7 @@ def perfil_usuario(request):
         "pets": pets,
     }
     return render(request, "perfil.html", context)
+
 
 # ============================================================
 # VIEW: ATUALIZAR NOME
@@ -200,7 +210,7 @@ def atualizar_foto(request):
 
 
 # ============================================================
-# VIEW: ALTERAR SENHA (COM VALIDAÇÃO)
+# VIEW: ALTERAR SENHA
 # ============================================================
 @login_required
 def alterar_senha(request):

@@ -160,3 +160,183 @@ function getCSRFToken() {
     }
     return null;
 }
+// ============================================================
+// 🔥 REMOVE CÍRCULO AZUL DO BOTÃO X DO MODAL
+// ============================================================
+document.addEventListener('DOMContentLoaded', function() {
+    // Função para remover o foco do botão X
+    function removerFocoBotaoX() {
+        const botoesX = document.querySelectorAll('.modal-header .btn-close');
+        botoesX.forEach(function(btn) {
+            // Remove o foco
+            btn.blur();
+            // Remove qualquer atributo de foco
+            btn.removeAttribute('data-focus');
+            // Força a remoção do outline
+            btn.style.outline = 'none';
+            btn.style.boxShadow = 'none';
+            btn.style.border = 'none';
+        });
+    }
+
+    // Observa quando o modal é aberto
+    const modalElement = document.getElementById('petMimosModal');
+    if (modalElement) {
+        modalElement.addEventListener('shown.bs.modal', function() {
+            // Aguarda um pouco e remove o foco
+            setTimeout(removerFocoBotaoX, 50);
+            setTimeout(removerFocoBotaoX, 200);
+        });
+
+        // Remove o foco ao fechar também
+        modalElement.addEventListener('hide.bs.modal', function() {
+            removerFocoBotaoX();
+        });
+    }
+
+    // Remove o foco de QUALQUER botão X que aparecer
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.btn-close')) {
+            setTimeout(removerFocoBotaoX, 10);
+        }
+    });
+
+    // Remove o foco quando o modal for mostrado por qualquer motivo
+    const observer = new MutationObserver(function() {
+        if (modalElement && modalElement.classList.contains('show')) {
+            removerFocoBotaoX();
+        }
+    });
+
+    if (modalElement) {
+        observer.observe(modalElement, {
+            attributes: true,
+            attributeFilter: ['class']
+        });
+    }
+
+    // Executa imediatamente ao carregar
+    setTimeout(removerFocoBotaoX, 100);
+});
+
+// ============================================================
+// 🔥 SOBRESCREVE O MÉTODO SHOW DO MODAL (SOLUÇÃO EXTREMA)
+// ============================================================
+(function() {
+    const originalModalShow = bootstrap.Modal.prototype.show;
+    bootstrap.Modal.prototype.show = function() {
+        originalModalShow.call(this);
+        // Aguarda o modal mostrar e remove o foco
+        setTimeout(function() {
+            const botoesX = document.querySelectorAll('.modal-header .btn-close');
+            botoesX.forEach(function(btn) {
+                btn.blur();
+                btn.style.outline = 'none';
+                btn.style.boxShadow = 'none';
+                btn.style.border = 'none';
+            });
+        }, 100);
+    };
+})();
+
+// ============================================================
+// 🔥 DESATIVA FOCUS DO BOOTSTRAP NOS MODAIS
+// ============================================================
+document.addEventListener('DOMContentLoaded', function() {
+    // Remove o atributo autofocus de qualquer elemento
+    document.querySelectorAll('[autofocus]').forEach(function(el) {
+        el.removeAttribute('autofocus');
+    });
+
+    // Impede que o Bootstrap dê foco no botão X
+    const modalElement = document.getElementById('petMimosModal');
+    if (modalElement) {
+        modalElement.addEventListener('shown.bs.modal', function(e) {
+            // Previne o foco automático
+            e.preventDefault();
+            // Mantém o foco no body ou em outro lugar
+            document.body.focus();
+            
+            // Remove o foco do botão X
+            const btnX = this.querySelector('.btn-close');
+            if (btnX) {
+                btnX.blur();
+                btnX.style.outline = 'none';
+                btnX.style.boxShadow = 'none';
+            }
+        });
+    }
+});
+// ============================================================
+// 🔥 REMOVE CÍRCULO AZUL DO X DOS ALERTS VIA JS
+// ============================================================
+document.addEventListener('DOMContentLoaded', function() {
+    // Função que remove o foco e estilo do X
+    function corrigirBtnClose() {
+        document.querySelectorAll('.alert .btn-close').forEach(function(btn) {
+            // Remove foco
+            btn.blur();
+            // Remove estilos indesejados
+            btn.style.outline = 'none';
+            btn.style.boxShadow = 'none';
+            btn.style.border = 'none';
+            btn.style.backgroundColor = 'transparent';
+            // Força o background do X
+            btn.style.backgroundImage = 'url("data:image/svg+xml,%3csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 16 16\' fill=\'%23000\'%3e%3cpath d=\'M.293.293a1 1 0 011.414 0L8 6.586 14.293.293a1 1 0 111.414 1.414L9.414 8l6.293 6.293a1 1 0 01-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 01-1.414-1.414L6.586 8 .293 1.707a1 1 0 010-1.414z\'/%3e%3c/svg%3e")';
+            btn.style.backgroundSize = '14px';
+            btn.style.backgroundRepeat = 'no-repeat';
+            btn.style.backgroundPosition = 'center';
+        });
+    }
+
+    // Executa imediatamente
+    setTimeout(corrigirBtnClose, 100);
+
+    // Observa mudanças no DOM (para alerts que aparecem depois)
+    const observer = new MutationObserver(function() {
+        corrigirBtnClose();
+    });
+
+    observer.observe(document.body, {
+        childList: true,
+        subtree: true
+    });
+
+    // Executa sempre que um alert for adicionado
+    document.addEventListener('DOMNodeInserted', function(e) {
+        if (e.target.classList && e.target.classList.contains('alert')) {
+            setTimeout(corrigirBtnClose, 50);
+        }
+    });
+});
+// ============================================================
+// ABRIR MODAL DE BOAS-VINDAS
+// ============================================================
+function abrirWelcomeModal(nome) {
+    const modalElement = document.getElementById('welcomeModal');
+    if (!modalElement) return;
+    
+    // Atualiza o nome do usuário
+    const nomeElement = document.getElementById('welcomeUserName');
+    if (nomeElement) {
+        nomeElement.textContent = `Olá, ${nome}!`;
+    }
+    
+    // Abre o modal
+    const modal = new bootstrap.Modal(modalElement, {
+        backdrop: 'static',
+        keyboard: false
+    });
+    modal.show();
+    
+    // Fecha automaticamente após 5 segundos
+    setTimeout(function() {
+        modal.hide();
+    }, 5000);
+}
+
+// ============================================================
+// EXEMPLO DE USO - QUANDO O USUÁRIO LOGAR
+// ============================================================
+// Na sua view de login, após o login bem-sucedido, faça:
+// abrirWelcomeModal('melpg');

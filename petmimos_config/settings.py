@@ -2,32 +2,26 @@
 Django settings for petmimos_config project.
 """
 
+import os
+from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv()
-from pathlib import Path
-import os
-
-# Carrega as variáveis do .env
-load_dotenv()
-DEBUG = os.getenv('DEBUG') == 'True'
-
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
+# 1. Primeiro define o BASE_DIR (pasta raiz do projeto)
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# ============================================================
-# CHAVES DA API - LENDO DO .env
-# ============================================================
+# 2. Carrega o .env passando o caminho exato do arquivo na raiz
+load_dotenv(BASE_DIR / '.env')
+
+# 3. Agora leia as variáveis de ambiente
+GROQ_API_KEY = os.getenv('GROQ_API_KEY')
+SECRET_KEY = os.getenv('SECRET_KEY')
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+DEBUG = os.getenv('DEBUG') == 'True'
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-=5=pqnw7v5a7%fc4vg)hodhe**07al124gmzf%#b*+m$=(geqi"
+ALLOWED_HOSTS = ['*']
 
-# SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
-
-ALLOWED_HOSTS = []
 
 # ============================================================
 # APLICATIVOS INSTALADOS
@@ -160,6 +154,7 @@ CACHES = {
         "LOCATION": "django_cache_table",
     }
 }
+
 
 # ============================================================
 # ⚠️ AXES REMOVIDO COMPLETAMENTE

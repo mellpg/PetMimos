@@ -1,9 +1,13 @@
-# core/views.py
-from django.shortcuts import render
+# core/views.py - CORREÇÃO COMPLETA
+
+from django.shortcuts import render, redirect
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth import login, authenticate
+from django.contrib.auth.models import User
+from django.contrib import messages
 import json
 from datetime import datetime
 from django.utils.timezone import make_aware
@@ -13,12 +17,104 @@ from .chatbot_logic import get_chatbot_response
 
 
 # ==========================================
-# 1. VIEWS DE PÁGINAS (HTML)
+# 1. HOME VIEW - CORRIGIDA
 # ==========================================
 def home_view(request):
-    return render(request, "index.html")
+    show_welcome = request.session.pop('show_welcome', False)
+    user_name = request.session.pop('user_name', '')
+    login_error = request.session.pop('login_error', None)  # 🔥 PEGA O ERRO
+    
+    if request.user.is_authenticated:
+        user_name = user_name or request.user.first_name or request.user.username
+    
+    context = {
+        'show_welcome_modal': show_welcome,
+        'user_name': user_name,
+        'user_is_authenticated': request.user.is_authenticated,
+        'login_error': login_error,  # 🔥 PASSA O ERRO PARA O TEMPLATE
+    }
+    return render(request, "index.html", context)
+# core/views.py - APENAS ESTA VERSÃO DA LOGIN_VIEW
+
+'''def login_view(request):
+    print("🔵 ===== LOGIN VIEW DO CORE ===== ")
+    print(f"🔵 Método: {request.method}")
+    
+    if request.method == 'POST':
+        email = request.POST.get('email')
+        password = request.POST.get('password')
+        
+        print(f"🔵 Email: {email}")
+        
+        try:
+            user = User.objects.get(email=email)
+            username = user.username
+            print(f"🔵 Usuário encontrado: {username}")
+        except User.DoesNotExist:
+            username = email
+            print(f"🔵 Usuário NÃO encontrado, tentando: {username}")
+        
+        user = authenticate(request, username=username, password=password)
+        print(f"🔵 Autenticação: {user}")
+        
+        if user is not None:
+            login(request, user)
+            print(f"🔵 ✅ LOGIN REALIZADO: {user.username}")
+            
+            request.session['show_welcome'] = True
+            request.session['user_name'] = user.first_name or user.username
+            request.session.save()
+            
+            print(f"🔵 Sessão: {dict(request.session)}")
+            
+            return redirect('home')
+        else:
+            print(f"🔵 ❌ Falha na autenticação")
+            messages.error(request, '❌ E-mail ou senha inválidos!')
+            return redirect('home')
+    
+    return redirect('home')'''
 
 
+# ==========================================
+# 3. REGISTER VIEW
+# ==========================================
+def register_view(request):
+    if request.method == 'POST':
+        name = request.POST.get('name')
+        email = request.POST.get('email')
+        password = request.POST.get('password')
+        
+        if User.objects.filter(email=email).exists():
+            messages.error(request, '❌ Este e-mail já está cadastrado!')
+            return redirect('home')
+        
+        username = email.split('@')[0]
+        if User.objects.filter(username=username).exists():
+            username = f"{username}_{datetime.now().strftime('%Y%m%d%H%M%S')}"
+        
+        user = User.objects.create_user(
+            username=username,
+            email=email,
+            password=password,
+            first_name=name
+        )
+        
+        login(request, user)
+        
+        request.session['show_welcome'] = True
+        request.session['user_name'] = user.first_name or user.username
+        request.session.save()
+        
+        messages.success(request, f'✅ Conta criada com sucesso! Bem-vindo(a), {name}!')
+        return redirect('home')
+    
+    return redirect('home')
+
+
+# ==========================================
+# 4. OUTRAS VIEWS (CONTATO, PRODUTOS, ETC)
+# ==========================================
 def contato_view(request):
     return render(request, "contato.html")
 
@@ -35,12 +131,13 @@ def service_view(request):
     }
     return render(request, "service.html", context)
 
+
 def chatbot_view(request):
     return render(request, "chat.html")
 
 
 # ==========================================
-# 2. VIEWS DA API - COMPRAR PRODUTO (COM BOOKING)
+# 5. API - COMPRAR PRODUTO
 # ==========================================
 @csrf_exempt
 @login_required
@@ -83,18 +180,14 @@ def comprar_produto(request):
                 status=400,
             )
 
-        # ============================================================
-        # 🔥 CRIA O BOOKING (COMPRA) COM O PRODUTO
-        # ============================================================
         booking = Booking.objects.create(
             user=request.user,
-            product=produto,  # ✅ SALVA O PRODUTO COMPRADO
-            date=make_aware(datetime.now()),  # Data e hora atual
-            service=None,  # Não tem serviço, é uma compra
-            pet=None,  # Não tem pet, é uma compra
+            product=produto,
+            date=make_aware(datetime.now()),
+            service=None,
+            pet=None,
         )
 
-        # Atualiza o estoque
         produto.stock_quantity -= quantidade
         produto.save()
 
@@ -119,7 +212,7 @@ def comprar_produto(request):
 
 
 # ==========================================
-# 3. API DO CHATBOT
+# 6. API - CHATBOT
 # ==========================================
 @csrf_exempt
 @require_http_methods(["POST"])
@@ -172,16 +265,12 @@ def chatbot_api(request):
 
 
 # ==========================================
-# 4. CONFIRMAR AGENDAMENTO
+# 7. CONFIRMAR AGENDAMENTO
 # ==========================================
 @csrf_exempt
 @login_required
 @require_http_methods(["POST"])
-
 def confirmar_agendamento(request):
-    """
-    Confirma e salva o agendamento no banco de dados
-    """
     print("🔵 ===== CONFIRMAR AGENDAMENTO ===== ")
     print(f"🔵 Usuário: {request.user}")
 
@@ -197,13 +286,11 @@ def confirmar_agendamento(request):
 
         print(f"🔵 Salvando: {pet_nome} - {servico} - {data_agendamento} - {hora}")
 
-        # Busca ou cria o pet
         pet, created = Pet.objects.get_or_create(
             name=pet_nome, user=request.user, defaults={"species": "Não especificado"}
         )
         print(f"🔵 Pet: {pet.name} (criado: {created})")
 
-        # Mapeia serviço
         service_map = {
             "banho": "Banho & Tosa",
             "consulta": "Atendimento Veterinário",
@@ -211,13 +298,11 @@ def confirmar_agendamento(request):
         }
         service_name = service_map.get(servico, "Banho & Tosa")
 
-        # Busca ou cria o serviço
         service, created = Service.objects.get_or_create(
             name=service_name, defaults={"price": calcular_preco(servico, porte)}
         )
         print(f"🔵 Serviço: {service.name} (criado: {created})")
 
-        # Converte a data
         try:
             if "/" in data_agendamento:
                 data_obj = datetime.strptime(data_agendamento, "%d/%m/%Y")
@@ -226,7 +311,6 @@ def confirmar_agendamento(request):
         except:
             data_obj = datetime.now()
 
-        # Adiciona o horário
         try:
             if ":" in hora:
                 hora_obj = datetime.strptime(hora, "%H:%M")
@@ -236,17 +320,13 @@ def confirmar_agendamento(request):
         except:
             pass
 
-        # Torna a data "aware" (com timezone)
         data_obj = make_aware(data_obj)
 
-        # ============================================================
-        # 🔥 CRIA O BOOKING (AGENDAMENTO) COM SERVIÇO
-        # ============================================================
         booking = Booking.objects.create(
             user=request.user,
             pet=pet,
             service=service,
-            product=None,  # ✅ NÃO TEM PRODUTO, É UM SERVIÇO
+            product=None,
             date=data_obj,
         )
         print(f"✅ Agendamento #{booking.id} criado com sucesso!")
@@ -275,7 +355,6 @@ Obrigado por confiar na PetMimos! 🐾❤️
     except Exception as e:
         print(f"❌ Erro ao salvar agendamento: {e}")
         import traceback
-
         traceback.print_exc()
         return JsonResponse(
             {
@@ -298,9 +377,20 @@ def calcular_preco(servico, porte):
 
 
 # ==========================================
-# 5. LISTAR PRODUTOS (API)
+# 8. LISTAR PRODUTOS (API)
 # ==========================================
 def listar_produtos(request):
     produtos = Product.objects.all().values("id", "name", "price", "stock_quantity")
     return JsonResponse(list(produtos), safe=False)
 
+
+# ==========================================
+# 9. LIMPAR SESSÃO DO WELCOME MODAL
+# ==========================================
+@csrf_exempt
+@require_http_methods(["POST"])
+def clear_welcome_session(request):
+    if request.session.get('show_welcome'):
+        del request.session['show_welcome']
+        del request.session['user_name']
+    return JsonResponse({'status': 'ok'})

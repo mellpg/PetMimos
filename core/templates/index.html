@@ -37,11 +37,6 @@
       --success-green: #28a745;
       --transition-default: all 0.3s ease;
     }
-    .btn-close {
-    animation: none !important;
-    transition: none !important;
-}
-
 
     * {
       margin: 0;
@@ -613,8 +608,8 @@
     }
 
     /* ============================================================
-   BOTÃO LOGOUT - VERMELHO COM TEXTO BRANCO
-   ============================================================ */
+    BOTÃO LOGOUT - VERMELHO COM TEXTO BRANCO
+    ============================================================ */
     #logoutBtn {
       background-color: #dc3545 !important;
       color: #ffffff !important;
@@ -654,91 +649,328 @@
       color: white !important;
     }
 
-    /* ============================================================ */
-    /* MENSAGENS DO DJANGO (ALERTS) - CORRIGIDO PARA FICAR ACIMA DO MODAL */
-    /* ============================================================ */
-    .alert-container {
-      position: fixed;
-      top: 80px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 9999 !important;
-      width: 90%;
-      max-width: 600px;
-      pointer-events: none;
-    }
-    .btn-close {
-    animation: none !important;
-    transition: none !important;
-}
+    /* ============================================================
+    🔥 MODAL DE BOAS-VINDAS PERSONALIZADO
+    ============================================================ */
 
-    .alert-container .alert {
-      pointer-events: auto;
-      border-radius: 12px;
-      font-weight: 500;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-      margin-bottom: 10px;
-      backdrop-filter: blur(10px);
+    /* Fundo do modal */
+    .welcome-modal-content {
+      background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%) !important;
+      border: none !important;
+      border-radius: 24px !important;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2) !important;
+      overflow: hidden !important;
+      position: relative !important;
     }
 
-    .alert-error {
-      background-color: #f8d7da;
-      border-color: #f5c6cb;
-      color: #721c24;
+    /* Decoração de fundo */
+    .welcome-modal-content::before {
+      content: '🐾';
+      position: absolute;
+      top: -30px;
+      right: -20px;
+      font-size: 100px;
+      opacity: 0.05;
+      transform: rotate(15deg);
     }
 
-    .alert-success {
-      background-color: #d4edda;
-      border-color: #c3e6cb;
-      color: #155724;
+    .welcome-modal-content::after {
+      content: '🐕';
+      position: absolute;
+      bottom: -30px;
+      left: -20px;
+      font-size: 80px;
+      opacity: 0.05;
+      transform: rotate(-10deg);
     }
 
-    .alert-info {
-      background-color: #d1ecf1;
-      border-color: #bee5eb;
-      color: #0c5460;
+    /* Header */
+    .welcome-modal-header {
+      border-bottom: 3px solid #f5a623 !important;
+      padding: 20px 28px !important;
+      background: transparent !important;
     }
 
-    .alert i {
-      margin-right: 10px;
-      font-size: 1.2rem;
+    .welcome-modal-title {
+      color: #1e5f8e !important;
+      font-weight: 700 !important;
+      font-size: 1.2rem !important;
     }
 
-    /* Animação de entrada */
-    .alert {
-      animation: slideDown 0.4s ease-out;
+    .welcome-modal-title i {
+      color: #f5a623 !important;
+      margin-right: 8px !important;
     }
 
-    @keyframes slideDown {
+    /* X DO MODAL - SEM CÍRCULO AZUL */
+    .welcome-close-btn {
+      width: 32px !important;
+      height: 32px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23666'%3e%3cpath d='M.293.293a1 1 0 011.414 0L8 6.586 14.293.293a1 1 0 111.414 1.414L9.414 8l6.293 6.293a1 1 0 01-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 01-1.414-1.414L6.586 8 .293 1.707a1 1 0 010-1.414z'/%3e%3c/svg%3e") center/14px auto no-repeat !important;
+      background-color: transparent !important;
+      background-size: 16px !important;
+      opacity: 0.6 !important;
+      transition: all 0.3s ease !important;
+      border-radius: 50% !important;
+    }
+
+    .welcome-close-btn:hover {
+      opacity: 1 !important;
+      transform: rotate(90deg) scale(1.1) !important;
+      background-color: rgba(0, 0, 0, 0.05) !important;
+      border-radius: 50% !important;
+    }
+
+    .welcome-close-btn:focus,
+    .welcome-close-btn:active,
+    .welcome-close-btn:focus-visible {
+      outline: none !important;
+      box-shadow: none !important;
+      border: none !important;
+    }
+
+    /* Body */
+    .welcome-modal-body {
+      padding: 30px 35px 20px 35px !important;
+      text-align: center !important;
+    }
+
+    .welcome-icon {
+      font-size: 4rem !important;
+      margin-bottom: 15px !important;
+      animation: welcomeBounce 1s ease-in-out infinite;
+    }
+
+    .welcome-icon i {
+      color: #f5a623 !important;
+      background: linear-gradient(135deg, #f5a623, #e09112);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .welcome-user-name {
+      color: #1e5f8e !important;
+      font-weight: 700 !important;
+      font-size: 1.5rem !important;
+      margin-bottom: 10px !important;
+    }
+
+    .welcome-message {
+      color: #555 !important;
+      font-size: 1rem !important;
+      line-height: 1.6 !important;
+      margin-bottom: 20px !important;
+    }
+
+    .welcome-pets {
+      display: flex !important;
+      justify-content: center !important;
+      gap: 10px !important;
+      font-size: 1.5rem !important;
+      color: #f5a623 !important;
+    }
+
+    .welcome-pets i {
+      animation: welcomePaw 0.6s ease-in-out infinite alternate;
+    }
+
+    .welcome-pets i:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .welcome-pets i:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    /* Footer */
+    .welcome-modal-footer {
+      border-top: none !important;
+      padding: 10px 28px 28px 28px !important;
+      justify-content: center !important;
+      background: transparent !important;
+    }
+
+    .welcome-btn {
+      background: linear-gradient(135deg, #f5a623, #e09112) !important;
+      color: #1e5f8e !important;
+      border: none !important;
+      border-radius: 25px !important;
+      padding: 12px 45px !important;
+      font-weight: 700 !important;
+      font-size: 1rem !important;
+      transition: all 0.3s ease !important;
+      box-shadow: 0 4px 15px rgba(245, 166, 35, 0.3) !important;
+    }
+
+    .welcome-btn:hover {
+      transform: translateY(-3px) scale(1.02) !important;
+      box-shadow: 0 8px 25px rgba(245, 166, 35, 0.4) !important;
+      background: linear-gradient(135deg, #f5a623, #d4870e) !important;
+      color: #144a6e !important;
+    }
+
+    .welcome-btn:focus {
+      outline: none !important;
+      box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.3) !important;
+    }
+
+    /* Animações */
+    @keyframes welcomeBounce {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.1) rotate(-5deg);
+      }
+    }
+
+    @keyframes welcomePaw {
+      0% {
+        transform: translateY(0) scale(1);
+      }
+
+      100% {
+        transform: translateY(-5px) scale(1.1);
+      }
+    }
+
+    /* Animação de entrada do modal */
+    .welcome-modal-content {
+      animation: welcomeFadeIn 0.5s ease-out;
+    }
+
+    @keyframes welcomeFadeIn {
       from {
         opacity: 0;
-        transform: translateY(-30px) scale(0.95);
+        transform: scale(0.9) translateY(-30px);
       }
 
       to {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: scale(1) translateY(0);
       }
     }
+    /* ============================================================
+   🔥 BOTÃO MEU PERFIL - ESTILO MELHORADO
+   ============================================================ */
+.perfil-btn {
+  border-radius: 25px !important;
+  padding: 0.5rem 1.2rem !important;
+  font-weight: 600 !important;
+  font-size: 0.9rem !important;
+  border: 2px solid rgba(255, 255, 255, 0.3) !important;
+  color: #ffffff !important;
+  background: transparent !important;
+  transition: all 0.3s ease !important;
+  text-decoration: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+
+.perfil-btn i {
+  font-size: 1.1rem !important;
+  color: white !important;
+  transition: all 0.3s ease !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+.perfil-btn span {
+  font-size: 0.9rem !important;
+  font-weight: 600 !important;
+  color: #ffffff !important;
+  line-height: 1 !important;
+  display: inline-block !important;
+}
+
+.perfil-btn:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
+  border-color: #ffffff !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 4px 15px rgba(245, 166, 35, 0.3) !important;
+}
+
+.perfil-btn:hover i {
+  color: #ffffff !important;
+  transform: scale(1.1) !important;
+}
+
+.perfil-btn:hover span {
+  color: white !important;
+}
+
+/* Responsividade - em telas pequenas, esconde o texto */
+@media (max-width: 992px) {
+  .perfil-btn span {
+    display: none !important;
+  }
+  
+  .perfil-btn {
+    padding: 0.5rem 0.8rem !important;
+  }
+  
+  .perfil-btn i {
+    font-size: 1.3rem !important;
+  }
+}
   </style>
 </head>
 
 <body>
   <!-- ============================================================ -->
-  <!-- MENSAGENS DO DJANGO (ALERTS) - FIXADO NO TOPO -->
+  <!-- 🔥 MODAL DE BOAS-VINDAS PERSONALIZADO -->
   <!-- ============================================================ -->
-  {% if messages %}
-  <div class="alert-container">
-    {% for message in messages %}
-    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-      <i
-        class="bi bi-{% if message.tags == 'error' %}x-circle{% elif message.tags == 'success' %}check-circle{% else %}info-circle{% endif %}"></i>
-      {{ message }}
-      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  <div class="modal fade" id="welcomeModal" tabindex="-1" aria-labelledby="welcomeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content welcome-modal-content">
+        <!-- Header -->
+        <div class="modal-header welcome-modal-header">
+          <h5 class="modal-title welcome-modal-title" id="welcomeModalLabel">
+            <i class="bi bi-heart-fill"></i> Bem-vindo(a)!
+          </h5>
+          <button type="button" class="btn-close welcome-close-btn" data-bs-dismiss="modal"
+            aria-label="Fechar"></button>
+        </div>
+
+        <!-- Body -->
+        <div class="modal-body welcome-modal-body">
+          <div class="welcome-icon">
+            <i class="bi bi-emoji-smile-fill"></i>
+          </div>
+          <h4 id="welcomeUserName" class="welcome-user-name">Olá, Usuário!</h4>
+          <p class="welcome-message">
+            Que bom ter você por aqui! <br>
+            Estamos felizes em vê-lo. 🐾
+          </p>
+          <div class="welcome-pets">
+            <i class="bi bi-paw-fill"></i>
+            <i class="bi bi-paw-fill"></i>
+            <i class="bi bi-paw-fill"></i>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="modal-footer welcome-modal-footer">
+          <button type="button" class="btn welcome-btn" data-bs-dismiss="modal">
+            <i class="bi bi-check-lg"></i> Continuar
+          </button>
+        </div>
+      </div>
     </div>
-    {% endfor %}
   </div>
-  {% endif %}
 
   <!-- ============================================================ -->
   <!-- SKIP TO MAIN CONTENT (ACESSIBILIDADE) -->
@@ -881,15 +1113,15 @@
           {% if user.is_authenticated %}
           <div class="d-flex gap-2 align-items-center">
             <!-- BOTÃO MEU PERFIL -->
-            <a href="{% url 'perfil' %}" class="btn btn-outline-light"
-              style="border-radius: 25px; padding: 0.5rem 1.2rem; font-weight: 600; border-color: rgba(255,255,255,0.3); transition: all 0.3s ease; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
-              <i class="bi bi-person-circle"></i> Meu Perfil
+            <a href="{% url 'perfil' %}" class="btn btn-outline-light perfil-btn">
+              <i class="bi bi-person-circle"></i>
+              <span>Meu Perfil</span>
             </a>
-<form action="{% url 'logout' %}" method="POST" style="display: inline;">
-    {% csrf_token %}
-    <button type="submit" class="btn btn-custom" id="logoutBtn">Logout</button>
-</form>
-            </div>
+            <form action="{% url 'logout' %}" method="POST" style="display: inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-custom" id="logoutBtn">Logout</button>
+            </form>
+          </div>
           {% else %}
           <button class="btn btn-custom" type="button" data-bs-toggle="modal" data-bs-target="#loginModal">
             <i class="bi bi-box-arrow-in-right"></i> Login
@@ -1346,25 +1578,23 @@
         </div>
       </div>
     </div>
+
+    <!-- SCRIPTS -->
     <script>
       function ativarTab(tab) {
         const tabLogin = document.getElementById('tabLogin');
         const tabCadastro = document.getElementById('tabCadastro');
 
         if (tab === 'login') {
-          // Login ATIVO, Cadastro INATIVO
           tabLogin.className = 'btn w-50 tab-btn tab-btn-login active';
           tabCadastro.className = 'btn w-50 tab-btn tab-btn-cadastro-inactive';
         } else {
-          // Cadastro ATIVO, Login INATIVO
           tabLogin.className = 'btn w-50 tab-btn tab-btn-login-inactive';
           tabCadastro.className = 'btn w-50 tab-btn tab-btn-cadastro active';
         }
       }
 
-      // Para garantir que ao carregar a página o Login esteja ativo
       document.addEventListener('DOMContentLoaded', function () {
-        // Verifica qual tab está visível
         const loginCollapse = document.getElementById('collapseLogin2');
         if (loginCollapse && loginCollapse.classList.contains('show')) {
           ativarTab('login');
@@ -1372,13 +1602,65 @@
           ativarTab('cadastro');
         }
       });
-
     </script>
+
+    <!-- ============================================================ -->
+    <!-- DADOS DO MODAL DE BOAS-VINDAS -->
+    <!-- ============================================================ -->
+    <script>
+      // Variáveis passadas pelo Django
+       var SHOW_WELCOME = "{% if show_welcome_modal %}true{% else %}false{% endif %}" === "true";
+      var USER_NAME = '{{ user_name|escapejs }}';
+
+      console.log('🔵 SHOW_WELCOME:', SHOW_WELCOME);
+      console.log('🔵 USER_NAME:', USER_NAME);
+    </script>
+
+    <!-- ============================================================ -->
+    <!-- SCRIPT PARA ABRIR O MODAL DE BOAS-VINDAS -->
+    <!-- ============================================================ -->
+    <script>
+      function abrirWelcomeModal(nome) {
+        console.log('🔵 Abrindo modal para:', nome);
+        var modalElement = document.getElementById('welcomeModal');
+        if (!modalElement) {
+          console.warn('❌ Modal não encontrado!');
+          return;
+        }
+
+        var nomeElement = document.getElementById('welcomeUserName');
+        if (nomeElement) {
+          nomeElement.textContent = 'Olá, ' + nome + '!';
+        }
+
+        var modal = new bootstrap.Modal(modalElement, {
+          backdrop: 'static',
+          keyboard: false
+        });
+        modal.show();
+
+        setTimeout(function () {
+          modal.hide();
+        }, 5000);
+      }
+
+      // Verifica se deve mostrar o modal
+      if (SHOW_WELCOME && USER_NAME) {
+        document.addEventListener('DOMContentLoaded', function () {
+          console.log('🔵 Mostrando modal de boas-vindas!');
+          setTimeout(function () {
+            abrirWelcomeModal(USER_NAME);
+          }, 500);
+        });
+      } else {
+        console.log('🔵 Modal não será mostrado:', { SHOW_WELCOME, USER_NAME });
+      }
+    </script>
+
     <script>
       document.addEventListener('DOMContentLoaded', function () {
         const logoutBtn = document.getElementById('logoutBtn');
         if (logoutBtn) {
-          // Aplica estilo vermelho
           logoutBtn.style.backgroundColor = '#dc3545';
           logoutBtn.style.color = '#ffffff';
           logoutBtn.style.border = '2px solid #dc3545';
@@ -1386,7 +1668,6 @@
           logoutBtn.style.padding = '0.5rem 1.5rem';
           logoutBtn.style.fontWeight = '600';
 
-          // Hover
           logoutBtn.addEventListener('mouseenter', function () {
             this.style.backgroundColor = '#b02a37';
             this.style.borderColor = '#b02a37';
@@ -1401,7 +1682,6 @@
             this.style.boxShadow = 'none';
           });
 
-          // Garante que o ícone também fique branco
           const icon = logoutBtn.querySelector('i');
           if (icon) {
             icon.style.color = '#ffffff';
@@ -1409,11 +1689,12 @@
         }
       });
     </script>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{% static 'main.js' %}"></script>
     <script src="{% static 'auth.js' %}"></script>
     <script src="{% static 'produtos.js' %}"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </footer>
 </body>
 
 </html>
