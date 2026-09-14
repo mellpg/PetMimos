@@ -23,7 +23,7 @@
     rel="stylesheet" />
 
   <style>
-    /* Variáveis de cores - Contraste amigável azul e amarelo */
+    
     :root {
       --primary-blue: #1e5f8e;
       --primary-blue-dark: #144a6e;
@@ -607,9 +607,7 @@
       width: 0;
     }
 
-    /* ============================================================
-    BOTÃO LOGOUT - VERMELHO COM TEXTO BRANCO
-    ============================================================ */
+    
     #logoutBtn {
       background-color: #dc3545 !important;
       color: #ffffff !important;
@@ -638,7 +636,7 @@
       margin-right: 6px !important;
     }
 
-    /* Garante que o botão Login continue amarelo */
+    
     .btn-custom:not(#logoutBtn) {
       background: var(--secondary-yellow) !important;
       color: var(--primary-blue-dark) !important;
@@ -649,10 +647,7 @@
       color: white !important;
     }
 
-    /* ============================================================
-    🔥 MODAL DE BOAS-VINDAS PERSONALIZADO
-    ============================================================ */
-
+    
     /* Fundo do modal */
     .welcome-modal-content {
       background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%) !important;
@@ -860,9 +855,7 @@
         transform: scale(1) translateY(0);
       }
     }
-    /* ============================================================
-   🔥 BOTÃO MEU PERFIL - ESTILO MELHORADO
-   ============================================================ */
+    
 .perfil-btn {
   border-radius: 25px !important;
   padding: 0.5rem 1.2rem !important;
@@ -930,9 +923,7 @@
 </head>
 
 <body>
-  <!-- ============================================================ -->
-  <!-- 🔥 MODAL DE BOAS-VINDAS PERSONALIZADO -->
-  <!-- ============================================================ -->
+  
   <div class="modal fade" id="welcomeModal" tabindex="-1" aria-labelledby="welcomeModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content welcome-modal-content">
@@ -972,14 +963,9 @@
     </div>
   </div>
 
-  <!-- ============================================================ -->
-  <!-- SKIP TO MAIN CONTENT (ACESSIBILIDADE) -->
-  <!-- ============================================================ -->
+  
   <a href="#main-content" class="skip-to-content">Pular para o conteúdo principal</a>
 
-  <!-- ============================================================ -->
-  <!-- NAVBAR -->
-  <!-- ============================================================ -->
   <header>
     <nav class="navbar navbar-expand-lg fixed-top">
       <div class="container">
@@ -1616,9 +1602,7 @@
       console.log('🔵 USER_NAME:', USER_NAME);
     </script>
 
-    <!-- ============================================================ -->
-    <!-- SCRIPT PARA ABRIR O MODAL DE BOAS-VINDAS -->
-    <!-- ============================================================ -->
+    
     <script>
       function abrirWelcomeModal(nome) {
         console.log('🔵 Abrindo modal para:', nome);

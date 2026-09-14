@@ -1,4 +1,3 @@
-# members/views.py - CORRIGIDO
 
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
@@ -10,12 +9,8 @@ from .models import Perfil
 from core.models import Pet, Booking
 from core.views import home_view  
 
-# ============================================================
-# DICIONÁRIO PARA CONTAR TENTATIVAS (EM MEMÓRIA)
-# ============================================================
 tentativas = {}
 
-# members/views.py - LOGIN VIEW CORRIGIDA COM LOGS
 
 
 def login_view(request):
@@ -32,7 +27,7 @@ def login_view(request):
         
         if not user_obj:
             tentativas[login_input] = tentativas.get(login_input, 0) + 1
-            # 🔥 GUARDA O ERRO NA SESSÃO PARA MOSTRAR NO MODAL
+            
             request.session['login_error'] = f"❌ O usuário '{login_input}' não existe. Faça seu cadastro primeiro!"
             return redirect("home")
         
@@ -60,9 +55,6 @@ def login_view(request):
     return render(request, "index.html")
 
 
-# ============================================================
-# VIEW: CADASTRO DE USUÁRIO (COM MODAL DE BOAS-VINDAS)
-# ============================================================
 def register_user(request):
     if request.method == "POST":
         nome = request.POST.get("name", "")
@@ -90,7 +82,7 @@ def register_user(request):
 
         login(request, user)
         
-        # 🔥 CONFIGURA O MODAL DE BOAS-VINDAS
+        
         request.session['show_welcome'] = True
         request.session['user_name'] = user.first_name or user.username
         request.session.save()
@@ -103,26 +95,16 @@ def register_user(request):
 
     return redirect("home")
 
-
-# ============================================================
-# VIEW: LOGOUT
-# ============================================================
 def logout_user(request):
     logout(request)
     messages.info(request, "Você saiu da sua conta.")
     return redirect("home")
 
 
-# ============================================================
-# VIEW: CONTA BLOQUEADA
-# ============================================================
 def conta_bloqueada(request):
     return render(request, "lockout.html")
 
 
-# ============================================================
-# VIEW: PERFIL DO USUÁRIO
-# ============================================================
 @login_required
 def perfil_usuario(request):
     perfil, created = Perfil.objects.get_or_create(user=request.user)
@@ -149,9 +131,6 @@ def perfil_usuario(request):
     return render(request, "perfil.html", context)
 
 
-# ============================================================
-# VIEW: ATUALIZAR NOME
-# ============================================================
 @login_required
 def atualizar_nome(request):
     if request.method == "POST":
@@ -173,9 +152,6 @@ def atualizar_nome(request):
     return redirect("perfil")
 
 
-# ============================================================
-# VIEW: ATUALIZAR FOTO DO PERFIL
-# ============================================================
 @login_required
 def atualizar_foto(request):
     if request.method == "POST":
@@ -209,9 +185,6 @@ def atualizar_foto(request):
     return redirect("perfil")
 
 
-# ============================================================
-# VIEW: ALTERAR SENHA
-# ============================================================
 @login_required
 def alterar_senha(request):
     if request.method == "POST":
@@ -230,9 +203,6 @@ def alterar_senha(request):
     return render(request, "alterar_senha.html")
 
 
-# ============================================================
-# VIEW: EDITAR PERFIL
-# ============================================================
 @login_required
 def editar_perfil(request):
     perfil, created = Perfil.objects.get_or_create(user=request.user)

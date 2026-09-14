@@ -23,9 +23,7 @@ ALLOWED_HOSTS = ['*']
 
 DEBUG = True
 
-# ============================================================
-# APLICATIVOS INSTALADOS
-# ============================================================
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -36,15 +34,12 @@ INSTALLED_APPS = [
     "core",
     "members",
     "corsheaders",
-    # "django_ratelimit",  # COMENTADO
-    # "axes",              # COMENTADO (REMOVIDO)
+    # "django_ratelimit",  
+    # "axes",              
 ]
 
-# ============================================================
-# BACKENDS DE AUTENTICAÇÃO
-# ============================================================
 AUTHENTICATION_BACKENDS = [
-    # "axes.backends.AxesStandaloneBackend",  # COMENTADO
+    # "axes.backends.AxesStandaloneBackend",  # Futuramente vai ser aplicado
     "django.contrib.auth.backends.ModelBackend",
 ]
 
@@ -55,38 +50,26 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
 ]
-# ============================================================
-# MEDIA FILES (UPLOAD DE IMAGENS)
-# ============================================================
+
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-# ============================================================
-# AUTENTICAÇÃO (PARA ALTERAR SENHA)
-# ============================================================
+
 LOGIN_URL = "/login/"
 LOGIN_REDIRECT_URL = "/perfil/"
-# NUNCA use isso em produção:
-# CORS_ALLOW_ALL_ORIGINS = True  # ❌ PERIGOSO!
 
-# ============================================================
-# MIDDLEWARE
-# ============================================================
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
-    "corsheaders.middleware.CorsMiddleware",  # CORS deve vir antes do CommonMiddleware
+    "corsheaders.middleware.CorsMiddleware",  
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    # "axes.middleware.AxesMiddleware",  # COMENTADO (REMOVIDO)
+    # "axes.middleware.AxesMiddleware",  
 ]
 
-# ============================================================
-# URLS E TEMPLATES
-# ============================================================
 ROOT_URLCONF = "petmimos_config.urls"
 
 TEMPLATES = [
@@ -106,9 +89,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "petmimos_config.wsgi.application"
 
-# ============================================================
-# BANCO DE DADOS
-# ============================================================
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
@@ -116,9 +97,7 @@ DATABASES = {
     }
 }
 
-# ============================================================
-# VALIDAÇÃO DE SENHAS
-# ============================================================
+
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"
@@ -128,26 +107,19 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-# ============================================================
-# INTERNACIONALIZAÇÃO
-# ============================================================
+
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
 
-# ============================================================
-# ARQUIVOS ESTÁTICOS
-# ============================================================
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-# ============================================================
-# CACHE
-# ============================================================
+
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.db.DatabaseCache",
@@ -155,11 +127,3 @@ CACHES = {
     }
 }
 
-
-# ============================================================
-# ⚠️ AXES REMOVIDO COMPLETAMENTE
-# ============================================================
-# As configurações abaixo foram removidas porque o Axes
-# foi desativado para facilitar os testes.
-# Se quiser reativar no futuro, descomente as linhas
-# no INSTALLED_APPS, MIDDLEWARE e AUTHENTICATION_BACKENDS.

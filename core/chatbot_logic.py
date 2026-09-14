@@ -92,7 +92,7 @@ def extrair_informacoes(texto):
         'data_fim': None
     }
     
-    # 🔥 PALAVRAS QUE NUNCA PODEM SER NOME DE PET
+    
     palavras_proibidas_nome = [
         'banho', 'tosa', 'consulta', 'hotel', 'agendar', 'marcar', 'reservar',
         'data', 'horário', 'horario', 'porte', 'pequeno', 'medio', 'médio', 'grande',
@@ -108,7 +108,7 @@ def extrair_informacoes(texto):
         'problema', 'dor', 'sintoma', 'sintomas', 'tratamento'
     ]
     
-    # 🔥 NOME DO PET - IGNORA PALAVRAS PROIBIDAS
+    
     palavras = texto.split()
     for palavra in palavras:
         palavra_limpa = re.sub(r'[.,!?;:]', '', palavra)
@@ -119,14 +119,14 @@ def extrair_informacoes(texto):
                 info['pet_nome'] = palavra_limpa.capitalize()
                 break
     
-    # 🔥 Se ainda não encontrou, tenta procurar após "Pet:" ou "Nome:"
+    
     padrao_pet = re.search(r'(?:pet|nome)[:\s]+([A-Za-zÀ-ÖØ-öø-ÿ]+)', texto, re.IGNORECASE)
     if padrao_pet and not info['pet_nome']:
         nome_capturado = padrao_pet.group(1)
         if nome_capturado.lower() not in palavras_proibidas_nome:
             info['pet_nome'] = nome_capturado.capitalize()
     
-    # 🔥 DATAS - múltiplos formatos
+    
     padroes_data = [
         r'(\d{2}[/-]\d{2}[/-]\d{4})',  # 23/07/2026
         r'(\d{2}[/-]\d{2})',           # 23/07
@@ -145,7 +145,7 @@ def extrair_informacoes(texto):
     elif 'depois de amanhã' in msg or 'depois de amanha' in msg:
         info['data'] = (datetime.now() + timedelta(days=2)).strftime('%d/%m/%Y')
     
-    # 🔥 HORÁRIO - múltiplos formatos
+    
     hora_match = re.search(r'(\d{1,2})[:h](\d{2})?', msg)
     if hora_match:
         hora = hora_match.group(1)
@@ -160,7 +160,7 @@ def extrair_informacoes(texto):
         elif 'noite' in msg:
             info['hora'] = '19:00'
     
-    # 🔥 PORTE
+    
     if any(word in msg for word in ['pequeno', 'mini', 'peq', 'pequenino']):
         info['porte'] = 'Pequeno'
     elif any(word in msg for word in ['médio', 'medio', 'med']):
@@ -168,7 +168,7 @@ def extrair_informacoes(texto):
     elif any(word in msg for word in ['grande', 'gr', 'enorme']):
         info['porte'] = 'Grande'
     
-    # 🔥 SERVIÇO - PRIORIDADE MAIOR PARA CONSULTA
+    
     if any(word in msg for word in ['consulta', 'veterinário', 'veterinaria', 'veterinario', 'médico', 'medico', 'emergência', 'emergencia', 'doente', 'dor', 'problema', 'urgente', 'sintoma']):
         info['servico'] = 'consulta'
     elif any(word in msg for word in ['banho', 'tosa', 'estética', 'higiene', 'lavar', 'limpar']):
@@ -176,7 +176,6 @@ def extrair_informacoes(texto):
     elif any(word in msg for word in ['hotel', 'creche', 'hospedagem', 'diária', 'daycare', 'passar o dia']):
         info['servico'] = 'hotel'
     
-    # 🔥 DATA DE FIM (para hotel)
     data_fim_match = re.search(r'(?:até|ate|até dia|ate dia)\s*(\d{2}[/-]\d{2}[/-]\d{4})', msg)
     if data_fim_match:
         info['data_fim'] = data_fim_match.group(1)
@@ -187,9 +186,7 @@ def extrair_informacoes(texto):
     
     return info
 
-# ============================================================
-# CALCULAR VALOR
-# ============================================================
+
 def calcular_valor(servico, porte):
     valores = {
         'banho': {'Pequeno': 45, 'Médio': 60, 'Grande': 80},
@@ -220,18 +217,16 @@ def gerar_botoes_confirmacao(servico, pet_nome, data, hora, porte, data_fim=None
 </div>
 """
 
-# ============================================================
-# RESPOSTAS INTELIGENTES - SEM ASTERISCOS
-# ============================================================
+
 def get_resposta_inteligente(message, info, history=None):
     msg = message.lower().strip()
     
-    # 🔥 BLOQUEIO DE PALAVRAS IMPRÓPRIAS
+    
     for palavra in PALAVRAS_PROIBIDAS:
         if palavra in msg:
             return "🙅‍♂️ Desculpe, não posso responder a essa pergunta. Sou o assistente da PetMimos e estou aqui para ajudar com pets e serviços! 🐾\n\nComo posso ajudar você e seu pet hoje? 😊"
     
-    # 🔥 SAUDAÇÃO
+    
     if any(word in msg for word in ['olá', 'oi', 'ola', 'hey', 'eai', 'e aí', 'opa', 'bom dia', 'boa tarde', 'boa noite']):
         return random.choice([
             "🐾 Olá! Seja bem-vindo(a) à PetMimos! Como posso ajudar você e seu pet hoje? 😊",
@@ -239,9 +234,7 @@ def get_resposta_inteligente(message, info, history=None):
             "🐶 Olá! Estou aqui para ajudar com tudo que seu pet precisa! ❤️"
         ])
     
-    # ============================================================
-    # AGENDAMENTO DE BANHO - SEM ASTERISCOS
-    # ============================================================
+    
     if any(word in msg for word in ['banho', 'tosa', 'estética', 'higiene', 'lavar', 'limpar']) or info.get('servico') == 'banho':
         if info.get('pet_nome') and info.get('data') and info.get('hora') and info.get('porte'):
             return f"""
@@ -282,9 +275,7 @@ def get_resposta_inteligente(message, info, history=None):
 Pode me passar essas informações? 🐾
 """
     
-    # ============================================================
-    # AGENDAMENTO DE CONSULTA - SEM ASTERISCOS
-    # ============================================================
+    
     if any(word in msg for word in ['consulta', 'veterinário', 'veterinaria', 'médico', 'emergência', 'doente', 'dor', 'problema', 'urgente']) or info.get('servico') == 'consulta':
         if info.get('pet_nome') and info.get('data') and info.get('hora'):
             return f"""
@@ -326,9 +317,7 @@ Pode me passar essas informações? 🐾
 Quer agendar? 🐾
 """
     
-    # ============================================================
-    # AGENDAMENTO DE HOTEL - SEM ASTERISCOS
-    # ============================================================
+   
     if any(word in msg for word in ['hotel', 'creche', 'hospedagem', 'diária', 'daycare', 'passar o dia']) or info.get('servico') == 'hotel':
         if info.get('pet_nome') and info.get('data') and info.get('porte'):
             data_fim = info.get('data_fim') or (datetime.strptime(info['data'], '%d/%m/%Y') + timedelta(days=1)).strftime('%d/%m/%Y')
@@ -372,9 +361,7 @@ Quer agendar? 🐾
 Quer reservar? 🐾
 """
     
-    # ============================================================
-    # PREÇOS - SEM ASTERISCOS
-    # ============================================================
+   
     if any(word in msg for word in ['preço', 'precos', 'valor', 'quanto custa']):
         return """
 💰 Nossos valores:
@@ -392,9 +379,7 @@ Quer reservar? 🐾
 Qual serviço te interessa? 🐾
 """
     
-    # ============================================================
-    # ENDEREÇO - SEM ASTERISCOS
-    # ============================================================
+   
     if any(word in msg for word in ['endereço', 'endereco', 'localização', 'localizacao', 'onde fica']):
         return """
 📍 Onde estamos:
@@ -412,9 +397,7 @@ São Paulo - SP
 Te esperamos! 🐾
 """
     
-    # ============================================================
-    # CONTATO - SEM ASTERISCOS
-    # ============================================================
+    
     if any(word in msg for word in ['contato', 'telefone', 'whatsapp', 'celular']):
         return """
 📞 Fale conosco:
@@ -428,9 +411,7 @@ Te esperamos! 🐾
 Estamos aqui para você! 🐾
 """
     
-    # ============================================================
-    # SOBRE - SEM ASTERISCOS
-    # ============================================================
+    
     if any(word in msg for word in ['quem é', 'quem são', 'sobre', 'história', 'historia']):
         return """
 ❤️ Sobre a PetMimos
@@ -450,9 +431,7 @@ Somos um petshop especializado em cuidado animal desde 2014.
 Como podemos ajudar seu pet hoje? 🐾
 """
     
-    # ============================================================
-    # RESPOSTA GENÉRICA
-    # ============================================================
+    
     return random.choice([
         "🐾 Entendi! Pode me contar mais sobre o que você precisa? Estou aqui para ajudar! 😊",
         "🤔 Não tenho certeza se entendi. Você pode me dar mais detalhes?",
@@ -460,21 +439,19 @@ Como podemos ajudar seu pet hoje? 🐾
         "💡 Ótima pergunta! Você pode me explicar melhor o que deseja?"
     ])
 
-# ============================================================
-# FUNÇÃO PRINCIPAL - COM GROQ
-# ============================================================
+
 def get_chatbot_response(user_message, conversation_history=None):
     if conversation_history is None:
         conversation_history = []
     
     info = extrair_informacoes(user_message)
     
-    # 🔥 VERIFICA PALAVRAS PROIBIDAS
+    
     for palavra in PALAVRAS_PROIBIDAS:
         if palavra in user_message.lower():
             return "🙅‍♂️ Desculpe, não posso responder a isso. Estou aqui para ajudar com pets e serviços da PetMimos! 🐾\n\nComo posso ajudar você e seu pet hoje? 😊"
     
-    # 🔥 EXTRAI INFORMAÇÕES DO HISTÓRICO (para lembrar dados anteriores)
+    
     for msg in conversation_history[-10:]:
         if msg.get("role") == "user":
             msg_texto = msg.get("content", "")
@@ -492,7 +469,7 @@ def get_chatbot_response(user_message, conversation_history=None):
     
     print(f"🔍 INFO extraída: {info}")  # Debug
     
-    # 🔥 VERIFICA SE TEM TODOS OS DADOS DO BANHO
+    
     if info.get('servico') == 'banho' or any(word in user_message.lower() for word in ['banho', 'tosa', 'lavar']):
         tem_pet = info.get('pet_nome')
         tem_data = info.get('data')
@@ -507,7 +484,7 @@ def get_chatbot_response(user_message, conversation_history=None):
         
         return get_resposta_inteligente(user_message, info, conversation_history)
     
-    # 🔥 VERIFICA SE TEM TODOS OS DADOS DA CONSULTA
+    
     if info.get('servico') == 'consulta' or any(word in user_message.lower() for word in ['consulta', 'veterinário', 'veterinaria', 'médico']):
         tem_pet = info.get('pet_nome')
         tem_data = info.get('data')
@@ -521,7 +498,7 @@ def get_chatbot_response(user_message, conversation_history=None):
         
         return get_resposta_inteligente(user_message, info, conversation_history)
     
-    # 🔥 VERIFICA SE TEM TODOS OS DADOS DO HOTEL
+    
     if info.get('servico') == 'hotel' or any(word in user_message.lower() for word in ['hotel', 'creche', 'hospedagem', 'diária']):
         tem_pet = info.get('pet_nome')
         tem_data = info.get('data')
@@ -535,11 +512,11 @@ def get_chatbot_response(user_message, conversation_history=None):
         
         return get_resposta_inteligente(user_message, info, conversation_history)
     
-    # 🔥 SE FOR UMA PERGUNTA SOBRE AGENDAMENTO
+   
     if any(word in user_message.lower() for word in ['agendar', 'banho', 'consulta', 'hotel', 'marcar', 'reservar', 'quero']):
         return get_resposta_inteligente(user_message, info, conversation_history)
     
-    # 🔥 PERGUNTAS NORMAIS USA O GROQ
+    
     if GROQ_DISPONIVEL:
         try:
             # Prepara o histórico para o Groq

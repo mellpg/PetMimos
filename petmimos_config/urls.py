@@ -6,8 +6,8 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('members.urls')),      # 🔥 MEMBERS PARA AUTENTICAÇÃO
-    path('', include('core.urls')),         # 🔥 CORE PARA AS PÁGINAS (servicos, produtos, contato)
+    path('', include('members.urls')),      
+    path('', include('core.urls')),         
 ]
 
 if settings.DEBUG:

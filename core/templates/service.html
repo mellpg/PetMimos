@@ -1090,7 +1090,7 @@
     
     
     <script>
-        window.userIsAuthenticated = {{ user_is_authenticated|yesno:"true,false" }};
+        window.userIsAuthenticated = "{{ user_is_authenticated|yesno:'true,false' }}" === "true";
         window.userName = "{{ user_name|default:'' }}";
         window.userEmail = "{{ user_email|default:'' }}";
         console.log('✅ service.html - Usuário logado:', window.userIsAuthenticated);

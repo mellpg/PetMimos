@@ -16,13 +16,10 @@ from .models import Product, Booking, Pet, Service
 from .chatbot_logic import get_chatbot_response
 
 
-# ==========================================
-# 1. HOME VIEW - CORRIGIDA
-# ==========================================
 def home_view(request):
     show_welcome = request.session.pop('show_welcome', False)
     user_name = request.session.pop('user_name', '')
-    login_error = request.session.pop('login_error', None)  # 🔥 PEGA O ERRO
+    login_error = request.session.pop('login_error', None)  
     
     if request.user.is_authenticated:
         user_name = user_name or request.user.first_name or request.user.username
@@ -31,54 +28,10 @@ def home_view(request):
         'show_welcome_modal': show_welcome,
         'user_name': user_name,
         'user_is_authenticated': request.user.is_authenticated,
-        'login_error': login_error,  # 🔥 PASSA O ERRO PARA O TEMPLATE
+        'login_error': login_error,  
     }
     return render(request, "index.html", context)
-# core/views.py - APENAS ESTA VERSÃO DA LOGIN_VIEW
 
-'''def login_view(request):
-    print("🔵 ===== LOGIN VIEW DO CORE ===== ")
-    print(f"🔵 Método: {request.method}")
-    
-    if request.method == 'POST':
-        email = request.POST.get('email')
-        password = request.POST.get('password')
-        
-        print(f"🔵 Email: {email}")
-        
-        try:
-            user = User.objects.get(email=email)
-            username = user.username
-            print(f"🔵 Usuário encontrado: {username}")
-        except User.DoesNotExist:
-            username = email
-            print(f"🔵 Usuário NÃO encontrado, tentando: {username}")
-        
-        user = authenticate(request, username=username, password=password)
-        print(f"🔵 Autenticação: {user}")
-        
-        if user is not None:
-            login(request, user)
-            print(f"🔵 ✅ LOGIN REALIZADO: {user.username}")
-            
-            request.session['show_welcome'] = True
-            request.session['user_name'] = user.first_name or user.username
-            request.session.save()
-            
-            print(f"🔵 Sessão: {dict(request.session)}")
-            
-            return redirect('home')
-        else:
-            print(f"🔵 ❌ Falha na autenticação")
-            messages.error(request, '❌ E-mail ou senha inválidos!')
-            return redirect('home')
-    
-    return redirect('home')'''
-
-
-# ==========================================
-# 3. REGISTER VIEW
-# ==========================================
 def register_view(request):
     if request.method == 'POST':
         name = request.POST.get('name')
@@ -112,9 +65,6 @@ def register_view(request):
     return redirect('home')
 
 
-# ==========================================
-# 4. OUTRAS VIEWS (CONTATO, PRODUTOS, ETC)
-# ==========================================
 def contato_view(request):
     return render(request, "contato.html")
 
@@ -136,9 +86,7 @@ def chatbot_view(request):
     return render(request, "chat.html")
 
 
-# ==========================================
-# 5. API - COMPRAR PRODUTO
-# ==========================================
+
 @csrf_exempt
 @login_required
 def comprar_produto(request):
@@ -211,9 +159,6 @@ def comprar_produto(request):
         return JsonResponse({"detail": f"Erro interno: {str(e)}"}, status=500)
 
 
-# ==========================================
-# 6. API - CHATBOT
-# ==========================================
 @csrf_exempt
 @require_http_methods(["POST"])
 def chatbot_api(request):
@@ -264,9 +209,7 @@ def chatbot_api(request):
         )
 
 
-# ==========================================
-# 7. CONFIRMAR AGENDAMENTO
-# ==========================================
+
 @csrf_exempt
 @login_required
 @require_http_methods(["POST"])
@@ -376,17 +319,12 @@ def calcular_preco(servico, porte):
     return precos.get(servico, 120)
 
 
-# ==========================================
-# 8. LISTAR PRODUTOS (API)
-# ==========================================
+
 def listar_produtos(request):
     produtos = Product.objects.all().values("id", "name", "price", "stock_quantity")
     return JsonResponse(list(produtos), safe=False)
 
 
-# ==========================================
-# 9. LIMPAR SESSÃO DO WELCOME MODAL
-# ==========================================
 @csrf_exempt
 @require_http_methods(["POST"])
 def clear_welcome_session(request):
