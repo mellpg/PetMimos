@@ -7,12 +7,11 @@ import json
 from groq import Groq  # Adicione esta importação
 
 
-# ============================================================
 # CONFIGURAÇÃO DO GROQ
-# ============================================================
+
 try:
     # Inicializa o cliente Groq
-    GROQ_CLIENT = Groq(api_key=settings.GROQ_API_KEY)  # Adicione GROQ_API_KEY no settings.py
+    GROQ_CLIENT = Groq(api_key=settings.GROQ_API_KEY)  
     MODELO_GROQ = "llama3-70b-8192"  
     
     GROQ_DISPONIVEL = True
@@ -21,9 +20,8 @@ except Exception as e:
     GROQ_DISPONIVEL = False
     print(f"⚠️ Groq não disponível: {e}")
 
-# ============================================================
 # CONTEXTO DA PETMIMOS
-# ============================================================
+
 PETMIMOS_CONTEXT = """
 Você é o assistente virtual da PetMimos, um petshop especializado em cuidado animal.
 
@@ -57,9 +55,8 @@ REGRAS DE COMPORTAMENTO:
 - Seja direto, claro e mantenha o tom amigável
 """
 
-# ============================================================
 # PALAVRAS PROIBIDAS (BLOQUEADAS)
-# ============================================================
+
 PALAVRAS_PROIBIDAS = [
     'política', 'politica', 'eleição', 'presidente', 'governo', 'futebol',
     'guerra', 'exército', 'bomba', 'arma', 'sexo', 'porn', 'droga',
@@ -67,9 +64,8 @@ PALAVRAS_PROIBIDAS = [
     'desgraça', 'filho da puta', 'vsf', 'fdp', 'tnc', 'pqp'
 ]
 
-# ============================================================
 # PALAVRAS QUE NÃO SÃO NOMES DE PET
-# ============================================================
+
 PALAVRAS_IGNORAR = [
     'banho', 'tosa', 'consulta', 'hotel', 'agendar', 'marcar', 'reservar',
     'data', 'horário', 'horario', 'porte', 'pequeno', 'medio', 'médio', 'grande',
@@ -112,7 +108,7 @@ def extrair_informacoes(texto):
     palavras = texto.split()
     for palavra in palavras:
         palavra_limpa = re.sub(r'[.,!?;:]', '', palavra)
-        # Só aceita se NÃO estiver na lista de palavras proibidas
+        # Só aceita se não estiver na lista de palavras proibidas
         if len(palavra_limpa) > 2 and palavra_limpa.lower() not in palavras_proibidas_nome:
             # Se a palavra começa com maiúscula ou é a última palavra da frase
             if palavra_limpa[0].isupper() or palavra == palavras[-1]:

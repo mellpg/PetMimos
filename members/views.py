@@ -28,7 +28,7 @@ def login_view(request):
         if not user_obj:
             tentativas[login_input] = tentativas.get(login_input, 0) + 1
             
-            request.session['login_error'] = f"❌ O usuário '{login_input}' não existe. Faça seu cadastro primeiro!"
+            request.session['login_error'] = f" O usuário '{login_input}' não existe. Faça seu cadastro primeiro!"
             return redirect("home")
         
         username_final = user_obj.username
@@ -49,7 +49,7 @@ def login_view(request):
             return redirect("home")
         else:
             tentativas[login_input] = tentativas.get(login_input, 0) + 1
-            request.session['login_error'] = "❌ Senha incorreta! Tente novamente."
+            request.session['login_error'] = " Senha incorreta! Tente novamente."
             return redirect("home")
 
     return render(request, "index.html")
@@ -137,14 +137,14 @@ def atualizar_nome(request):
         novo_nome = request.POST.get("nome", "").strip()
 
         if not novo_nome:
-            messages.error(request, "❌ O nome não pode estar vazio.")
+            messages.error(request, " O nome não pode estar vazio.")
         elif len(novo_nome) < 3:
-            messages.error(request, "❌ O nome deve ter pelo menos 3 caracteres.")
+            messages.error(request, " O nome deve ter pelo menos 3 caracteres.")
         else:
             request.user.first_name = novo_nome
             request.user.save()
             messages.success(
-                request, f'✅ Nome atualizado para "{novo_nome}" com sucesso!'
+                request, f' Nome atualizado para "{novo_nome}" com sucesso!'
             )
 
         return redirect("perfil")
@@ -158,17 +158,17 @@ def atualizar_foto(request):
         foto = request.FILES.get("foto")
 
         if not foto:
-            messages.error(request, "❌ Nenhuma imagem foi selecionada.")
+            messages.error(request, " Nenhuma imagem foi selecionada.")
             return redirect("perfil")
 
         if not foto.content_type.startswith("image/"):
             messages.error(
-                request, "❌ O arquivo deve ser uma imagem (JPG, PNG, GIF, etc)."
+                request, " O arquivo deve ser uma imagem (JPG, PNG, GIF, etc)."
             )
             return redirect("perfil")
 
         if foto.size > 5 * 1024 * 1024:
-            messages.error(request, "❌ A imagem deve ter no máximo 5MB.")
+            messages.error(request, " A imagem deve ter no máximo 5MB.")
             return redirect("perfil")
 
         perfil, created = Perfil.objects.get_or_create(user=request.user)
@@ -179,7 +179,7 @@ def atualizar_foto(request):
         perfil.foto = foto
         perfil.save()
 
-        messages.success(request, "✅ Foto do perfil atualizada com sucesso!")
+        messages.success(request, " Foto do perfil atualizada com sucesso!")
         return redirect("perfil")
 
     return redirect("perfil")
@@ -193,12 +193,12 @@ def alterar_senha(request):
         if form.is_valid():
             user = form.save()
             update_session_auth_hash(request, user)
-            messages.success(request, "✅ Sua senha foi alterada com sucesso!")
+            messages.success(request, " Sua senha foi alterada com sucesso!")
             return redirect("perfil")
         else:
             for field, errors in form.errors.items():
                 for error in errors:
-                    messages.error(request, f"❌ {error}")
+                    messages.error(request, f" {error}")
 
     return render(request, "alterar_senha.html")
 
@@ -219,12 +219,12 @@ def editar_perfil(request):
                 .exclude(id=request.user.id)
                 .exists()
             ):
-                messages.error(request, "❌ Este e-mail já está em uso.")
+                messages.error(request, " Este e-mail já está em uso.")
             else:
                 request.user.email = novo_email
 
         request.user.save()
-        messages.success(request, "✅ Perfil atualizado com sucesso!")
+        messages.success(request, " Perfil atualizado com sucesso!")
         return redirect("perfil")
 
     context = {

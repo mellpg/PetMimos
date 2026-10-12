@@ -2,9 +2,9 @@ from django.contrib import admin
 from .models import Booking, Pet, Product, Service
 
 
-# ============================================================
+
 # ADMIN: BOOKING
-# ============================================================
+
 @admin.register(Booking)
 class BookingAdmin(admin.ModelAdmin):
     list_display = ("id", "user", "service", "product", "date", "get_tipo")
@@ -23,9 +23,8 @@ class BookingAdmin(admin.ModelAdmin):
     get_tipo.short_description = "Tipo"
 
 
-# ============================================================
 # ADMIN: PET
-# ============================================================
+
 @admin.register(Pet)
 class PetAdmin(admin.ModelAdmin):
     list_display = ("id", "name", "species", "user")
@@ -33,9 +32,9 @@ class PetAdmin(admin.ModelAdmin):
     search_fields = ("name", "user__username")
 
 
-# ============================================================
+
 # ADMIN: PRODUCT
-# ============================================================
+
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
     list_display = ("id", "name", "price", "stock_quantity")
@@ -44,9 +43,9 @@ class ProductAdmin(admin.ModelAdmin):
     ordering = ("name",)
 
 
-# ============================================================
+
 # ADMIN: SERVICE
-# ============================================================
+
 @admin.register(Service)
 class ServiceAdmin(admin.ModelAdmin):
     list_display = ("id", "name", "price")

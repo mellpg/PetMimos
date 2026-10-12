@@ -3,17 +3,17 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    # ============================================================
+  
     # PÁGINAS (HTML)
-    # ============================================================
+  
     path('contato/', views.contato_view, name='pagina_contato'),
     path('produtos-pagina/', views.produtos_view, name='pagina_produtos'),
-    path('servicos-pagina/', views.service_view, name='pagina_servicos'),  # 🔥 ESTA É A QUE FALTAVA!
+    path('servicos-pagina/', views.service_view, name='pagina_servicos'),  
     path('chat/', views.chatbot_view, name='chat'),
     
-    # ============================================================
+  
     # APIS
-    # ============================================================
+   
     path('products/buy/', views.comprar_produto, name='comprar_produto'),
     path('api/produtos/', views.listar_produtos, name='listar_produtos'),
     path('api/chat/', views.chatbot_api, name='chatbot_api'),

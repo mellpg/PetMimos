@@ -1,4 +1,3 @@
-# core/views.py - CORREÇÃO COMPLETA
 
 from django.shortcuts import render, redirect
 from django.http import JsonResponse
@@ -39,7 +38,7 @@ def register_view(request):
         password = request.POST.get('password')
         
         if User.objects.filter(email=email).exists():
-            messages.error(request, '❌ Este e-mail já está cadastrado!')
+            messages.error(request, ' Este e-mail já está cadastrado!')
             return redirect('home')
         
         username = email.split('@')[0]
@@ -59,7 +58,7 @@ def register_view(request):
         request.session['user_name'] = user.first_name or user.username
         request.session.save()
         
-        messages.success(request, f'✅ Conta criada com sucesso! Bem-vindo(a), {name}!')
+        messages.success(request, f' Conta criada com sucesso! Bem-vindo(a), {name}!')
         return redirect('home')
     
     return redirect('home')
@@ -142,7 +141,7 @@ def comprar_produto(request):
         return JsonResponse(
             {
                 "success": True,
-                "message": f"✅ Compra de '{produto.name}' realizada com sucesso!",
+                "message": f" Compra de '{produto.name}' realizada com sucesso!",
                 "produto": produto.name,
                 "quantidade_comprada": quantidade,
                 "estoque_restante": produto.stock_quantity,
@@ -155,7 +154,7 @@ def comprar_produto(request):
     except json.JSONDecodeError:
         return JsonResponse({"detail": "JSON inválido."}, status=400)
     except Exception as e:
-        print(f"❌ Erro na compra: {e}")
+        print(f"Erro na compra: {e}")
         return JsonResponse({"detail": f"Erro interno: {str(e)}"}, status=500)
 
 
@@ -272,7 +271,7 @@ def confirmar_agendamento(request):
             product=None,
             date=data_obj,
         )
-        print(f"✅ Agendamento #{booking.id} criado com sucesso!")
+        print(f"Agendamento #{booking.id} criado com sucesso!")
 
         return JsonResponse(
             {
@@ -296,13 +295,13 @@ Obrigado por confiar na PetMimos! 🐾❤️
         )
 
     except Exception as e:
-        print(f"❌ Erro ao salvar agendamento: {e}")
+        print(f" Erro ao salvar agendamento: {e}")
         import traceback
         traceback.print_exc()
         return JsonResponse(
             {
                 "success": False,
-                "message": f"⚠️ Erro ao salvar: {str(e)}\n\nTente novamente. 🐾",
+                "message": f" Erro ao salvar: {str(e)}\n\nTente novamente. 🐾",
             }
         )
 

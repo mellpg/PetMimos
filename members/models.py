@@ -6,7 +6,7 @@ import os
 
 class Perfil(models.Model):
     # OneToOneField
-    # Liga UM perfil a UM usuário
+    # Liga Uum perfil a um usuário
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="perfil")
     # Permite acessar via user.perfil
