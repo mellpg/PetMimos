@@ -1,10 +1,10 @@
-# core/chatbot_logic.py
+
 from django.conf import settings
 import random
 import re
 from datetime import datetime, timedelta
 import json
-from groq import Groq  # Adicione esta importação
+from groq import Groq  
 
 
 # CONFIGURAÇÃO DO GROQ

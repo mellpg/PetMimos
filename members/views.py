@@ -28,7 +28,7 @@ def login_view(request):
         if not user_obj:
             tentativas[login_input] = tentativas.get(login_input, 0) + 1
             
-            request.session['login_error'] = f" O usuário '{login_input}' não existe. Faça seu cadastro primeiro!"
+            request.session['login_error'] = "E-mail/usuário ou senha inválidos. Verifique os dados ou faça seu cadastro."
             return redirect("home")
         
         username_final = user_obj.username
