@@ -5,6 +5,7 @@ Django settings for petmimos_config project.
 import os
 from pathlib import Path
 from dotenv import load_dotenv
+import django_heroku
 
 # 1. Primeiro define o BASE_DIR (pasta raiz do projeto)
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -106,6 +107,11 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    )
+}
 
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
@@ -117,6 +123,7 @@ STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
 STATIC_ROOT = BASE_DIR / "staticfiles"
+django_heroku.settings(locals())
 
 
 CACHES = {
