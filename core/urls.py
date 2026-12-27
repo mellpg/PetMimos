@@ -21,7 +21,7 @@ urlpatterns = [
     path("servicos-pagina/", views.service_view, name="pagina_servicos"),
     path("chat/", views.chatbot_view, name="chat"),
 
-    # ROTAS DE SESSÃO (mantidas para compatibilidade do frontend HTML)
+    # ROTAS DE SESSÃO
     path("products/buy/", views.comprar_produto, name="comprar_produto"),
     path("api/produtos/", views.listar_produtos, name="listar_produtos"),
     path("api/chat/", views.chatbot_api, name="chatbot_api"),
@@ -42,7 +42,7 @@ urlpatterns = [
     path("api/bookings/", BookingListCreateAPIView.as_view(), name="api_booking_list"),
     path("api/bookings/<int:pk>/", BookingDetailAPIView.as_view(), name="api_booking_detail"),
 
-    # ROTAS ADMINISTRATIVAS SEPARADAS (IsAdminUser)
+    # ROTAS ADMINISTRATIVAS
     path("api/admin/bookings/", AdminBookingListAPIView.as_view(), name="api_admin_booking_list"),
     path("api/admin/products/", AdminProductListCreateAPIView.as_view(), name="api_admin_product_list"),
 ]

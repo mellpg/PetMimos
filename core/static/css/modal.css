@@ -176,3 +176,50 @@
 .modal.show .modal-dialog {
     transform: scale(1) translateY(0);
 }
+
+
+.produto-bloqueado {
+    opacity: 0.6;
+    pointer-events: none;
+    filter: grayscale(0.5);
+}
+
+.bloqueio-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    border-radius: 8px;
+    pointer-events: all;
+}
+
+.bloqueio-mensagem {
+    color: #fff;
+    text-align: center;
+    font-weight: bold;
+    font-size: 0.95rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    background: rgba(220, 53, 69, 0.95);
+    padding: 12px 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.bloqueio-mensagem i {
+    font-size: 1.5rem;
+}
+
+.btn-disabled {
+    background-color: #6c757d !important;
+    cursor: not-allowed !important;
+    opacity: 0.8;
+}

@@ -32,3 +32,6 @@ class Perfil(models.Model):
                 img.save(self.foto.path)
         except Exception as exc:
             logger.warning("Erro ao redimensionar foto do perfil %s: %s", self.user_id, exc)
+            
+            
+            

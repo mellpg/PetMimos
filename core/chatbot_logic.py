@@ -1,561 +1,315 @@
-
-from django.conf import settings
+from datetime import datetime, timedelta
+import html
 import json
 import logging
-import random
+import os
 import re
-from datetime import datetime, timedelta
+
+from django.conf import settings
+from django.utils import timezone
 from groq import Groq
 
 logger = logging.getLogger(__name__)
 
-# CONFIGURAÇÃO DO GROQ
-MODELO_GROQ = "llama3-70b-8192"
+# Modelos ativos do Groq (primário configurável via ambiente + reserva rápida)
+GROQ_MODELS = [
+    os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
+    "openai/gpt-oss-20b",
+]
 GROQ_CLIENT = None
 GROQ_DISPONIVEL = False
 
 if getattr(settings, "GROQ_API_KEY", None):
     try:
-        GROQ_CLIENT = Groq(api_key=settings.GROQ_API_KEY)
+        GROQ_CLIENT = Groq(api_key=settings.GROQ_API_KEY, timeout=20.0)
         GROQ_DISPONIVEL = True
-        logger.info("Groq configurado com modelo %s", MODELO_GROQ)
+        logger.info("Groq configurado com modelo principal %s", GROQ_MODELS[0])
     except Exception:
         GROQ_DISPONIVEL = False
         logger.warning("Groq não pôde ser inicializado.", exc_info=True)
 else:
     logger.warning("GROQ_API_KEY não definida; chatbot usará fallback local.")
 
-# CONTEXTO DA PETMIMOS
-
-PETMIMOS_CONTEXT = """
-Você é o assistente virtual da PetMimos, um petshop especializado em cuidado animal.
-
-SOBRE A PETMIMOS:
-- Nome: PetMimos
-- Fundação: 2014
-- Missão: Oferecer amor e cuidado para pets
-- Localização: Av. dos Pets, 123 — Bairro dos Mimos, São Paulo - SP
-- Horário: Petshop Seg-Sáb 8h-19h | Clínica Veterinária 24h
-- Contato: (11) 99999-9999 | atendimento@petmimos.com.br
-- WhatsApp: (11) 99999-9999
-
-SERVIÇOS OFERECIDOS:
-1. Banho e Tosa: R$ 45 (pequeno) / R$ 60 (médio) / R$ 80 (grande)
-2. Clínica Veterinária 24h: Consulta R$ 120
-3. Hotel e Creche: Diária R$ 80 (pequeno) / R$ 100 (médio) / R$ 130 (grande)
-4. Produtos: Rações, brinquedos, acessórios, farmácia
-
-PROMOÇÕES ATUAIS:
-- 10% na primeira consulta
-- Pacote de 5 banhos: pague 4
-- Hotel: 10% desconto para 5+ dias
-
-REGRAS DE COMPORTAMENTO:
-- Seja educado, atencioso e use emojis (🐾, 🐶, 🐱, ❤️)
-- Se o usuário quiser agendar, peça: nome do pet, serviço, data e horário
-- Se perguntar sobre política, futebol ou coisas fora do contexto, diga que não pode ajudar
-- SEMPRE finalize com uma pergunta
-- NUNCA use linguagem ofensiva
-- NUNCA use asteriscos (*) ou formatação markdown nas respostas
-- Seja direto, claro e mantenha o tom amigável
-"""
-
-# PALAVRAS PROIBIDAS (BLOQUEADAS)
+DIAS_SEMANA_PT = [
+    "segunda-feira",
+    "terça-feira",
+    "quarta-feira",
+    "quinta-feira",
+    "sexta-feira",
+    "sábado",
+    "domingo",
+]
 
 PALAVRAS_PROIBIDAS = [
-    'política', 'politica', 'eleição', 'presidente', 'governo', 'futebol',
-    'guerra', 'exército', 'bomba', 'arma', 'sexo', 'porn', 'droga',
-    'buceta', 'caralho', 'porra', 'foda', 'merda', 'viado', 'puta',
-    'desgraça', 'filho da puta', 'vsf', 'fdp', 'tnc', 'pqp'
+    "buceta",
+    "caralho",
+    "porra",
+    "foda",
+    "merda",
+    "viado",
+    "puta",
+    "desgraça",
+    "filho da puta",
+    "vsf",
+    "fdp",
+    "tnc",
+    "pqp",
 ]
 
-# PALAVRAS QUE NÃO SÃO NOMES DE PET
-
-PALAVRAS_IGNORAR = [
-    'banho', 'tosa', 'consulta', 'hotel', 'agendar', 'marcar', 'reservar',
-    'data', 'horário', 'horario', 'porte', 'pequeno', 'medio', 'médio', 'grande',
-    'quero', 'quer', 'queria', 'gostaria', 'preciso', 'vou', 'ir', 'levar',
-    'meu', 'minha', 'seu', 'sua', 'para', 'com', 'por', 'em', 'de', 'do', 'da',
-    'pet', 'nome', 'chama', 'chamo', 'chamado', 'chamada', 'hoje', 'amanhã', 'amanha',
-    'depois', 'tarde', 'noite', 'manhã', 'manha', 'urgente', 'emergência', 'emergencia',
-    'cachorro', 'gato', 'cão', 'gata', 'filhote', 'idoso', 'doente',
+PALAVRAS_FORA_ESCOPO = [
+    "política",
+    "politica",
+    "eleição",
+    "presidente",
+    "futebol",
 ]
 
-def extrair_informacoes(texto):
-    msg = texto.lower().strip()
-    info = {
-        'pet_nome': None,
-        'data': None,
-        'hora': None,
-        'porte': None,
-        'servico': None,
-        'confirmado': False,
-        'data_fim': None
-    }
-    
-    
-    palavras_proibidas_nome = [
-        'banho', 'tosa', 'consulta', 'hotel', 'agendar', 'marcar', 'reservar',
-        'data', 'horário', 'horario', 'porte', 'pequeno', 'medio', 'médio', 'grande',
-        'quero', 'quer', 'queria', 'gostaria', 'preciso', 'vou', 'ir', 'levar',
-        'meu', 'minha', 'seu', 'sua', 'para', 'com', 'por', 'em', 'de', 'do', 'da',
-        'pet', 'nome', 'chama', 'chamo', 'chamado', 'chamada', 'hoje', 'amanhã', 'amanha',
-        'depois', 'tarde', 'noite', 'manhã', 'manha', 'urgente', 'emergência', 'emergencia',
-        'cachorro', 'gato', 'cão', 'gata', 'filhote', 'idoso', 'doente',
-        'veterinária', 'veterinaria', 'veterinario', 'veterinário',
-        'médica', 'medica', 'médico', 'medico',
-        'consultar', 'marcacao', 'marcação', 'reservar', 'hospedagem',
-        'diária', 'daycare', 'estética', 'higiene', 'lavar', 'limpar',
-        'problema', 'dor', 'sintoma', 'sintomas', 'tratamento'
-    ]
-    
-    
-    palavras = texto.split()
-    for palavra in palavras:
-        palavra_limpa = re.sub(r'[.,!?;:]', '', palavra)
-        # Só aceita se não estiver na lista de palavras proibidas
-        if len(palavra_limpa) > 2 and palavra_limpa.lower() not in palavras_proibidas_nome:
-            # Se a palavra começa com maiúscula ou é a última palavra da frase
-            if palavra_limpa[0].isupper() or palavra == palavras[-1]:
-                info['pet_nome'] = palavra_limpa.capitalize()
-                break
-    
-    
-    padrao_pet = re.search(r'(?:pet|nome)[:\s]+([A-Za-zÀ-ÖØ-öø-ÿ]+)', texto, re.IGNORECASE)
-    if padrao_pet and not info['pet_nome']:
-        nome_capturado = padrao_pet.group(1)
-        if nome_capturado.lower() not in palavras_proibidas_nome:
-            info['pet_nome'] = nome_capturado.capitalize()
-    
-    
-    padroes_data = [
-        r'(\d{2}[/-]\d{2}[/-]\d{4})',  # 23/07/2026
-        r'(\d{2}[/-]\d{2})',           # 23/07
-        r'(\d{4}[/-]\d{2}[/-]\d{2})',  # 2026-07-23
-    ]
-    for padrao in padroes_data:
-        match = re.search(padrao, msg)
-        if match:
-            info['data'] = match.group(1)
-            break
-    
-    if 'hoje' in msg:
-        info['data'] = datetime.now().strftime('%d/%m/%Y')
-    elif 'amanhã' in msg or 'amanha' in msg:
-        info['data'] = (datetime.now() + timedelta(days=1)).strftime('%d/%m/%Y')
-    elif 'depois de amanhã' in msg or 'depois de amanha' in msg:
-        info['data'] = (datetime.now() + timedelta(days=2)).strftime('%d/%m/%Y')
-    
-    
-    hora_match = re.search(r'(\d{1,2})[:h](\d{2})?', msg)
-    if hora_match:
-        hora = hora_match.group(1)
-        minuto = hora_match.group(2) if hora_match.group(2) else '00'
-        info['hora'] = f"{hora}:{minuto}"
-    
-    if not info['hora']:
-        if 'manhã' in msg or 'manha' in msg:
-            info['hora'] = '10:00'
-        elif 'tarde' in msg:
-            info['hora'] = '15:00'
-        elif 'noite' in msg:
-            info['hora'] = '19:00'
-    
-    
-    if any(word in msg for word in ['pequeno', 'mini', 'peq', 'pequenino']):
-        info['porte'] = 'Pequeno'
-    elif any(word in msg for word in ['médio', 'medio', 'med']):
-        info['porte'] = 'Médio'
-    elif any(word in msg for word in ['grande', 'gr', 'enorme']):
-        info['porte'] = 'Grande'
-    
-    
-    if any(word in msg for word in ['consulta', 'veterinário', 'veterinaria', 'veterinario', 'médico', 'medico', 'emergência', 'emergencia', 'doente', 'dor', 'problema', 'urgente', 'sintoma']):
-        info['servico'] = 'consulta'
-    elif any(word in msg for word in ['banho', 'tosa', 'estética', 'higiene', 'lavar', 'limpar']):
-        info['servico'] = 'banho'
-    elif any(word in msg for word in ['hotel', 'creche', 'hospedagem', 'diária', 'daycare', 'passar o dia']):
-        info['servico'] = 'hotel'
-    
-    data_fim_match = re.search(r'(?:até|ate|até dia|ate dia)\s*(\d{2}[/-]\d{2}[/-]\d{4})', msg)
-    if data_fim_match:
-        info['data_fim'] = data_fim_match.group(1)
-    elif 'sábado' in msg or 'sabado' in msg:
-        info['data_fim'] = (datetime.now() + timedelta(days=5)).strftime('%d/%m/%Y')
-    elif 'domingo' in msg:
-        info['data_fim'] = (datetime.now() + timedelta(days=6)).strftime('%d/%m/%Y')
-    
-    return info
+SERVICOS_VALIDOS = {"banho", "consulta", "hotel"}
+PORTES_VALIDOS = {
+    "pequeno": "Pequeno",
+    "medio": "Médio",
+    "médio": "Médio",
+    "grande": "Grande",
+}
+
+TAG_AGENDAR_RE = re.compile(r"\[\[AGENDAR:(\{.*?\})\]\]", re.DOTALL)
 
 
-def calcular_valor(servico, porte):
-    valores = {
-        'banho': {'Pequeno': 45, 'Médio': 60, 'Grande': 80},
-        'consulta': {'Pequeno': 120, 'Médio': 120, 'Grande': 120},
-        'hotel': {'Pequeno': 80, 'Médio': 100, 'Grande': 130},
-    }
-    return valores.get(servico, {}).get(porte, 60)
-
-def gerar_botoes_confirmacao(servico, pet_nome, data, hora, porte, data_fim=None):
-    dados = {
-        'servico': servico,
-        'pet_nome': pet_nome,
-        'data': data,
-        'hora': hora,
-        'porte': porte,
-        'data_fim': data_fim
-    }
-    dados_json = json.dumps(dados).replace('"', '&quot;')
-    
-    return f"""
-<div class="quick-replies">
-    <button class="quick-reply-btn confirmar-btn" data-dados='{dados_json}'>
-        <i class="bi bi-check-circle-fill"></i> Confirmar Agendamento
-    </button>
-    <button class="quick-reply-btn cancelar-btn">
-        <i class="bi bi-x-circle-fill"></i> Cancelar
-    </button>
-</div>
-"""
+def _contem_termo(texto_lower, termos):
+    for termo in termos:
+        pattern = r"\b" + re.escape(termo) + r"\b"
+        if re.search(pattern, texto_lower):
+            return True
+    return False
 
 
-def get_resposta_inteligente(message, info, history=None):
-    msg = message.lower().strip()
-    
-    
-    for palavra in PALAVRAS_PROIBIDAS:
-        if palavra in msg:
-            return "🙅‍♂️ Desculpe, não posso responder a essa pergunta. Sou o assistente da PetMimos e estou aqui para ajudar com pets e serviços! 🐾\n\nComo posso ajudar você e seu pet hoje? 😊"
-    
-    
-    if any(word in msg for word in ['olá', 'oi', 'ola', 'hey', 'eai', 'e aí', 'opa', 'bom dia', 'boa tarde', 'boa noite']):
-        return random.choice([
-            "🐾 Olá! Seja bem-vindo(a) à PetMimos! Como posso ajudar você e seu pet hoje? 😊",
-            "Oi! 🌟 Que bom te ver por aqui! O que você precisa para seu pet?",
-            "🐶 Olá! Estou aqui para ajudar com tudo que seu pet precisa! ❤️"
-        ])
-    
-    
-    if any(word in msg for word in ['banho', 'tosa', 'estética', 'higiene', 'lavar', 'limpar']) or info.get('servico') == 'banho':
-        if info.get('pet_nome') and info.get('data') and info.get('hora') and info.get('porte'):
-            return f"""
-✅ Agendamento pronto para confirmar! 🎉
+def _formatar_produtos_banco():
+    try:
+        from .models import Product
 
-📋 Resumo do agendamento:
-• 🐾 Pet: {info['pet_nome']}
-• 🛁 Serviço: Banho & Tosa
-• 📅 Data: {info['data']}
-• 🕐 Horário: {info['hora']}
-• 📏 Porte: {info['porte']}
-• 💰 Valor: R$ {calcular_valor('banho', info['porte'])}
-
-📌 Clique no botão abaixo para confirmar:
-
-{gerar_botoes_confirmacao('banho', info['pet_nome'], info['data'], info['hora'], info['porte'])}
-"""
-        
-        if info.get('pet_nome') and info.get('data'):
-            return f"""
-🐾 Vamos agendar o banho do {info['pet_nome']}!
-
-📋 Já tenho:
-• Pet: {info['pet_nome']}
-• Data: {info['data']}
-
-⏰ Me informe o horário desejado e o porte do pet (pequeno/médio/grande)! 🐾
-"""
-        
-        return """
-🛁 Temos banho a partir de R$ 45,00!
-
-📋 Para agendar, me informe:
-1. Nome do pet 🐶/🐱
-2. Data e horário 📅⏰
-3. Porte (pequeno/médio/grande) 📏
-
-Pode me passar essas informações? 🐾
-"""
-    
-    
-    if any(word in msg for word in ['consulta', 'veterinário', 'veterinaria', 'médico', 'emergência', 'doente', 'dor', 'problema', 'urgente']) or info.get('servico') == 'consulta':
-        if info.get('pet_nome') and info.get('data') and info.get('hora'):
-            return f"""
-✅ Consulta agendada! 🏥
-
-📋 Resumo:
-• 🐾 Pet: {info['pet_nome']}
-• 🏥 Serviço: Consulta Veterinária
-• 📅 Data: {info['data']}
-• 🕐 Horário: {info['hora']}
-• 💰 Valor: R$ 120,00
-
-📌 Clique no botão abaixo para confirmar:
-
-{gerar_botoes_confirmacao('consulta', info['pet_nome'], info['data'], info['hora'], info.get('porte', 'Médio'))}
-"""
-        
-        if info.get('pet_nome') and info.get('data'):
-            return f"""
-🏥 Vamos marcar a consulta do {info['pet_nome']}!
-
-📋 Já tenho:
-• Pet: {info['pet_nome']}
-• Data: {info['data']}
-
-⏰ Me informe o horário desejado! 🐾
-"""
-        
-        return """
-🏥 Nossa clínica veterinária funciona 24h!
-
-💰 Consulta: R$ 120,00
-📞 Emergência: (11) 99999-9999
-
-📋 Para agendar, me informe:
-1. Nome do pet 🐶/🐱
-2. Data e horário 📅⏰
-
-Quer agendar? 🐾
-"""
-    
-   
-    if any(word in msg for word in ['hotel', 'creche', 'hospedagem', 'diária', 'daycare', 'passar o dia']) or info.get('servico') == 'hotel':
-        if info.get('pet_nome') and info.get('data') and info.get('porte'):
-            data_fim = info.get('data_fim') or (datetime.strptime(info['data'], '%d/%m/%Y') + timedelta(days=1)).strftime('%d/%m/%Y')
-            return f"""
-🏨 Reserva de Hotel confirmada! 🎉
-
-📋 Resumo:
-• 🐾 Pet: {info['pet_nome']}
-• 🏨 Serviço: Hotel & Creche
-• 📅 Entrada: {info['data']}
-• 📅 Saída: {data_fim}
-• 📏 Porte: {info['porte']}
-• 💰 Diária: R$ {calcular_valor('hotel', info['porte'])}
-
-📌 Clique no botão abaixo para confirmar:
-
-{gerar_botoes_confirmacao('hotel', info['pet_nome'], info['data'], info['hora'] or '12:00', info['porte'], data_fim)}
-"""
-        
-        if info.get('pet_nome') and info.get('data'):
-            return f"""
-🏨 Vamos reservar o hotel para {info['pet_nome']}!
-
-📋 Já tenho:
-• Pet: {info['pet_nome']}
-• Data: {info['data']}
-
-📏 Me informe o porte do pet (pequeno/médio/grande)! 🐾
-"""
-        
-        return """
-🏨 Hotel e creche para seu pet!
-
-💰 Diárias: R$ 80-130 (dependendo do porte)
-
-📋 Para reservar, me informe:
-1. Nome do pet 🐶/🐱
-2. Data de entrada 📅
-3. Porte (pequeno/médio/grande) 📏
-
-Quer reservar? 🐾
-"""
-    
-   
-    if any(word in msg for word in ['preço', 'precos', 'valor', 'quanto custa']):
-        return """
-💰 Nossos valores:
-
-🛁 Banho & Tosa: R$ 45-80
-🏥 Consulta Veterinária: R$ 120
-🏨 Hotel & Creche: R$ 80-130
-🛒 Produtos: a partir de R$ 34,90
-
-🎁 Promoções:
-• 10% na primeira consulta
-• Pacote de 5 banhos: pague 4
-• Hotel: 10% desconto para 5+ dias
-
-Qual serviço te interessa? 🐾
-"""
-    
-   
-    if any(word in msg for word in ['endereço', 'endereco', 'localização', 'localizacao', 'onde fica']):
-        return """
-📍 Onde estamos:
-
-PetMimos
-Av. dos Pets, 123 — Bairro dos Mimos
-São Paulo - SP
-
-🕐 Horário de funcionamento:
-• Petshop: Seg-Sáb 8h-19h
-• Clínica Veterinária: 24h
-
-📞 (11) 99999-9999
-
-Te esperamos! 🐾
-"""
-    
-    
-    if any(word in msg for word in ['contato', 'telefone', 'whatsapp', 'celular']):
-        return """
-📞 Fale conosco:
-
-📱 WhatsApp: (11) 99999-9999
-📧 E-mail: atendimento@petmimos.com.br
-📞 Telefone: (11) 99999-9999
-
-🕐 Atendimento 24h para emergências!
-
-Estamos aqui para você! 🐾
-"""
-    
-    
-    if any(word in msg for word in ['quem é', 'quem são', 'sobre', 'história', 'historia']):
-        return """
-❤️ Sobre a PetMimos
-
-Somos um petshop especializado em cuidado animal desde 2014.
-
-🏆 Nossa missão: Oferecer amor, carinho e excelência no cuidado do seu pet.
-
-🌟 O que nos diferencia:
-• Equipe qualificada e apaixonada por animais
-• Estrutura moderna e equipamentos de ponta
-• Atendimento humanizado 24/7
-• Parceria com as melhores marcas
-
-💫 Nossa filosofia: "Tratar cada pet como se fosse único, com amor, respeito e excelência."
-
-Como podemos ajudar seu pet hoje? 🐾
-"""
-    
-    
-    return random.choice([
-        "🐾 Entendi! Pode me contar mais sobre o que você precisa? Estou aqui para ajudar! 😊",
-        "🤔 Não tenho certeza se entendi. Você pode me dar mais detalhes?",
-        "😊 Que legal! Me fale mais sobre isso para eu poder te ajudar melhor.",
-        "💡 Ótima pergunta! Você pode me explicar melhor o que deseja?"
-    ])
-
-
-def get_chatbot_response(user_message, conversation_history=None):
-    if conversation_history is None:
-        conversation_history = []
-    
-    info = extrair_informacoes(user_message)
-    
-    
-    for palavra in PALAVRAS_PROIBIDAS:
-        if palavra in user_message.lower():
-            return "🙅‍♂️ Desculpe, não posso responder a isso. Estou aqui para ajudar com pets e serviços da PetMimos! 🐾\n\nComo posso ajudar você e seu pet hoje? 😊"
-    
-    
-    for msg in conversation_history[-10:]:
-        if msg.get("role") == "user":
-            msg_texto = msg.get("content", "")
-            info_extra = extrair_informacoes(msg_texto)
-            if not info.get('pet_nome') and info_extra.get('pet_nome'):
-                info['pet_nome'] = info_extra['pet_nome']
-            if not info.get('data') and info_extra.get('data'):
-                info['data'] = info_extra['data']
-            if not info.get('hora') and info_extra.get('hora'):
-                info['hora'] = info_extra['hora']
-            if not info.get('porte') and info_extra.get('porte'):
-                info['porte'] = info_extra['porte']
-            if not info.get('servico') and info_extra.get('servico'):
-                info['servico'] = info_extra['servico']
-    
-    logger.debug("Informações extraídas no chatbot: %s", info)
-    
-    
-    if info.get('servico') == 'banho' or any(word in user_message.lower() for word in ['banho', 'tosa', 'lavar']):
-        tem_pet = info.get('pet_nome')
-        tem_data = info.get('data')
-        tem_hora = info.get('hora')
-        tem_porte = info.get('porte')
-        
-        if tem_pet and tem_data and tem_hora and tem_porte:
-            return get_resposta_inteligente(user_message, info, conversation_history)
-        
-        if tem_pet and tem_data:
-            return get_resposta_inteligente(user_message, info, conversation_history)
-        
-        return get_resposta_inteligente(user_message, info, conversation_history)
-    
-    
-    if info.get('servico') == 'consulta' or any(word in user_message.lower() for word in ['consulta', 'veterinário', 'veterinaria', 'médico']):
-        tem_pet = info.get('pet_nome')
-        tem_data = info.get('data')
-        tem_hora = info.get('hora')
-        
-        if tem_pet and tem_data and tem_hora:
-            return get_resposta_inteligente(user_message, info, conversation_history)
-        
-        if tem_pet and tem_data:
-            return get_resposta_inteligente(user_message, info, conversation_history)
-        
-        return get_resposta_inteligente(user_message, info, conversation_history)
-    
-    
-    if info.get('servico') == 'hotel' or any(word in user_message.lower() for word in ['hotel', 'creche', 'hospedagem', 'diária']):
-        tem_pet = info.get('pet_nome')
-        tem_data = info.get('data')
-        tem_porte = info.get('porte')
-        
-        if tem_pet and tem_data and tem_porte:
-            return get_resposta_inteligente(user_message, info, conversation_history)
-        
-        if tem_pet and tem_data:
-            return get_resposta_inteligente(user_message, info, conversation_history)
-        
-        return get_resposta_inteligente(user_message, info, conversation_history)
-    
-   
-    if any(word in user_message.lower() for word in ['agendar', 'banho', 'consulta', 'hotel', 'marcar', 'reservar', 'quero']):
-        return get_resposta_inteligente(user_message, info, conversation_history)
-    
-    
-    if GROQ_DISPONIVEL:
-        try:
-            # Prepara o histórico para o Groq
-            messages = [
-                {"role": "system", "content": PETMIMOS_CONTEXT}
-            ]
-            
-            # Adiciona o histórico da conversa
-            for msg in conversation_history[-10:]:
-                role = "user" if msg.get("role") == "user" else "assistant"
-                messages.append({
-                    "role": role,
-                    "content": msg.get("content", "")
-                })
-            
-            # Adiciona a mensagem atual
-            messages.append({
-                "role": "user",
-                "content": user_message
-            })
-            
-            # Chama a API do Groq
-            completion = GROQ_CLIENT.chat.completions.create(
-                model=MODELO_GROQ,
-                messages=messages,
-                temperature=0.85,
-                max_tokens=600,
-                top_p=0.95,
-                stream=False
+        produtos = list(
+            Product.objects.all().order_by("name").values(
+                "name", "price", "stock_quantity"
+            )[:30]
+        )
+        if not produtos:
+            return "Nenhum produto cadastrado no banco no momento."
+        linhas = []
+        for p in produtos:
+            status = (
+                f"{p['stock_quantity']} em estoque"
+                if p["stock_quantity"] > 0
+                else "esgotado"
             )
-            
-            response_text = completion.choices[0].message.content
-            # Remove asteriscos da resposta do Groq
-            response_text = response_text.replace('**', '').replace('*', '')
-            return response_text
-            
-        except Exception:
-            logger.exception("Erro ao consultar API do Groq; usando fallback local.")
-            return get_resposta_inteligente(user_message, info, conversation_history)
-    
-    return get_resposta_inteligente(user_message, info, conversation_history)
+            linhas.append(f"- {p['name']}: R$ {p['price']} ({status})")
+        return "\n".join(linhas)
+    except Exception:
+        logger.debug("Não foi possível consultar produtos para contexto do chatbot.")
+        return "Catálogo indisponível no momento."
+
+
+def _formatar_pets_usuario(user):
+    if not user or not getattr(user, "is_authenticated", False):
+        return "Visitante não autenticado."
+    nome = user.first_name or user.username
+    try:
+        from .models import Pet
+
+        pets = list(Pet.objects.filter(user=user).values("name", "species")[:10])
+        if not pets:
+            return f"Cliente: {nome} (nenhum pet cadastrado ainda)."
+        lista = ", ".join(f"{p['name']} ({p['species']})" for p in pets)
+        return f"Cliente: {nome}. Pets cadastrados: {lista}."
+    except Exception:
+        return f"Cliente: {nome}."
+
+
+def _build_system_prompt(user=None):
+    agora = timezone.localtime()
+    dia_semana = DIAS_SEMANA_PT[agora.weekday()]
+    produtos_txt = _formatar_produtos_banco()
+    cliente_txt = _formatar_pets_usuario(user)
+
+    return f"""Você é o assistente virtual da PetMimos, um petshop e clínica veterinária em São Paulo.
+Converse de forma natural, calorosa, objetiva e inteligente, em português do Brasil.
+
+DATA E HORA ATUAIS:
+- Agora: {agora.strftime('%d/%m/%Y %H:%M')} ({dia_semana})
+- Amanhã: {(agora + timedelta(days=1)).strftime('%d/%m/%Y')}
+
+CONTEXTO DO CLIENTE:
+- {cliente_txt}
+
+INFORMAÇÕES DA PETMIMOS:
+- Endereço: Av. das Palmeiras, 450 — Vila Pet, São Paulo - SP
+- Horário: Petshop Seg–Sáb 8h–19h | Clínica Veterinária 24h
+- Contato / WhatsApp: (11) 99999-9999 | contato@petmimos.com.br
+
+SERVIÇOS E VALORES:
+- Banho e Tosa: R$ 45,00 (Pequeno) | R$ 60,00 (Médio) | R$ 80,00 (Grande)
+- Consulta Veterinária 24h: R$ 120,00 (valor fixo)
+- Hotel & Creche (diária): R$ 80,00 (Pequeno) | R$ 100,00 (Médio) | R$ 130,00 (Grande)
+
+PROMOÇÕES:
+- 10% de desconto na primeira consulta
+- Pacote de 5 banhos: pague 4
+- Hotel: 10% de desconto para 5 ou mais diárias
+
+PRODUTOS DISPONÍVEIS NO BANCO (USE APENAS ESTES DADOS REAIS):
+{produtos_txt}
+
+REGRAS DE RESPOSTA:
+1. Entenda exatamente o que o usuário pediu e responda diretamente, sem frases robóticas ou genéricas.
+2. Nunca invente preços, descontos ou produtos fora das listas acima. Se um produto não estiver listado, avise com transparência e ofereça alternativas.
+3. Para perguntas de saúde/cuidados básicos com pets, dê orientações práticas e seguras; em sinais de alerta (sangramento, apatia grave, vômito persistente, falta de ar, intoxicação), recomende levar imediatamente à clínica 24h.
+4. Para assuntos fora do universo pet/PetMimos (ex.: política, futebol, programação), recuse educadamente e traga a conversa de volta aos pets.
+5. Não use markdown com asteriscos (** ou *). Escreva texto limpo e fácil de ler, com parágrafos curtos e poucos emojis (1 a 3 por resposta).
+6. Se o cliente quiser agendar um serviço, colete somente os dados que ainda faltam (não pergunte de novo o que ele já disse):
+   - Banho ("banho"): nome do pet, data, horário e porte (Pequeno, Médio ou Grande).
+   - Consulta ("consulta"): nome do pet, data e horário (porte padrão Médio se não informado).
+   - Hotel ("hotel"): nome do pet, data de entrada, data de saída (opcional) e porte (Pequeno, Médio ou Grande).
+7. Assim que TODOS os dados obrigatórios estiverem claros (ou quando o cliente confirmar os dados do resumo), NÃO diga que já está agendado nem confirmado ainda — apresente um resumo curto, diga para clicar no botão "Confirmar Agendamento" abaixo para finalizar e adicione EXATAMENTE no final da resposta a tag:
+[[AGENDAR:{{"servico":"banho|consulta|hotel","pet_nome":"Nome","data":"DD/MM/YYYY","hora":"HH:MM","porte":"Pequeno|Médio|Grande","data_fim":null}}]]
+   Use essa tag APENAS quando tiver nome real do pet, serviço válido, data em DD/MM/YYYY, hora em HH:MM e porte válido. Caso falte algum dado, pergunte antes sem emitir a tag.
+"""
+
+
+def _gerar_botoes_confirmacao(dados):
+    dados_json = json.dumps(dados, ensure_ascii=False).replace("'", "&#39;")
+    return (
+        '\n<div class="quick-replies">'
+        f'<button type="button" class="quick-reply-btn confirmar-btn" data-dados=\'{dados_json}\'>'
+        '<i class="bi bi-check-circle-fill"></i> Confirmar Agendamento'
+        "</button>"
+        '<button type="button" class="quick-reply-btn cancelar-btn">'
+        '<i class="bi bi-x-circle-fill"></i> Cancelar'
+        "</button>"
+        "</div>"
+    )
+
+
+def _limpar_e_formatar_resposta(raw_text):
+    texto = (raw_text or "").strip()
+    agendamento = None
+
+    match = TAG_AGENDAR_RE.search(texto)
+    if match:
+        bloco_json = match.group(1)
+        texto = TAG_AGENDAR_RE.sub("", texto).strip()
+        try:
+            dados = json.loads(bloco_json)
+            servico = str(dados.get("servico") or "").strip().lower()
+            pet_nome = str(dados.get("pet_nome") or "").strip()
+            data_str = str(dados.get("data") or "").strip()
+            hora_str = str(dados.get("hora") or "14:00").strip()
+            porte_raw = str(dados.get("porte") or "Médio").strip().lower()
+            porte = PORTES_VALIDOS.get(porte_raw, "Médio")
+            data_fim = dados.get("data_fim")
+
+            if servico in SERVICOS_VALIDOS and pet_nome and data_str:
+                agendamento = {
+                    "servico": servico,
+                    "pet_nome": pet_nome[:50],
+                    "data": data_str,
+                    "hora": hora_str,
+                    "porte": porte,
+                    "data_fim": str(data_fim).strip() if data_fim else None,
+                }
+        except (json.JSONDecodeError, TypeError, ValueError):
+            logger.warning("Tag AGENDAR inválida retornada pelo modelo.")
+
+    texto = re.sub(r"<think>.*?</think>", "", texto, flags=re.DOTALL).strip()
+    texto = texto.replace("**", "").replace("*", "")
+    texto_seguro = html.escape(texto)
+
+    if agendamento:
+        texto_seguro += _gerar_botoes_confirmacao(agendamento)
+
+    return texto_seguro
+
+
+def _sanitizar_historico(conversation_history):
+    mensagens = []
+    for msg in (conversation_history or [])[-12:]:
+        if not isinstance(msg, dict):
+            continue
+        role = "user" if msg.get("role") == "user" else "assistant"
+        content = str(msg.get("content") or "")
+        # Remove botões HTML antigos antes de enviar para o modelo
+        content = re.sub(r"<div class=\"quick-replies\">.*?</div>", "", content, flags=re.DOTALL)
+        content = html.unescape(content).strip()
+        if content:
+            mensagens.append({"role": role, "content": content[:2000]})
+    return mensagens
+
+
+def _fallback_local(user_message):
+    msg = (user_message or "").lower().strip()
+    if any(p in msg for p in ("preço", "preco", "valor", "quanto custa")):
+        return (
+            "Nossos valores de referência são:\n"
+            "• Banho e Tosa: R$ 45 (P), R$ 60 (M) ou R$ 80 (G)\n"
+            "• Consulta Veterinária 24h: R$ 120\n"
+            "• Hotel & Creche: R$ 80 (P), R$ 100 (M) ou R$ 130 (G) a diária.\n\n"
+            "Qual serviço você gostaria de consultar ou agendar?"
+        )
+    if any(p in msg for p in ("endereço", "endereco", "onde fica", "localização", "localizacao", "horário", "horario")):
+        return (
+            "A PetMimos fica na Av. das Palmeiras, 450 — Vila Pet, São Paulo - SP.\n"
+            "Horário: Petshop Seg–Sáb 8h–19h | Clínica Veterinária 24h.\n"
+            "WhatsApp: (11) 99999-9999."
+        )
+    if any(p in msg for p in ("banho", "tosa", "consulta", "hotel", "agendar", "marcar")):
+        return (
+            "Posso ajudar com o agendamento! Me informe o serviço (banho, consulta ou hotel), "
+            "o nome do pet, a data, o horário e o porte (pequeno, médio ou grande)."
+        )
+    return (
+        "Estou temporariamente em modo offline, mas ainda posso informar preços, endereço, "
+        "horários e te ajudar a agendar banho, consulta ou hotel. Como posso ajudar?"
+    )
+
+
+def get_chatbot_response(user_message, conversation_history=None, user=None):
+    texto_usuario = (user_message or "").strip()
+    msg_lower = texto_usuario.lower()
+
+    if _contem_termo(msg_lower, PALAVRAS_PROIBIDAS):
+        return (
+            "Desculpe, não consigo responder a esse tipo de mensagem. "
+            "Estou aqui para ajudar com cuidados, produtos e serviços da PetMimos. "
+            "Como posso ajudar você e seu pet hoje?"
+        )
+
+    if _contem_termo(msg_lower, PALAVRAS_FORA_ESCOPO):
+        return (
+            "Eu sou focado em pets, produtos e serviços da PetMimos, então não consigo "
+            "ajudar com esse assunto. Precisa de alguma orientação ou agendamento para o seu pet?"
+        )
+
+    if GROQ_DISPONIVEL and GROQ_CLIENT is not None:
+        mensagens = [{"role": "system", "content": _build_system_prompt(user=user)}]
+        mensagens.extend(_sanitizar_historico(conversation_history))
+        mensagens.append({"role": "user", "content": texto_usuario[:2000]})
+
+        for model_name in GROQ_MODELS:
+            try:
+                completion = GROQ_CLIENT.chat.completions.create(
+                    model=model_name,
+                    messages=mensagens,
+                    temperature=0.5,
+                    max_tokens=700,
+                    top_p=0.9,
+                    stream=False,
+                )
+                content = completion.choices[0].message.content or ""
+                if content.strip():
+                    return _limpar_e_formatar_resposta(content)
+            except Exception:
+                logger.warning(
+                    "Falha ao consultar modelo Groq %s; tentando próximo.",
+                    model_name,
+                    exc_info=True,
+                )
+
+    return _fallback_local(texto_usuario)

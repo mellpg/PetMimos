@@ -1,14 +1,23 @@
 import hashlib
 import logging
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.models import User
+from django.contrib.auth.tokens import default_token_generator
 from django.core.cache import cache
+from django.core.exceptions import ValidationError
+from django.core.mail import send_mail
+from django.core.validators import validate_email
+from django.db import transaction
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 
 from core.models import Booking, Pet
 from .models import Perfil
@@ -82,6 +91,13 @@ def login_view(request):
             )
             return redirect("home")
 
+        if not user_obj.is_active and user_obj.check_password(senha_digitada):
+            logger.info("Tentativa de login em conta pendente de ativação: user_id=%s.", user_obj.id)
+            request.session["login_error"] = (
+                "Sua conta ainda não foi ativada. Confirme seu e-mail pelo link enviado."
+            )
+            return redirect("home")
+
         user = authenticate(request, username=user_obj.username, password=senha_digitada)
 
         if user is not None:
@@ -117,6 +133,12 @@ def register_user(request):
             messages.error(request, "E-mail e senha são obrigatórios.")
             return redirect("home")
 
+        try:
+            validate_email(email)
+        except ValidationError:
+            messages.error(request, "Informe um e-mail válido.")
+            return redirect("home")
+
         if User.objects.filter(email__iexact=email).exists():
             messages.error(request, "Este e-mail já está cadastrado.")
             return redirect("home")
@@ -126,31 +148,70 @@ def register_user(request):
         if User.objects.filter(username=username).exists():
             username = f"{base_username}_{timezone.now().strftime('%Y%m%d%H%M%S')}"
 
-        # Cadastro público NUNCA pode promover is_staff ou is_superuser
-        user = User.objects.create_user(
-            username=username,
-            email=email,
-            password=senha,
-            first_name=nome,
-            is_staff=False,
-            is_superuser=False,
-        )
+        # Cadastro público nunca promove is_staff/is_superuser e exige confirmação de e-mail.
+        with transaction.atomic():
+            user = User.objects.create_user(
+                username=username,
+                email=email,
+                password=senha,
+                first_name=nome,
+                is_active=False,
+                is_staff=False,
+                is_superuser=False,
+            )
 
-        Perfil.objects.get_or_create(user=user)
+            Perfil.objects.get_or_create(user=user)
 
-        login(request, user)
+            uidb64 = urlsafe_base64_encode(force_bytes(user.pk))
+            token = default_token_generator.make_token(user)
+            activate_path = reverse(
+                "confirmar_email",
+                kwargs={"uidb64": uidb64, "token": token},
+            )
+            activate_url = request.build_absolute_uri(activate_path)
 
-        request.session["show_welcome"] = True
-        request.session["user_name"] = user.first_name or user.username
-        request.session.save()
+            send_mail(
+                subject="Confirme seu cadastro na PetMimos",
+                message=(
+                    f"Olá, {user.first_name or user.username}!\n\n"
+                    f"Para ativar sua conta, acesse o link abaixo:\n{activate_url}\n\n"
+                    "Se você não solicitou este cadastro, ignore este e-mail."
+                ),
+                from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
+                recipient_list=[user.email],
+                fail_silently=False,
+            )
 
-        logger.info("Novo usuário cadastrado: user_id=%s.", user.id)
+        logger.info("Novo usuário pendente de ativação: user_id=%s.", user.id)
         messages.success(
             request,
-            f"Conta criada com sucesso! Bem-vindo(a), {user.first_name or user.username}!",
+            "Conta criada! Enviamos um link de confirmação para o seu e-mail.",
         )
         return redirect("home")
 
+    return redirect("home")
+
+
+def confirmar_email(request, uidb64, token):
+    try:
+        uid = force_str(urlsafe_base64_decode(uidb64))
+        user = User.objects.get(pk=uid)
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        user = None
+
+    if user is not None and default_token_generator.check_token(user, token):
+        if not user.is_active:
+            user.is_active = True
+            user.save(update_fields=["is_active"])
+        logger.info("E-mail confirmado e conta ativada: user_id=%s.", user.id)
+        messages.success(
+            request,
+            "E-mail confirmado com sucesso! Agora você já pode fazer login.",
+        )
+        return redirect("home")
+
+    logger.warning("Tentativa de confirmação de e-mail com link inválido ou expirado.")
+    messages.error(request, "Link de confirmação inválido ou expirado.")
     return redirect("home")
 
 

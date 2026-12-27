@@ -17,6 +17,8 @@ Aplicação web full-stack de petshop construída com **Django**, integrando pá
 - **Integridade transacional e financeira:** Cálculo de valores no backend com `Decimal` e controle de estoque protegido contra concorrência usando `transaction.atomic()` e `select_for_update()`.
 - **Proteção contra força bruta:** Bloqueio de tentativas de login baseado no cache do Django (compatível com ambientes multi-instância).
 - **Assistente virtual resiliente:** Chatbot integrado à API da Groq com fallback local estruturado e monitoramento via `logging` padrão (sem `print()`).
+- **Catálogo gerenciado pelo Django Admin:** Produtos ativos são exibidos automaticamente no frontend, com paginação de 6 itens por página.
+- **Confirmação de cadastro por e-mail:** Novos usuários ficam inativos até confirmar o link enviado por SMTP ou pelo backend de e-mail configurado.
 
 ## Decisões técnicas
 
@@ -82,6 +84,28 @@ petmimos/
    ```bash
    python manage.py runserver
    ```
+
+## Publicação no GitHub
+
+Antes de enviar o projeto ao GitHub:
+
+- Não envie `.env`, `db.sqlite3`, `media/` ou `staticfiles/`; o `.gitignore` já protege esses caminhos.
+- Revise `git status` e `git ls-files` antes do primeiro commit.
+- Nunca coloque a `SECRET_KEY`, senhas de SMTP ou chaves de IA diretamente no código.
+- Use `.env.example` como modelo e mantenha valores reais somente no ambiente local ou no provedor de hospedagem.
+- Em produção, defina `DEBUG=False`, uma `SECRET_KEY` forte, `ALLOWED_HOSTS` com o domínio real e HTTPS.
+
+O repositório pode ser publicado com o código atual desde que os arquivos sensíveis estejam ignorados. Para produção, ainda é necessário configurar corretamente as variáveis de ambiente e revisar o `check --deploy`.
+
+## Configuração de e-mail
+
+O cadastro envia um link de confirmação usando o backend definido por `EMAIL_BACKEND`.
+
+- Em desenvolvimento, o `.env.example` usa `console.EmailBackend`, que mostra o e-mail no terminal.
+- Em produção, use `smtp.EmailBackend` e configure host, porta, TLS/SSL, usuário e senha no ambiente da hospedagem.
+- A duração de um plano gratuito ou pago do provedor não é controlada pelo Django. Se o plano ou a credencial expirar, o envio para e o usuário não recebe o link.
+- Antes do vencimento, renove o plano ou gere uma nova credencial e atualize o ambiente de produção. Não coloque essa credencial no repositório.
+- O código usa `fail_silently=False`: uma falha no SMTP impede a conclusão do cadastro e faz o Django registrar o erro, evitando confirmar uma conta sem enviar o link.
 
 ## Principais endpoints da API (DRF + SimpleJWT)
 

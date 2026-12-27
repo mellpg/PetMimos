@@ -2,7 +2,7 @@ import json
 from decimal import Decimal
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APIClient
@@ -11,6 +11,7 @@ from core.models import Booking, Pet, Product, Service
 from members.models import Perfil
 
 
+@override_settings(SECURE_SSL_REDIRECT=False)
 class CoreLegacySessionTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(
@@ -58,6 +59,49 @@ class CoreLegacySessionTests(TestCase):
         self.product.refresh_from_db()
         self.assertEqual(self.product.stock_quantity, 5)
 
+    def test_compra_requer_token_csrf(self):
+        csrf_client = Client(enforce_csrf_checks=True)
+        csrf_client.force_login(self.user)
+
+        response = csrf_client.post(
+            reverse("comprar_produto"),
+            data=json.dumps({"product_name": "Racao Premium", "quantity": 1}),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_pagina_produtos_renderiza_produtos_do_painel(self):
+        inactive_product = Product.objects.create(
+            name="Produto Inativo",
+            price=Decimal("20.00"),
+            stock_quantity=3,
+            is_active=False,
+        )
+
+        response = self.client.get(reverse("pagina_produtos"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.product.name)
+        self.assertNotContains(response, inactive_product.name)
+        self.assertContains(response, f'data-estoque="{self.product.stock_quantity}"')
+
+    def test_pagina_produtos_pagina_produtos_cadastrados(self):
+        for index in range(6):
+            Product.objects.create(
+                name=f"Produto {index}",
+                price=Decimal("10.00"),
+                stock_quantity=1,
+            )
+
+        response = self.client.get(reverse("pagina_produtos"), {"page": 2})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["page_obj"].number, 2)
+        self.assertEqual(len(response.context["products"]), 1)
+        self.assertContains(response, self.product.name)
+        self.assertContains(response, 'href="?page=1"')
+
     def test_confirmar_agendamento_padroniza_service_name_e_retorna_message(self):
         self.client.force_login(self.user)
         url = reverse("confirmar_agendamento")
@@ -97,6 +141,7 @@ class CoreLegacySessionTests(TestCase):
         self.assertIn("refresh", data)
 
 
+@override_settings(SECURE_SSL_REDIRECT=False)
 class CoreJWTAndSecurityAPITests(TestCase):
     def setUp(self):
         self.api = APIClient()

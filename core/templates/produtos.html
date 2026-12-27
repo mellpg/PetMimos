@@ -629,6 +629,22 @@
       margin-bottom: 0.75rem;
     }
 
+    .estoque-status {
+      color: #dc3545;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .produto-bloqueado .product-img-wrapper {
+      opacity: 0.65;
+    }
+
+    .btn-disabled {
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+
     .price-box {
       margin-top: auto;
       margin-bottom: 1rem;
@@ -1200,7 +1216,7 @@
         <div class="col-lg-9">
           <div
             class="bg-white rounded-4 p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between shadow-sm gap-3">
-            <span class="text-muted fw-medium">Exibindo 6 produtos encontrados</span>
+            <span class="text-muted fw-medium">Exibindo {{ products|length }} produtos encontrados</span>
             <div class="d-flex align-items-center gap-2">
               <label for="sortSelect" class="text-nowrap text-muted size-sm">Ordenar por:</label>
               <select class="form-select form-select-sm" id="sortSelect" style="width: 180px">
@@ -1214,192 +1230,78 @@
 
           <!-- GRID DE PRODUTOS -->
 <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-md-3">
-    <!-- Produto 1 - Ração -->
+    {% for product in products %}
     <div class="col">
-        <div class="product-card" data-especie="caes">
+        <div class="product-card" data-especie="{{ product.species }}" data-estoque="{{ product.stock_quantity }}">
             <div class="product-img-wrapper">
-                <span class="product-discount-badge">-15%</span>
-                <img src="{% static 'images/racao.PNG' %}" alt="Ração Premium para Cães Adultos" />
+                {% if product.discount_badge %}
+                <span class="product-discount-badge">{{ product.discount_badge }}</span>
+                {% endif %}
+                <img src="{{ product.imagem_final }}" alt="{{ product.name }}" />
             </div>
             <div class="product-body">
-                <div class="product-category">Rações</div>
-                <h5 class="product-name">Ração Premium NutriPlus para Cães Adultos Raças Médias - 15kg</h5>
+                <div class="product-category">{{ product.get_category_display }}</div>
+                <h5 class="product-name">{{ product.name }}</h5>
                 <div class="product-rating">
-                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                    <span class="text-muted">(48)</span>
+                    <i class="bi bi-star-fill"></i>
+                    <span>{{ product.rating|floatformat:1 }} · {{ product.rating_count }}</span>
                 </div>
                 <div class="price-box">
-                    <div class="old-price">R$ 189,90</div>
-                    <div class="current-price">R$ 161,40</div>
+                    {% if product.tem_desconto %}
+                    <div class="old-price">R$ {{ product.old_price|floatformat:2 }}</div>
+                    {% endif %}
+                    <div class="current-price">R$ {{ product.price|floatformat:2 }}</div>
                 </div>
-                <button class="btn btn-custom w-100 btn-comprar" data-id="1"
-                    data-nome="Ração Premium NutriPlus para Cães Adultos Raças Médias - 15kg" 
-                    data-preco="161.40"
-                    data-estoque="15"
-                    data-imagem="{% static 'images/racao.PNG' %}">
+                <div class="estoque-status" hidden>Sem estoque</div>
+                <button class="btn btn-custom w-100 btn-comprar"
+                    data-id="{{ product.id }}"
+                    data-nome="{{ product.name }}"
+                    data-preco="{{ product.price }}"
+                    data-estoque="{{ product.stock_quantity }}"
+                    data-imagem="{{ product.imagem_final }}">
                     <i class="bi bi-bag-plus"></i> Comprar
                 </button>
             </div>
         </div>
     </div>
-
-    <!-- Produto 2 - Arranhador -->
-    <div class="col">
-        <div class="product-card" data-especie="gatos">
-            <div class="product-img-wrapper">
-                <img src="https://images.unsplash.com/photo-1545249390-6bdfa286032f?auto=format&fit=crop&w=300&q=80"
-                    alt="Arranhador para Gatos Tower" />
-            </div>
-            <div class="product-body">
-                <div class="product-category">Brinquedos</div>
-                <h5 class="product-name">Arranhador Torre Mimos para Gatos com Playground e Sisal</h5>
-                <div class="product-rating">
-                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i>
-                    <span class="text-muted">(32)</span>
-                </div>
-                <div class="price-box">
-                    <div class="old-price" style="visibility: hidden">R$ 0</div>
-                    <div class="current-price">R$ 119,90</div>
-                </div>
-                <button class="btn btn-custom w-100 btn-comprar" data-id="2"
-                    data-nome="Arranhador Torre Mimos para Gatos com Playground e Sisal" 
-                    data-preco="119.90"
-                    data-estoque="150"
-                    data-imagem="https://images.unsplash.com/photo-1545249390-6bdfa286032f?auto=format&fit=crop&w=300&q=80">
-                    <i class="bi bi-bag-plus"></i> Comprar
-                </button>
-            </div>
-        </div>
+    {% empty %}
+    <div class="col-12 text-center text-muted py-5">
+        Nenhum produto disponível no momento.
     </div>
-
-    <!-- Produto 3 - Cama -->
-    <div class="col">
-        <div class="product-card" data-especie="todos">
-            <div class="product-img-wrapper">
-                <span class="product-discount-badge">Promoção</span>
-                <img src="https://images.unsplash.com/photo-1576201836106-db1758fd1c97?auto=format&fit=crop&w=300&q=80"
-                    alt="Cama Nuvem Ergonômica" />
-            </div>
-            <div class="product-body">
-                <div class="product-category">Acessórios</div>
-                <h5 class="product-name">Cama Nuvem Redonda Impermeável Lavável para Pets - Tamanho G</h5>
-                <div class="product-rating">
-                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star"></i>
-                    <span class="text-muted">(19)</span>
-                </div>
-                <div class="price-box">
-                    <div class="old-price">R$ 149,00</div>
-                    <div class="current-price">R$ 125,00</div>
-                </div>
-                <button class="btn btn-custom w-100 btn-comprar" data-id="3"
-                    data-nome="Cama Nuvem Redonda Impermeável Lavável para Pets" 
-                    data-preco="125.00"
-                    data-estoque="120"
-                    data-imagem="https://images.unsplash.com/photo-1576201836106-db1758fd1c97?auto=format&fit=crop&w=300&q=80">
-                    <i class="bi bi-bag-plus"></i> Comprar
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Produto 4 - Mordedor -->
-    <div class="col">
-        <div class="product-card" data-especie="caes">
-            <div class="product-img-wrapper">
-                <img src="https://images.tcdn.com.br/img/img_prod/573283/brinquedo_osso_mordedor_cachorro_dental_petit_resistente_odontopet_mastigacao_caes_538205_1_49355d7f58157c6a2fedd823df2abdc7_20251002182658.jpg"
-                    alt="Brinquedo Mordedor Osso" />
-            </div>
-            <div class="product-body">
-                <div class="product-category">Brinquedos</div>
-                <h5 class="product-name">Brinquedo Mordedor de Borracha Maciça Atóxica texturizado</h5>
-                <div class="product-rating">
-                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
-                    <span class="text-muted">(84)</span>
-                </div>
-                <div class="price-box">
-                    <div class="old-price" style="visibility: hidden">R$ 0</div>
-                    <div class="current-price">R$ 34,90</div>
-                </div>
-                <button class="btn btn-custom w-100 btn-comprar" data-id="4"
-                    data-nome="Brinquedo Mordedor de Borracha Maciça Atóxica texturizado" 
-                    data-preco="34.90"
-                    data-estoque="1000"
-                    data-imagem="https://images.tcdn.com.br/img/img_prod/573283/brinquedo_osso_mordedor_cachorro_dental_petit_resistente_odontopet_mastigacao_caes_538205_1_49355d7f58157c6a2fedd823df2abdc7_20251002182658.jpg">
-                    <i class="bi bi-bag-plus"></i> Comprar
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Produto 5 - Coleira -->
-    <div class="col">
-        <div class="product-card" data-especie="caes">
-            <div class="product-img-wrapper">
-                <img src="https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=300&q=80"
-                    alt="Coleira Peitoral Guia" />
-            </div>
-            <div class="product-body">
-                <div class="product-category">Acessórios</div>
-                <h5 class="product-name">Coleira Peitoral Ergonômica Ajustável com Guia de Segurança Antipuxão</h5>
-                <div class="product-rating">
-                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star text-muted"></i>
-                    <span class="text-muted">(12)</span>
-                </div>
-                <div class="price-box">
-                    <div class="old-price" style="visibility: hidden">R$ 0</div>
-                    <div class="current-price">R$ 59,90</div>
-                </div>
-                <button class="btn btn-custom w-100 btn-comprar" data-id="5"
-                    data-nome="Coleira Peitoral Ergonômica Ajustável com Guia de Segurança" 
-                    data-preco="59.90"
-                    data-estoque="50"
-                    data-imagem="https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=300&q=80">
-                    <i class="bi bi-bag-plus"></i> Comprar
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Produto 6 - Shampoo -->
-    <div class="col">
-        <div class="product-card" data-especie="todos">
-            <div class="product-img-wrapper">
-                <span class="product-discount-badge">-5%</span>
-                <img src="https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?auto=format&fit=crop&w=300&q=80"
-                    alt="Shampoo Antipulgas Neutro" />
-            </div>
-            <div class="product-body">
-                <div class="product-category">Farmácia / Higiene</div>
-                <h5 class="product-name">Shampoo Antiparasitário Neutro Mimos Soft Care - 500ml</h5>
-                <div class="product-rating">
-                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i>
-                    <span class="text-muted">(27)</span>
-                </div>
-                <div class="price-box">
-                    <div class="old-price">R$ 42,00</div>
-                    <div class="current-price">R$ 39,90</div>
-                </div>
-                <button class="btn btn-custom w-100 btn-comprar" data-id="6"
-                    data-nome="Shampoo Antiparasitário Neutro Mimos Soft Care - 500ml" 
-                    data-preco="39.90"
-                    data-estoque="80"
-                    data-imagem="https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?auto=format&fit=crop&w=300&q=80">
-                    <i class="bi bi-bag-plus"></i> Comprar
-                </button>
-            </div>
-        </div>
-    </div>
+    {% endfor %}
 </div>
           <!-- Paginação -->
+          {% if page_obj.paginator.num_pages > 1 %}
           <nav class="mt-5" aria-label="Navegação de páginas de produtos">
             <ul class="pagination justify-content-center">
-              <li class="page-item disabled"><a class="page-link" href="#" tabindex="-1">Anterior</a></li>
-              <li class="page-item active"><a class="page-link" href="#"
-                  style="background-color: var(--primary-blue); border-color: var(--primary-blue);">1</a></li>
-              <li class="page-item"><a class="page-link" href="#" style="color: var(--primary-blue)">2</a></li>
-              <li class="page-item"><a class="page-link" href="#" style="color: var(--primary-blue)">Próximo</a></li>
+              <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+                {% if page_obj.has_previous %}
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}" style="color: var(--primary-blue)">Anterior</a>
+                {% else %}
+                <span class="page-link" tabindex="-1">Anterior</span>
+                {% endif %}
+              </li>
+              {% for page_number in page_obj.paginator.page_range %}
+              <li class="page-item {% if page_number == page_obj.number %}active{% endif %}">
+                <a class="page-link" href="?page={{ page_number }}"
+                  {% if page_number == page_obj.number %}
+                  aria-current="page"
+                  style="background-color: var(--primary-blue); border-color: var(--primary-blue);"
+                  {% else %}
+                  style="color: var(--primary-blue)"
+                  {% endif %}>{{ page_number }}</a>
+              </li>
+              {% endfor %}
+              <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+                {% if page_obj.has_next %}
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}" style="color: var(--primary-blue)">Próximo</a>
+                {% else %}
+                <span class="page-link">Próximo</span>
+                {% endif %}
+              </li>
             </ul>
           </nav>
+          {% endif %}
         </div>
       </div>
     </section>
@@ -1771,6 +1673,10 @@ function mostrarStatusModal(sucesso, mensagem) {
 <script>
   window.userIsAuthenticated = "{{ user_is_authenticated|yesno:'true,false' }}" === "true";
   window.userName = "{{ user_name|default:''|escapejs }}";
+</script>
+<script>
+  // Garante que o CSRF token esteja disponível globalmente
+  window.CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 </script>
 <script src="{% static 'api_client.js' %}?v=4"></script>
 <script src="{% static 'main.js' %}?v=3"></script>

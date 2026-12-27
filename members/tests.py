@@ -1,4 +1,7 @@
+import re
+
 from django.contrib.auth.models import User
+from django.core import mail
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -17,6 +20,7 @@ from members.models import Perfil
 class MembersAuthAndSecurityTests(TestCase):
     def setUp(self):
         cache.clear()
+        mail.outbox.clear()
         self.user = User.objects.create_user(
             username="mel",
             email="mel@example.com",
@@ -25,8 +29,19 @@ class MembersAuthAndSecurityTests(TestCase):
         )
         Perfil.objects.get_or_create(user=self.user)
 
-    def test_register_view_cria_perfil_bloqueia_email_duplicado_e_nao_promove_admin(self):
+    def test_register_view_cria_perfil_envia_confirmacao_e_nao_promove_admin(self):
         url = reverse("register")
+
+        invalid = self.client.post(
+            url,
+            {
+                "name": "Invalido",
+                "email": "nao-e-email",
+                "password": "OutraSenha123!",
+            },
+        )
+        self.assertEqual(invalid.status_code, 302)
+        self.assertFalse(User.objects.filter(email="nao-e-email").exists())
 
         dup = self.client.post(
             url,
@@ -52,8 +67,44 @@ class MembersAuthAndSecurityTests(TestCase):
         self.assertEqual(ok.status_code, 302)
         ana = User.objects.get(email="ana@example.com")
         self.assertTrue(Perfil.objects.filter(user=ana).exists())
+        self.assertFalse(ana.is_active)
         self.assertFalse(ana.is_staff)
         self.assertFalse(ana.is_superuser)
+        self.assertEqual(len(mail.outbox), 1)
+
+        # Não permite login antes de confirmar o e-mail
+        login_url = reverse("login")
+        blocked_login = self.client.post(
+            login_url,
+            {"email": "ana@example.com", "password": "OutraSenha123!"},
+        )
+        self.assertEqual(blocked_login.status_code, 302)
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertIn("ativada", self.client.session.get("login_error", ""))
+
+        # Extrai link de confirmação do e-mail e ativa a conta
+        match = re.search(r"/confirmar-email/[^/\s]+/[^/\s]+/", mail.outbox[0].body)
+        self.assertIsNotNone(match)
+        confirm_url = match.group(0)
+
+        confirm_resp = self.client.get(confirm_url)
+        self.assertEqual(confirm_resp.status_code, 302)
+        ana.refresh_from_db()
+        self.assertTrue(ana.is_active)
+
+        # Após ativar, login funciona normalmente
+        ok_login = self.client.post(
+            login_url,
+            {"email": "ana@example.com", "password": "OutraSenha123!"},
+        )
+        self.assertEqual(ok_login.status_code, 302)
+        self.assertEqual(self.client.session.get("_auth_user_id"), str(ana.pk))
+
+        # Reuso do token inválido após ativação não gera erro 500
+        invalid_confirm = self.client.get(
+            reverse("confirmar_email", kwargs={"uidb64": "invalido", "token": "invalido"})
+        )
+        self.assertEqual(invalid_confirm.status_code, 302)
 
     def test_login_bloqueia_apos_5_tentativas_usando_cache(self):
         url = reverse("login")

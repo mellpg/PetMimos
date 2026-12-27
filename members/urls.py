@@ -12,4 +12,5 @@ urlpatterns = [
     path("atualizar-foto/", views.atualizar_foto, name="atualizar_foto"),
     path("alterar-senha/", views.alterar_senha, name="alterar_senha"),
     path("editar-perfil/", views.editar_perfil, name="editar_perfil"),
+    path("confirmar-email/<uidb64>/<token>/", views.confirmar_email, name="confirmar_email"),
 ]

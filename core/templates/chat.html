@@ -1116,8 +1116,12 @@
           var messageDiv = document.createElement("div");
           messageDiv.className = "message message-" + sender;
 
-          var formattedText = text.replace(/\n/g, "<br>");
-          messageDiv.innerHTML = formattedText;
+          if (sender === "user") {
+            messageDiv.textContent = text;
+            messageDiv.innerHTML = messageDiv.innerHTML.replace(/\n/g, "<br>");
+          } else {
+            messageDiv.innerHTML = text.replace(/\n/g, "<br>");
+          }
 
           var timeSpan = document.createElement("span");
           timeSpan.className = "message-time";
@@ -1180,60 +1184,77 @@
       });
 
       document.addEventListener("click", function (e) {
-        // Botão Confirmar
-        if (e.target.classList.contains("confirmar-btn")) {
-          const dados = JSON.parse(e.target.dataset.dados);
+        const confirmarBtn = e.target.closest(".confirmar-btn");
+        if (confirmarBtn) {
+          let dados;
+          try {
+            dados = JSON.parse(confirmarBtn.dataset.dados);
+          } catch (err) {
+            console.error("Dados de agendamento inválidos:", err);
+            return;
+          }
 
-          // Mostra loading
-          const btn = e.target;
-          btn.innerHTML = "⏳ Processando...";
-          btn.disabled = true;
+          if (window.userIsAuthenticated !== true && !(window.PetMimosAPI && window.PetMimosAPI.getAccessToken())) {
+            adicionarMensagemChat(
+              "bot",
+              "Você precisa estar logado para confirmar um agendamento. Faça login na página inicial e tente novamente.",
+            );
+            return;
+          }
 
-          
+          confirmarBtn.textContent = "Processando...";
+          confirmarBtn.disabled = true;
+
           fetch("/api/confirmar/", {
             method: "POST",
+            credentials: "same-origin",
             headers: {
               "Content-Type": "application/json",
               "X-CSRFToken": getCsrfToken(),
             },
             body: JSON.stringify(dados),
           })
-            .then((response) => response.json())
-            .then((data) => {
-              if (data.success) {
+            .then(async (response) => {
+              const contentType = response.headers.get("content-type") || "";
+              if (!contentType.includes("application/json")) {
+                throw new Error("Sessão expirada. Faça login novamente.");
+              }
+              const data = await response.json();
+              return { ok: response.ok, data };
+            })
+            .then(({ ok, data }) => {
+              if (ok && data.success) {
                 adicionarMensagemChat(
                   "bot",
-                  data.message || " Agendamento confirmado com sucesso! 🎉",
+                  data.message || "Agendamento confirmado com sucesso!",
                 );
-                mostrarStatusModal(
-                  true,
-                  data.message || " Agendamento confirmado!",
-                );
+                confirmarBtn.textContent = "Confirmado";
               } else {
                 adicionarMensagemChat(
                   "bot",
-                 (data.message || data.error || "Erro ao confirmar."),
+                  data.message || data.detail || "Não foi possível confirmar o agendamento.",
                 );
+                confirmarBtn.textContent = "Confirmar Agendamento";
+                confirmarBtn.disabled = false;
               }
             })
             .catch((error) => {
               console.error("Erro:", error);
               adicionarMensagemChat(
                 "bot",
-                " Erro ao confirmar. Tente novamente.",
+                error.message || "Erro ao confirmar. Tente novamente.",
               );
-            })
-            .finally(() => {
-              btn.innerHTML = " Confirmado!";
-              btn.disabled = false;
+              confirmarBtn.textContent = "Confirmar Agendamento";
+              confirmarBtn.disabled = false;
             });
+          return;
         }
 
-        // Botão Cancelar
-        if (e.target.classList.contains("cancelar-btn")) {
+        const cancelarBtn = e.target.closest(".cancelar-btn");
+        if (cancelarBtn) {
           adicionarMensagemChat(
             "bot",
-            " Agendamento cancelado. Posso ajudar com mais alguma coisa? 🐾",
+            "Agendamento cancelado. Posso ajudar com mais alguma coisa?",
           );
         }
       });
@@ -1248,8 +1269,9 @@
         if (chatContainer) {
           const msgDiv = document.createElement("div");
           msgDiv.className =
-            remetente === "bot" ? "bot-message" : "user-message";
-          msgDiv.innerHTML = texto.replace(/\n/g, "<br>");
+            remetente === "bot" ? "message message-bot" : "message message-user";
+          msgDiv.textContent = texto;
+          msgDiv.innerHTML = msgDiv.innerHTML.replace(/\n/g, "<br>");
           chatContainer.appendChild(msgDiv);
           chatContainer.scrollTop = chatContainer.scrollHeight;
         }

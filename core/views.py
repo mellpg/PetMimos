@@ -7,12 +7,12 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.timezone import make_aware
-from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
 from .chatbot_logic import get_chatbot_response
@@ -119,9 +119,15 @@ def contato_view(request):
 
 
 def produtos_view(request):
+    products = Product.objects.filter(is_active=True)
+    paginator = Paginator(products, 6)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
     context = {
         "user_is_authenticated": request.user.is_authenticated,
         "user_name": request.user.first_name or request.user.username if request.user.is_authenticated else "",
+        "products": page_obj.object_list,
+        "page_obj": page_obj,
     }
     return render(request, "produtos.html", context)
 
@@ -143,7 +149,6 @@ def chatbot_view(request):
     return render(request, "chat.html", context)
 
 
-@csrf_exempt
 @login_required
 @require_http_methods(["POST"])
 def comprar_produto(request, produto_id=None):
@@ -230,7 +235,6 @@ def comprar_produto(request, produto_id=None):
         )
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 def chatbot_api(request):
     try:
@@ -250,7 +254,11 @@ def chatbot_api(request):
                 status=400,
             )
 
-        response = get_chatbot_response(user_message, conversation_history)
+        response = get_chatbot_response(
+            user_message,
+            conversation_history,
+            user=request.user if request.user.is_authenticated else None,
+        )
 
         return JsonResponse(
             {
@@ -283,7 +291,6 @@ def chatbot_api(request):
         )
 
 
-@csrf_exempt
 @login_required
 @require_http_methods(["POST"])
 def confirmar_agendamento(request):
