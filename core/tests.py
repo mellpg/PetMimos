@@ -149,6 +149,42 @@ class CoreLegacySessionTests(TestCase):
         self.assertTrue(Service.objects.filter(name="banho_tosa").exists())
         self.assertTrue(Booking.objects.filter(user=self.user, pet__name="Thor").exists())
 
+    def test_confirmar_agendamento_impede_horario_duplicado_entre_usuarios(self):
+        second_user = User.objects.create_user(
+            username="ana",
+            email="ana@example.com",
+            password="SenhaForte123!",
+        )
+        url = reverse("confirmar_agendamento")
+        payload = {
+            "servico": "banho",
+            "pet_nome": "Thor",
+            "data": "20/12/2026",
+            "hora": "14:00",
+            "porte": "Médio",
+        }
+
+        self.client.force_login(self.user)
+        first_response = self.client.post(
+            url,
+            data=json.dumps(payload),
+            content_type="application/json",
+        )
+
+        self.client.force_login(second_user)
+        second_response = self.client.post(
+            url,
+            data=json.dumps({**payload, "pet_nome": "Luna"}),
+            content_type="application/json",
+        )
+
+        self.assertEqual(first_response.status_code, 200)
+        self.assertEqual(second_response.status_code, 409)
+        self.assertEqual(
+            Booking.objects.filter(service__isnull=False).count(),
+            1,
+        )
+
     def test_session_token_requer_sessao_e_emite_jwt(self):
         url = reverse("session_token")
 

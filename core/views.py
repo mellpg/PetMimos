@@ -8,7 +8,7 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.core.paginator import Paginator
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
@@ -305,21 +305,6 @@ def confirmar_agendamento(request):
         hora = str(data.get("hora") or "14:00").strip()
         porte = (data.get("porte") or "Médio").strip().capitalize()
 
-        pet, _ = Pet.objects.get_or_create(
-            name=pet_nome,
-            user=request.user,
-            defaults={"species": "Não especificado"},
-        )
-
-        service_code, service_label = SERVICE_MAP.get(
-            servico, ("banho_tosa", "Banho & Tosa")
-        )
-        preco_estimado = calcular_preco(servico, porte)
-
-        service = Service.objects.filter(name=service_code).first()
-        if not service:
-            service = Service.objects.create(name=service_code, price=preco_estimado)
-
         data_parse = data_agendamento.split(" a ")[0].strip()
         try:
             if "/" in data_parse:
@@ -340,15 +325,46 @@ def confirmar_agendamento(request):
 
         data_obj = make_aware(data_obj)
 
-        booking = Booking.objects.create(
-            user=request.user,
-            pet=pet,
-            service=service,
-            product=None,
-            quantity=1,
-            total_price=preco_estimado,
+        if Booking.objects.filter(
+            service__isnull=False,
             date=data_obj,
+        ).exists():
+            return JsonResponse(
+                {
+                    "success": False,
+                    "message": "Este horário já está reservado. Escolha outro horário.",
+                },
+                status=409,
+            )
+
+        service_code, service_label = SERVICE_MAP.get(
+            servico, ("banho_tosa", "Banho & Tosa")
         )
+        preco_estimado = calcular_preco(servico, porte)
+
+        with transaction.atomic():
+            pet, _ = Pet.objects.get_or_create(
+                name=pet_nome,
+                user=request.user,
+                defaults={"species": "Não especificado"},
+            )
+
+            service = Service.objects.filter(name=service_code).first()
+            if not service:
+                service = Service.objects.create(
+                    name=service_code,
+                    price=preco_estimado,
+                )
+
+            booking = Booking.objects.create(
+                user=request.user,
+                pet=pet,
+                service=service,
+                product=None,
+                quantity=1,
+                total_price=preco_estimado,
+                date=data_obj,
+            )
 
         msg = (
             f"✅ Agendamento confirmado com sucesso! 🎉\n\n"
@@ -375,6 +391,18 @@ def confirmar_agendamento(request):
     except json.JSONDecodeError:
         return JsonResponse(
             {"success": False, "message": "JSON inválido."}, status=400
+        )
+    except IntegrityError:
+        logger.warning(
+            "Conflito de horário ao salvar agendamento para user_id=%s",
+            request.user.id,
+        )
+        return JsonResponse(
+            {
+                "success": False,
+                "message": "Este horário já está reservado. Escolha outro horário.",
+            },
+            status=409,
         )
     except Exception:
         logger.exception("Erro ao salvar agendamento para user_id=%s", request.user.id)

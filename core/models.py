@@ -118,3 +118,12 @@ class Booking(models.Model):
         verbose_name="Valor Total (R$)",
     )
     date = models.DateTimeField(verbose_name="Data e Hora")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["date"],
+                condition=models.Q(service__isnull=False),
+                name="unique_service_booking_datetime",
+            )
+        ]
