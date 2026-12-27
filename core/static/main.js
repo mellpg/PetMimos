@@ -1,6 +1,4 @@
-// ============================================================
-// 1. FUNÇÃO PARA EXIBIR O MODAL DO PETMIMOS (CORRIGIDA)
-// ============================================================
+
 function mostrarStatusModal(sucesso, mensagem) {
   // Fecha outros modais abertos
   const modaisParaFechar = ["reservaModal", "compraModal"];
@@ -53,18 +51,15 @@ function mostrarStatusModal(sucesso, mensagem) {
   modalBootstrap.show();
 }
 
-// ============================================================
-// 2. INICIALIZAÇÃO
-// ============================================================
-document.addEventListener("DOMContentLoaded", function() {
-  console.log("📄 Página carregada:", window.location.pathname);
 
-  // Remove data-bs-toggle para evitar conflitos
+// Initialize dropdowns and smooth anchor navigation
+
+document.addEventListener("DOMContentLoaded", function() {
+
   document.querySelectorAll(".dropdown-toggle").forEach(function(toggle) {
     toggle.removeAttribute("data-bs-toggle");
   });
 
-  // Controle de dropdowns
   document.addEventListener("click", function(e) {
     const toggle = e.target.closest(".dropdown-toggle");
     if (toggle) {
@@ -132,7 +127,6 @@ document.addEventListener("DOMContentLoaded", function() {
     });
   });
 
-  // Restaura âncora
   if (window.location.hash) {
     setTimeout(function() {
       const id = window.location.hash.substring(1);
@@ -142,11 +136,8 @@ document.addEventListener("DOMContentLoaded", function() {
       }
     }, 500);
   }
-
-  console.log("✅ Sistema inicializado com sucesso!");
 });
 
-console.log("📦 main.js carregado!");
 
 
 
@@ -160,11 +151,9 @@ function getCSRFToken() {
     }
     return null;
 }
-// ============================================================
-// 🔥 REMOVE CÍRCULO AZUL DO BOTÃO X DO MODAL
-// ============================================================
+
 document.addEventListener('DOMContentLoaded', function() {
-    // Função para remover o foco do botão X
+    // Clear focus ring from modal close buttons
     function removerFocoBotaoX() {
         const botoesX = document.querySelectorAll('.modal-header .btn-close');
         botoesX.forEach(function(btn) {
@@ -194,7 +183,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Remove o foco de QUALQUER botão X que aparecer
+    // Clear focus outline after close button clicks
     document.addEventListener('click', function(e) {
         if (e.target.closest('.btn-close')) {
             setTimeout(removerFocoBotaoX, 10);
@@ -219,9 +208,6 @@ document.addEventListener('DOMContentLoaded', function() {
     setTimeout(removerFocoBotaoX, 100);
 });
 
-// ============================================================
-// 🔥 SOBRESCREVE O MÉTODO SHOW DO MODAL (SOLUÇÃO EXTREMA)
-// ============================================================
 (function() {
     const originalModalShow = bootstrap.Modal.prototype.show;
     bootstrap.Modal.prototype.show = function() {
@@ -239,16 +225,14 @@ document.addEventListener('DOMContentLoaded', function() {
     };
 })();
 
-// ============================================================
-// 🔥 DESATIVA FOCUS DO BOOTSTRAP NOS MODAIS
-// ============================================================
+
 document.addEventListener('DOMContentLoaded', function() {
     // Remove o atributo autofocus de qualquer elemento
     document.querySelectorAll('[autofocus]').forEach(function(el) {
         el.removeAttribute('autofocus');
     });
 
-    // Impede que o Bootstrap dê foco no botão X
+    // Prevent Bootstrap autofocus on modal close button
     const modalElement = document.getElementById('petMimosModal');
     if (modalElement) {
         modalElement.addEventListener('shown.bs.modal', function(e) {
@@ -257,7 +241,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // Mantém o foco no body ou em outro lugar
             document.body.focus();
             
-            // Remove o foco do botão X
+            // Clear focus ring on close button
             const btnX = this.querySelector('.btn-close');
             if (btnX) {
                 btnX.blur();
@@ -267,11 +251,9 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
-// ============================================================
-// 🔥 REMOVE CÍRCULO AZUL DO X DOS ALERTS VIA JS
-// ============================================================
+
 document.addEventListener('DOMContentLoaded', function() {
-    // Função que remove o foco e estilo do X
+    // Normalize alert close button style
     function corrigirBtnClose() {
         document.querySelectorAll('.alert .btn-close').forEach(function(btn) {
             // Remove foco
@@ -309,9 +291,8 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 });
-// ============================================================
-// ABRIR MODAL DE BOAS-VINDAS
-// ============================================================
+
+// Welcome modal
 function abrirWelcomeModal(nome) {
     const modalElement = document.getElementById('welcomeModal');
     if (!modalElement) return;
@@ -335,8 +316,3 @@ function abrirWelcomeModal(nome) {
     }, 5000);
 }
 
-// ============================================================
-// EXEMPLO DE USO - QUANDO O USUÁRIO LOGAR
-// ============================================================
-// Na sua view de login, após o login bem-sucedido, faça:
-// abrirWelcomeModal('melpg');

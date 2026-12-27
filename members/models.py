@@ -1,20 +1,14 @@
 from django.db import models
 from django.contrib.auth.models import User
 from PIL import Image
-import os
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 class Perfil(models.Model):
-    # OneToOneField
-    # Liga Uum perfil a um usuário
-
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="perfil")
-    # Permite acessar via user.perfil
     foto = models.ImageField(
-        # ImageField -> Django gerencia o upload
-        # auto_now=True -> salva data de alteração
-        # Relacionamento:
-        # 1 user para 1 perfil
         upload_to="perfis/",
         blank=True,
         null=True,
@@ -28,13 +22,13 @@ class Perfil(models.Model):
         return f"Perfil de {self.user.username}"
 
     def salvar_foto(self):
-        """Redimensiona a foto para 300x300 e salva"""
-        if self.foto:
-            try:
-                img = Image.open(self.foto.path)
-                if img.height > 300 or img.width > 300:
-                    output_size = (300, 300)
-                    img.thumbnail(output_size)
-                    img.save(self.foto.path)
-            except Exception as e:
-                print(f"Erro ao redimensionar foto: {e}")
+        """Redimensiona a foto para até 300x300 e salva."""
+        if not self.foto:
+            return
+        try:
+            img = Image.open(self.foto.path)
+            if img.height > 300 or img.width > 300:
+                img.thumbnail((300, 300))
+                img.save(self.foto.path)
+        except Exception as exc:
+            logger.warning("Erro ao redimensionar foto do perfil %s: %s", self.user_id, exc)

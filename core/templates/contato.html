@@ -55,9 +55,7 @@
         --transition-default: all 0.3s ease;
       }
 
-      /* ============================================================
-       ESTILOS GERAIS
-       ============================================================ */
+      
       * {
         margin: 0;
         padding: 0;
@@ -250,9 +248,7 @@
         font-size: 0.875rem;
       }
 
-      /* ============================================================
-       BOTÃO CHAT FLUTUANTE
-       ============================================================ */
+    
       .chat-button {
         position: fixed;
         bottom: 30px;
@@ -889,7 +885,7 @@
       </div>
     </footer>
 
-    <!-- BOTÃO CHAT FLUTUANTE -->
+   
     <a
       href="{% url 'chat' %}"
       class="chat-button"
@@ -900,9 +896,7 @@
       <span class="chat-badge" id="chat-badge">1</span>
     </a>
 
-    <!-- ============================================================
-     MODAL DE CONFIRMAÇÃO
-     ============================================================ -->
+ 
     <div
       class="modal fade"
       id="petMimosModal"
@@ -945,9 +939,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
       document.addEventListener("DOMContentLoaded", function () {
-        // ============================================================
-        // FORMULÁRIO DE CONTATO - FEEDBACK BONITO
-        // ============================================================
+       
         const form = document.getElementById("formContato");
 
         if (form) {
@@ -960,7 +952,7 @@
               form.classList.add("was-validated");
               mostrarStatusModal(
                 false,
-                "⚠️ Por favor, preencha todos os campos obrigatórios.\n\n" +
+                " Por favor, preencha todos os campos obrigatórios.\n\n" +
                   "Verifique se todos os campos com * estão preenchidos corretamente.",
               );
               return;
@@ -968,12 +960,12 @@
 
             mostrarStatusModal(
               true,
-              "✅ Mensagem enviada com sucesso! 🎉<br><br>" +
-                "<strong>📋 O que acontece agora:</strong><br>" +
+              " Mensagem enviada com sucesso! <br><br>" +
+                "<strong> O que acontece agora:</strong><br>" +
                 "• Nossa equipe recebeu sua mensagem<br>" +
                 "• Responderemos em até 24h<br>" +
                 "• Você receberá um e-mail de confirmação<br><br>" +
-                "🐾 Agradecemos pelo contato com a PetMimos! ❤️",
+                " Agradecemos pelo contato com a PetMimos! ",
             );
 
             form.reset();
@@ -981,9 +973,7 @@
           });
         }
 
-        // ============================================================
-        // MOSTRAR STATUS MODAL (GLOBAL)
-        // ============================================================
+      
         window.mostrarStatusModal = function (sucesso, mensagem) {
           const modalElement = document.getElementById("petMimosModal");
           if (!modalElement) return;
@@ -1010,8 +1000,8 @@
         };
       });
     </script>
-    <script src="{% static 'main.js' %}"></script>
-    <script src="{% static 'auth.js' %}"></script>
-    <script src="{% static 'produtos.js' %}"></script>
+    <script src="{% static 'main.js' %}?v=3"></script>
+    <script src="{% static 'auth.js' %}?v=3"></script>
+    <script src="{% static 'produtos.js' %}?v=3"></script>
   </body>
 </html>

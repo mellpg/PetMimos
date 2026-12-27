@@ -46,10 +46,6 @@
     transition: none !important;
 }
 
-
-    /* ============================================================
-   MODAL DE COMPRA - CORRIGIDO
-   ============================================================ */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -113,7 +109,7 @@
       color: #f5a623;
     }
 
-    /* 🔥 BOTÃO X SEM CÍRCULO - CORRIGIDO */
+    
     .modal-container .modal-close {
       background: none !important;
       border: none !important;
@@ -471,9 +467,6 @@
       transform: scale(1) translateY(0);
     }
 
-    /* ============================================================
-       ESTILOS GERAIS
-       ============================================================ */
     * {
       margin: 0;
       padding: 0;
@@ -862,6 +855,45 @@
       color: #888;
     }
 
+    .perfil-btn {
+      border-radius: 25px !important;
+      padding: 0.5rem 1.2rem !important;
+      font-weight: 600 !important;
+      font-size: 0.9rem !important;
+      border: 2px solid rgba(255, 255, 255, 0.3) !important;
+      color: #ffffff !important;
+      background: transparent !important;
+      transition: all 0.3s ease !important;
+      text-decoration: none !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      line-height: 1 !important;
+      white-space: nowrap !important;
+    }
+
+    .perfil-btn:hover {
+      background: rgba(255, 255, 255, 0.15) !important;
+      border-color: #ffffff !important;
+      color: #ffffff !important;
+    }
+
+    #logoutBtn {
+      background-color: #dc3545 !important;
+      color: #ffffff !important;
+      border: 2px solid #dc3545 !important;
+      border-radius: 25px !important;
+      padding: 0.5rem 1.5rem !important;
+      font-weight: 600 !important;
+      transition: all 0.3s ease !important;
+    }
+
+    #logoutBtn:hover {
+      background-color: #b02a37 !important;
+      border-color: #b02a37 !important;
+      color: #ffffff !important;
+    }
+
     #catTodos {
       accent-color: var(--primary-blue);
     }
@@ -1066,6 +1098,23 @@
               </ul>
             </li>
           </ul>
+
+          {% if user.is_authenticated %}
+          <div class="d-flex gap-2 align-items-center">
+            <a href="{% url 'perfil' %}" class="btn btn-outline-light perfil-btn">
+              <i class="bi bi-person-circle"></i>
+              <span>Meu Perfil</span>
+            </a>
+            <form action="{% url 'logout' %}" method="POST" style="display: inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-custom" id="logoutBtn">Logout</button>
+            </form>
+          </div>
+          {% else %}
+          <a href="{% url 'home' %}" class="btn btn-custom">
+            <i class="bi bi-box-arrow-in-right"></i> Login
+          </a>
+          {% endif %}
         </div>
       </div>
     </nav>
@@ -1098,15 +1147,15 @@
         <label class="form-check-label" for="catRacao">Rações e Petiscos</label>
     </div>
     <div class="form-check mb-2">
-        <input class="form-check-input" type="checkbox" value="" id="catBrinquedos" />
+        <input class="form-check-input" type="checkbox" value="" id="catBrinquedos" checked />
         <label class="form-check-label" for="catBrinquedos">Brinquedos</label>
     </div>
     <div class="form-check mb-2">
-        <input class="form-check-input" type="checkbox" value="" id="catAcessorios" />
+        <input class="form-check-input" type="checkbox" value="" id="catAcessorios" checked />
         <label class="form-check-label" for="catAcessorios">Acessórios e Camas</label>
     </div>
     <div class="form-check mb-2">
-        <input class="form-check-input" type="checkbox" value="" id="catSaude" />
+        <input class="form-check-input" type="checkbox" value="" id="catSaude" checked />
         <label class="form-check-label" for="catSaude">Farmácia / Higiene</label>
     </div>
 </div>
@@ -1138,10 +1187,10 @@
 
             <div class="mb-2">
               <h6 class="fw-bold text-secondary">Faixa de Preço</h6>
-              <input type="range" class="form-range" min="0" max="300" id="rangePreco" />
+              <input type="range" class="form-range" min="0" max="300" step="1" value="300" id="rangePreco" />
               <div class="d-flex justify-content-between size-sm text-muted">
                 <span>R$ 0</span>
-                <span>Até R$ 300</span>
+                <span id="rangePrecoValor">Até R$ 300</span>
               </div>
             </div>
           </div>
@@ -1167,7 +1216,7 @@
 <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-md-3">
     <!-- Produto 1 - Ração -->
     <div class="col">
-        <div class="product-card">
+        <div class="product-card" data-especie="caes">
             <div class="product-img-wrapper">
                 <span class="product-discount-badge">-15%</span>
                 <img src="{% static 'images/racao.PNG' %}" alt="Ração Premium para Cães Adultos" />
@@ -1196,7 +1245,7 @@
 
     <!-- Produto 2 - Arranhador -->
     <div class="col">
-        <div class="product-card">
+        <div class="product-card" data-especie="gatos">
             <div class="product-img-wrapper">
                 <img src="https://images.unsplash.com/photo-1545249390-6bdfa286032f?auto=format&fit=crop&w=300&q=80"
                     alt="Arranhador para Gatos Tower" />
@@ -1225,7 +1274,7 @@
 
     <!-- Produto 3 - Cama -->
     <div class="col">
-        <div class="product-card">
+        <div class="product-card" data-especie="todos">
             <div class="product-img-wrapper">
                 <span class="product-discount-badge">Promoção</span>
                 <img src="https://images.unsplash.com/photo-1576201836106-db1758fd1c97?auto=format&fit=crop&w=300&q=80"
@@ -1255,7 +1304,7 @@
 
     <!-- Produto 4 - Mordedor -->
     <div class="col">
-        <div class="product-card">
+        <div class="product-card" data-especie="caes">
             <div class="product-img-wrapper">
                 <img src="https://images.tcdn.com.br/img/img_prod/573283/brinquedo_osso_mordedor_cachorro_dental_petit_resistente_odontopet_mastigacao_caes_538205_1_49355d7f58157c6a2fedd823df2abdc7_20251002182658.jpg"
                     alt="Brinquedo Mordedor Osso" />
@@ -1284,7 +1333,7 @@
 
     <!-- Produto 5 - Coleira -->
     <div class="col">
-        <div class="product-card">
+        <div class="product-card" data-especie="caes">
             <div class="product-img-wrapper">
                 <img src="https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=300&q=80"
                     alt="Coleira Peitoral Guia" />
@@ -1313,7 +1362,7 @@
 
     <!-- Produto 6 - Shampoo -->
     <div class="col">
-        <div class="product-card">
+        <div class="product-card" data-especie="todos">
             <div class="product-img-wrapper">
                 <span class="product-discount-badge">-5%</span>
                 <img src="https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?auto=format&fit=crop&w=300&q=80"
@@ -1418,7 +1467,7 @@
     </div>
   </footer>
 
-  <!-- MODAL DE COMPRA CORRIGIDO -->
+  <!-- Modal de confirmação de compra -->
   <div class="modal-overlay" id="compraModal">
     <div class="modal-container">
       <div class="modal-header">
@@ -1463,9 +1512,7 @@
     </div>
   </div>
 
-  <!-- ============================================================
-     MODAL DE CONFIRMAÇÃO (APENAS 1)
-     ============================================================ -->
+ 
   <div class="modal fade" id="petMimosModal" tabindex="-1" aria-labelledby="petMimosModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
@@ -1582,28 +1629,13 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  // ============================================================
-  // FUNÇÃO FINALIZAR COMPRA - CORRIGIDA
-  // ============================================================
+ 
   confirmBtn.addEventListener("click", async function () {
     var qtd = parseInt(quantidadeInput.value) || 1;
 
-    // 🔥 VERIFICA LOGIN DE MÚLTIPLAS FORMAS
-    const token = localStorage.getItem("token") || localStorage.getItem("usuario_logado");
-    const logoutBtn = document.getElementById('logoutBtn');
-    const userMenu = document.querySelector('.user-menu');
-    const hasSession = document.cookie.includes('sessionid') || document.cookie.includes('csrftoken');
-
-    // Se tiver token OU botão logout OU menu de usuário OU cookie de sessão, está logado
-    const isLoggedIn = token || logoutBtn || userMenu || hasSession;
-
-    console.log("🔍 Status login na compra:", {
-      token: !!token,
-      logoutBtn: !!logoutBtn,
-      userMenu: !!userMenu,
-      hasSession: hasSession,
-      isLoggedIn: isLoggedIn
-    });
+    // Verifica autenticação real (sessão Django ou token JWT)
+    const hasJwt = !!(window.PetMimosAPI && window.PetMimosAPI.getAccessToken());
+    const isLoggedIn = window.userIsAuthenticated === true || hasJwt;
 
     if (!isLoggedIn) {
       mostrarStatusModal(false, "🔒 Você precisa estar logado para comprar!\n\nFaça login e tente novamente.");
@@ -1623,30 +1655,32 @@ document.addEventListener("DOMContentLoaded", function () {
     try {
       var productName = produtoAtual?.nome || 'Produto';
 
-      var csrfToken = '';
-      var csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
-      if (csrfInput) {
-        csrfToken = csrfInput.value;
+      var response;
+      if (window.PetMimosAPI) {
+        response = await window.PetMimosAPI.apiFetch("/api/products/buy/", {
+          method: "POST",
+          body: JSON.stringify({
+            product_name: productName,
+            quantity: qtd,
+          }),
+        });
       } else {
         var metaCsrf = document.querySelector('meta[name="csrf-token"]');
-        if (metaCsrf) {
-          csrfToken = metaCsrf.getAttribute('content');
-        }
+        var csrfToken = metaCsrf ? metaCsrf.getAttribute('content') : '';
+        response = await fetch("/products/buy/", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": csrfToken,
+          },
+          body: JSON.stringify({
+            product_name: productName,
+            quantity: qtd,
+          }),
+        });
       }
 
-      var response = await fetch("/products/buy/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-CSRFToken": csrfToken,
-        },
-        body: JSON.stringify({
-          product_name: productName,
-          quantity: qtd,
-        }),
-      });
-
-      var resultado = await response.json();
+      var resultado = await response.json().catch(function () { return {}; });
 
       if (modal.classList.contains('active')) {
         modal.classList.remove('active');
@@ -1682,9 +1716,7 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 
-// ============================================================
-// FUNÇÃO mostrarStatusModal - CORRIGIDA (SEM CÍRCULO FEIO)
-// ============================================================
+
 function mostrarStatusModal(sucesso, mensagem) {
   // Fecha o modal de compra
   const modalCompra = document.getElementById('compraModal');
@@ -1737,20 +1769,13 @@ function mostrarStatusModal(sucesso, mensagem) {
 </script>
 
 <script>
-console.log("🔥 Teste: Script inline funcionou!");
-
-// Testa se os elementos existem
-setTimeout(function() {
-    console.log("catRacao:", document.getElementById('catRacao'));
-    console.log("catBrinquedos:", document.getElementById('catBrinquedos'));
-    console.log("catTodos:", document.getElementById('catTodos'));
-    console.log("Produtos encontrados:", document.querySelectorAll('.product-card').length);
-}, 500);
+  window.userIsAuthenticated = "{{ user_is_authenticated|yesno:'true,false' }}" === "true";
+  window.userName = "{{ user_name|default:''|escapejs }}";
 </script>
-
-<script src="{% static 'main.js' %}"></script>
-<script src="{% static 'auth.js' %}"></script>
-<script src="{% static 'produtos.js' %}"></script>
+<script src="{% static 'api_client.js' %}?v=4"></script>
+<script src="{% static 'main.js' %}?v=3"></script>
+<script src="{% static 'auth.js' %}?v=3"></script>
+<script src="{% static 'produtos.js' %}?v=3"></script>
 </body>
 
 </html>

@@ -72,9 +72,7 @@
         top: 0;
         z-index: 1050;
       }
-      /* ============================================================
-   BOTÕES DO CHATBOT - ESTILO PROFISSIONAL
-   ============================================================ */
+  
 
       /* Container dos botões */
       .quick-replies {
@@ -886,9 +884,8 @@
           return meta ? meta.getAttribute("content") : "";
         }
 
-        // ============================================================
-        // CONFIRMAR AGENDAMENTO NO BANCO - CORRIGIDO
-        // ============================================================
+        
+        
         async function confirmarAgendamento(
           servico,
           petNome,
@@ -896,29 +893,17 @@
           hora,
           porte,
         ) {
-          console.log(" ===== CONFIRMAR AGENDAMENTO =====");
-          console.log(" Serviço:", servico);
-          console.log(" Pet:", petNome);
-          console.log(" Data:", data);
-          console.log(" Hora:", hora);
-          console.log(" Porte:", porte);
-
-          // 🔥 VERIFICA SE ESTÁ LOGADO
-          const token =
-            localStorage.getItem("token") ||
-            localStorage.getItem("usuario_logado");
-          const logoutBtn = document.getElementById("logoutBtn");
-
-          if (!token && !logoutBtn) {
-            console.warn("⚠️ Usuário não está logado!");
+          // Verifica se está autenticado via sessão Django ou JWT
+          const hasJwt = !!(window.PetMimosAPI && window.PetMimosAPI.getAccessToken());
+          if (window.userIsAuthenticated !== true && !hasJwt) {
             addMessage(
-              "🔒 Você precisa estar logado para confirmar um agendamento!\n\nFaça login e tente novamente. 🐾",
+              " Você precisa estar logado para confirmar um agendamento!\n\nFaça login e tente novamente. 🐾",
               "bot",
             );
             return;
           }
 
-          // 🔥 MOSTRA MENSAGEM DE PROCESSANDO
+          
           const mensagemProcessando =
             " Confirmando agendamento... Aguarde um momento. 🐾";
           addMessage(mensagemProcessando, "bot");
@@ -928,10 +913,6 @@
               document
                 .querySelector('meta[name="csrf-token"]')
                 ?.getAttribute("content") || "";
-            console.log(
-              " CSRF Token:",
-              csrfToken ? "✅ Encontrado" : "❌ Não encontrado",
-            );
 
             const response = await fetch("/api/confirmar/", {
               method: "POST",
@@ -948,62 +929,55 @@
               }),
             });
 
-            console.log("📥 Status da resposta:", response.status);
-
             let resultado;
             try {
               resultado = await response.json();
             } catch (e) {
-              console.error("❌ Erro ao parsear JSON:", e);
+              console.error("Erro ao parsear JSON:", e);
               removeUltimaMensagemBot();
               addMessage(
-                "⚠️ Erro no servidor. Tente novamente mais tarde. 🐾",
+                " Erro no servidor. Tente novamente mais tarde. 🐾",
                 "bot",
               );
               return;
             }
 
-            console.log(" Resposta do servidor:", resultado);
-
             removeUltimaMensagemBot();
 
             if (response.ok && resultado.success) {
-              addMessage(resultado.response, "bot");
+              addMessage(resultado.message || resultado.response, "bot");
             } else {
               const mensagemErro =
+                resultado.message ||
                 resultado.response ||
                 resultado.detail ||
                 "Erro desconhecido. Tente novamente.";
-              addMessage("❌ " + mensagemErro, "bot");
+              addMessage( mensagemErro, "bot");
             }
           } catch (error) {
-            console.error("❌ Erro na requisição:", error);
+            console.error("Erro na requisição:", error);
             removeUltimaMensagemBot();
             addMessage(
-              "⚠️ Erro ao conectar ao servidor. Verifique sua conexão e tente novamente! 🐾",
+              " Erro ao conectar ao servidor. Verifique sua conexão e tente novamente! 🐾",
               "bot",
             );
           }
         }
 
-        // ============================================================
-        // REMOVER ÚLTIMA MENSAGEM DO BOT
-        // ============================================================
+        
         function removeUltimaMensagemBot() {
           const messages = document.querySelectorAll(".message-bot");
           if (messages.length > 0) {
             const lastMessage = messages[messages.length - 1];
             if (
-              lastMessage.textContent.includes("⏳ Confirmando agendamento")
+              lastMessage.textContent.includes(" Confirmando agendamento")
             ) {
               lastMessage.remove();
             }
           }
         }
 
-        // ============================================================
-        // MOSTRAR QUICK REPLIES
-        // ============================================================
+      
         function mostrarQuickReplies() {
           const container = document.getElementById("quickReplies");
           if (container) {
@@ -1011,19 +985,14 @@
           }
         }
 
-        // ============================================================
-        // PROCESSAR MENSAGENS ESPECIAIS (CONFIRMAR/CANCELAR)
-        // ============================================================
+        
         function processarMensagemEspecial(message) {
-          console.log(" Mensagem especial recebida:", message);
-
           if (
             message.startsWith("CONFIRMAR_BANHO") ||
             message.startsWith("CONFIRMAR_CONSULTA") ||
             message.startsWith("CONFIRMAR_HOTEL")
           ) {
             const partes = message.split("|");
-            console.log(" Partes:", partes);
 
             const servico = partes[0].replace("CONFIRMAR_", "").toLowerCase();
             const petNome = partes[1] || "Pet";
@@ -1031,21 +1000,13 @@
             const hora = partes[3] || "";
             const porte = partes[4] || "Médio";
 
-            console.log(" Confirmando:", {
-              servico,
-              petNome,
-              data,
-              hora,
-              porte,
-            });
-
             confirmarAgendamento(servico, petNome, data, hora, porte);
             return true;
           }
 
           if (message === "CANCELAR") {
             addMessage(
-              "❌ Agendamento cancelado.\n\nSe precisar de ajuda, estou aqui! 🐾",
+              " Agendamento cancelado.\n\nSe precisar de ajuda, estou aqui! ",
               "bot",
             );
             mostrarQuickReplies();
@@ -1055,9 +1016,7 @@
           return false;
         }
 
-        // ============================================================
-        // 🔥 CAPTURAR CLIQUE EM BOTÕES DINÂMICOS (DELEGATION)
-        // ============================================================
+     
         document.addEventListener("click", function (e) {
           const btn = e.target.closest(".quick-reply-btn");
           if (!btn) return;
@@ -1065,20 +1024,14 @@
           const message = btn.getAttribute("data-msg");
           if (!message) return;
 
-          console.log("🖱️ Botão clicado:", message);
-
           if (processarMensagemEspecial) {
             processarMensagemEspecial(message);
           } else {
-            console.error(
-              "❌ Função processarMensagemEspecial não encontrada!",
-            );
+            console.error("Função processarMensagemEspecial não encontrada.");
           }
         });
 
-        // ============================================================
-        // ENVIAR MENSAGEM PARA API
-        // ============================================================
+        
         async function sendMessageToApi(message) {
           try {
             const response = await fetch("/api/chat/", {
@@ -1101,14 +1054,12 @@
 
             return data;
           } catch (error) {
-            console.error("❌ Erro na API:", error);
+            console.error("Erro na API:", error);
             throw error;
           }
         }
 
-        // ============================================================
-        // ENVIAR MENSAGEM (PRINCIPAL)
-        // ============================================================
+       
         async function sendMessage(message) {
           if (!message || message.trim() === "" || isProcessing) return;
 
@@ -1161,9 +1112,6 @@
           }
         }
 
-        // ============================================================
-        // ADICIONAR MENSAGEM
-        // ============================================================
         function addMessage(text, sender) {
           var messageDiv = document.createElement("div");
           messageDiv.className = "message message-" + sender;
@@ -1207,9 +1155,6 @@
           }, 8000);
         }
 
-        // ============================================================
-        // EVENTOS
-        // ============================================================
         sendBtn.addEventListener("click", function () {
           var message = input.value.trim();
           if (message) sendMessage(message);
@@ -1232,8 +1177,6 @@
 
         input.focus();
         scrollToBottom();
-
-        console.log("🤖 Chatbot IA PetMimos iniciado!");
       });
 
       document.addEventListener("click", function (e) {
@@ -1246,7 +1189,7 @@
           btn.innerHTML = "⏳ Processando...";
           btn.disabled = true;
 
-          // 🔥 USA A URL CORRETA
+          
           fetch("/api/confirmar/", {
             method: "POST",
             headers: {
@@ -1260,28 +1203,28 @@
               if (data.success) {
                 adicionarMensagemChat(
                   "bot",
-                  data.message || "✅ Agendamento confirmado com sucesso! 🎉",
+                  data.message || " Agendamento confirmado com sucesso! 🎉",
                 );
                 mostrarStatusModal(
                   true,
-                  data.message || "✅ Agendamento confirmado!",
+                  data.message || " Agendamento confirmado!",
                 );
               } else {
                 adicionarMensagemChat(
                   "bot",
-                  "❌ " + (data.message || data.error || "Erro ao confirmar."),
+                 (data.message || data.error || "Erro ao confirmar."),
                 );
               }
             })
             .catch((error) => {
-              console.error("❌ Erro:", error);
+              console.error("Erro:", error);
               adicionarMensagemChat(
                 "bot",
-                "❌ Erro ao confirmar. Tente novamente.",
+                " Erro ao confirmar. Tente novamente.",
               );
             })
             .finally(() => {
-              btn.innerHTML = "✅ Confirmado!";
+              btn.innerHTML = " Confirmado!";
               btn.disabled = false;
             });
         }
@@ -1290,7 +1233,7 @@
         if (e.target.classList.contains("cancelar-btn")) {
           adicionarMensagemChat(
             "bot",
-            "❌ Agendamento cancelado. Posso ajudar com mais alguma coisa? 🐾",
+            " Agendamento cancelado. Posso ajudar com mais alguma coisa? 🐾",
           );
         }
       });
@@ -1313,8 +1256,13 @@
       }
     </script>
 
-    <script src="{% static 'main.js' %}"></script>
-    <script src="{% static 'auth.js' %}"></script>
-    <script src="{% static 'produtos.js' %}"></script>
+    <script>
+      window.userIsAuthenticated = "{{ user_is_authenticated|yesno:'true,false' }}" === "true";
+      window.userName = "{{ user_name|default:''|escapejs }}";
+    </script>
+    <script src="{% static 'api_client.js' %}?v=4"></script>
+    <script src="{% static 'main.js' %}?v=3"></script>
+    <script src="{% static 'auth.js' %}?v=3"></script>
+    <script src="{% static 'produtos.js' %}?v=3"></script>
   </body>
 </html>

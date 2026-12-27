@@ -1,24 +1,29 @@
 
 from django.conf import settings
+import json
+import logging
 import random
 import re
 from datetime import datetime, timedelta
-import json
-from groq import Groq  
+from groq import Groq
 
+logger = logging.getLogger(__name__)
 
 # CONFIGURAÇÃO DO GROQ
+MODELO_GROQ = "llama3-70b-8192"
+GROQ_CLIENT = None
+GROQ_DISPONIVEL = False
 
-try:
-    # Inicializa o cliente Groq
-    GROQ_CLIENT = Groq(api_key=settings.GROQ_API_KEY)  
-    MODELO_GROQ = "llama3-70b-8192"  
-    
-    GROQ_DISPONIVEL = True
-    print(f"✅ Groq configurado com: {MODELO_GROQ}")
-except Exception as e:
-    GROQ_DISPONIVEL = False
-    print(f"⚠️ Groq não disponível: {e}")
+if getattr(settings, "GROQ_API_KEY", None):
+    try:
+        GROQ_CLIENT = Groq(api_key=settings.GROQ_API_KEY)
+        GROQ_DISPONIVEL = True
+        logger.info("Groq configurado com modelo %s", MODELO_GROQ)
+    except Exception:
+        GROQ_DISPONIVEL = False
+        logger.warning("Groq não pôde ser inicializado.", exc_info=True)
+else:
+    logger.warning("GROQ_API_KEY não definida; chatbot usará fallback local.")
 
 # CONTEXTO DA PETMIMOS
 
@@ -463,7 +468,7 @@ def get_chatbot_response(user_message, conversation_history=None):
             if not info.get('servico') and info_extra.get('servico'):
                 info['servico'] = info_extra['servico']
     
-    print(f"🔍 INFO extraída: {info}")  # Debug
+    logger.debug("Informações extraídas no chatbot: %s", info)
     
     
     if info.get('servico') == 'banho' or any(word in user_message.lower() for word in ['banho', 'tosa', 'lavar']):
@@ -549,8 +554,8 @@ def get_chatbot_response(user_message, conversation_history=None):
             response_text = response_text.replace('**', '').replace('*', '')
             return response_text
             
-        except Exception as e:
-            print(f"❌ Erro no Groq: {e}")
+        except Exception:
+            logger.exception("Erro ao consultar API do Groq; usando fallback local.")
             return get_resposta_inteligente(user_message, info, conversation_history)
     
     return get_resposta_inteligente(user_message, info, conversation_history)

@@ -1,18 +1,12 @@
-/* ============================================================
-   MODAL.CSS - ESTILOS GLOBAIS DOS MODAIS PETMIMOS
-   ============================================================ */
+/* Modal styles */
 
-/* ============================================================
-   FUNDO DO MODAL (BACKDROP)
-   ============================================================ */
+/* Backdrop */
 .modal-backdrop {
     background: rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(4px);
 }
 
-/* ============================================================
-   CONTAINER DO MODAL
-   ============================================================ */
+/* Container */
 .modal-content {
     border-radius: 20px !important;
     border: none !important;
@@ -21,9 +15,7 @@
     margin: 15px;
 }
 
-/* ============================================================
-   HEADER DO MODAL
-   ============================================================ */
+/* Header */
 .modal-header {
     border-bottom: 3px solid #f5a623 !important;
     padding: 18px 24px !important;
@@ -44,9 +36,7 @@
     font-size: 1.3rem !important;
 }
 
-/* ============================================================
-   🔥 BOTÃO X - COM ÍCONE, SEM CÍRCULO, SEM BORDA (CORRIGIDO)
-   ============================================================ */
+/* Close button */
 .modal-header .btn-close,
 .modal-header .btn-close:hover,
 .modal-header .btn-close:focus,
@@ -74,17 +64,13 @@
     box-shadow: none !important;
 }
 
-/* ============================================================
-   MODAL FOCUS - REMOVE BORDA FEIA
-   ============================================================ */
+/* Remove default focus outline */
 .modal:focus,
 .modal:focus-visible {
     outline: none !important;
 }
 
-/* ============================================================
-   BODY DO MODAL
-   ============================================================ */
+/* Body */
 .modal-body {
     padding: 30px 28px 20px 28px !important;
     text-align: center !important;
@@ -108,9 +94,7 @@
     white-space: pre-line !important;
 }
 
-/* ============================================================
-   FOOTER DO MODAL
-   ============================================================ */
+/* Footer */
 .modal-footer {
     border-top: none !important;
     padding: 10px 24px 24px 24px !important;
@@ -147,9 +131,7 @@
     transform: translateY(-2px) !important;
 }
 
-/* ============================================================
-   RESPONSIVO
-   ============================================================ */
+/* Responsive adjustments */
 @media (max-width: 576px) {
     .modal-content {
         margin: 10px !important;
@@ -185,9 +167,7 @@
     }
 }
 
-/* ============================================================
-   ANIMAÇÃO DO MODAL (SUAVE)
-   ============================================================ */
+/* Transition animation */
 .modal.fade .modal-dialog {
     transform: scale(0.9) translateY(20px);
     transition: all 0.3s ease;

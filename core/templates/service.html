@@ -10,6 +10,7 @@
     <meta name="keywords" content="petshop, banho e tosa, veterinario 24h, hotel pet, creche canina, preços petshop">
     <meta name="author" content="PetMimos">
     <meta name="robots" content="index, follow">
+    <meta name="csrf-token" content="{{ csrf_token }}">
 
     <title>Nossos Serviços | PetMimos</title>
     <link rel="stylesheet" href="{% static 'css/modal.css' %}">
@@ -295,9 +296,46 @@
             }
         }
 
-        /* ============================================================
-           MODAIS DOS SERVIÇOS
-           ============================================================ */
+       
+        .perfil-btn {
+            border-radius: 25px !important;
+            padding: 0.5rem 1.2rem !important;
+            font-weight: 600 !important;
+            font-size: 0.9rem !important;
+            border: 2px solid rgba(255, 255, 255, 0.3) !important;
+            color: #ffffff !important;
+            background: transparent !important;
+            transition: all 0.3s ease !important;
+            text-decoration: none !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            line-height: 1 !important;
+            white-space: nowrap !important;
+        }
+
+        .perfil-btn:hover {
+            background: rgba(255, 255, 255, 0.15) !important;
+            border-color: #ffffff !important;
+            color: #ffffff !important;
+        }
+
+        #logoutBtn {
+            background-color: #dc3545 !important;
+            color: #ffffff !important;
+            border: 2px solid #dc3545 !important;
+            border-radius: 25px !important;
+            padding: 0.5rem 1.5rem !important;
+            font-weight: 600 !important;
+            transition: all 0.3s ease !important;
+        }
+
+        #logoutBtn:hover {
+            background-color: #b02a37 !important;
+            border-color: #b02a37 !important;
+            color: #ffffff !important;
+        }
+
         .modal-overlay {
             display: none;
             position: fixed;
@@ -661,6 +699,23 @@
                             </ul>
                         </li>
                     </ul>
+
+                    {% if user.is_authenticated %}
+                    <div class="d-flex gap-2 align-items-center">
+                        <a href="{% url 'perfil' %}" class="btn btn-outline-light perfil-btn">
+                            <i class="bi bi-person-circle"></i>
+                            <span>Meu Perfil</span>
+                        </a>
+                        <form action="{% url 'logout' %}" method="POST" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-custom" id="logoutBtn">Logout</button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <a href="{% url 'home' %}" class="btn btn-custom">
+                        <i class="bi bi-box-arrow-in-right"></i> Login
+                    </a>
+                    {% endif %}
                 </div>
             </div>
         </nav>
@@ -892,9 +947,7 @@
         </div>
     </footer>
 
-    <!-- ============================================================
-       MODAL 1: AGENDAR BANHO
-       ============================================================ -->
+    
     <div class="modal-overlay" id="modalBanho">
         <div class="modal-container">
             <div class="modal-header-custom">
@@ -960,9 +1013,7 @@
         </div>
     </div>
 
-    <!-- ============================================================
-       MODAL 2: CLÍNICA VETERINÁRIA
-       ============================================================ -->
+  
     <div class="modal-overlay" id="modalVeterinaria">
         <div class="modal-container">
             <div class="modal-header-custom">
@@ -999,9 +1050,7 @@
         </div>
     </div>
 
-    <!-- ============================================================
-       MODAL 3: HOTEL & CRECHE
-       ============================================================ -->
+    
     <div class="modal-overlay" id="modalHotel">
         <div class="modal-container">
             <div class="modal-header-custom">
@@ -1061,9 +1110,7 @@
         </div>
     </div>
 
-    <!-- ============================================================
-       MODAL DE CONFIRMAÇÃO - APENAS 1 (BONITO)
-       ============================================================ -->
+ 
     <div class="modal fade" id="petMimosModal" tabindex="-1" aria-labelledby="petMimosModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
@@ -1091,23 +1138,20 @@
     
     <script>
         window.userIsAuthenticated = "{{ user_is_authenticated|yesno:'true,false' }}" === "true";
-        window.userName = "{{ user_name|default:'' }}";
-        window.userEmail = "{{ user_email|default:'' }}";
-        console.log('✅ service.html - Usuário logado:', window.userIsAuthenticated);
-        console.log('✅ service.html - Nome:', window.userName);
+        window.userName = "{{ user_name|default:''|escapejs }}";
+        window.userEmail = "{{ user_email|default:''|escapejs }}";
     </script>
-    
-   
-    <script src="{% static 'main.js' %}"></script>
-    <script src="{% static 'auth.js' %}"></script>
-    <script src="{% static 'produtos.js' %}"></script>
-    <script src="{% static 'services.js' %}"></script>
+
+    <script src="{% static 'api_client.js' %}?v=4"></script>
+    <script src="{% static 'main.js' %}?v=3"></script>
+    <script src="{% static 'auth.js' %}?v=3"></script>
+    <script src="{% static 'produtos.js' %}?v=3"></script>
+    <script src="{% static 'services.js' %}?v=3"></script>
     
     <script>
 
 function estaLogado() {
     if (window.userIsAuthenticated === true) {
-        console.log('✅ Usuário logado (window)');
         return true;
     }
     const logoutBtn = document.getElementById('logoutBtn');
@@ -1228,12 +1272,11 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // 🔥 ABRE MODAL - CORRIGIDO
+   
     document.querySelectorAll('.btn-open-modal').forEach(function(btn) {
         btn.addEventListener('click', function (e) {
             e.preventDefault();
             const modalId = this.dataset.modal;
-            console.log('🖱️ Abrindo modal:', modalId);
             if (modalId) abrirModal(modalId);
         });
     });
@@ -1281,13 +1324,13 @@ document.addEventListener('DOMContentLoaded', function () {
             e.preventDefault();
 
             if (!estaLogado()) {
-                mostrarStatusModal(false, "🔒 Você precisa estar logado para agendar um serviço!\n\nFaça login e tente novamente. 🐾");
+                mostrarStatusModal(false, " Você precisa estar logado para agendar um serviço!\n\nFaça login e tente novamente. 🐾");
                 return;
             }
 
             const petName = document.getElementById('inputPetName').value.trim();
             if (!petName) {
-                mostrarStatusModal(false, '⚠️ Por favor, informe o nome do pet.');
+                mostrarStatusModal(false, ' Por favor, informe o nome do pet.');
                 return;
             }
 
@@ -1296,7 +1339,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const porte = document.getElementById('banhoPorte').value;
 
             if (!data || !horario) {
-                mostrarStatusModal(false, '⚠️ Por favor, preencha data e horário.');
+                mostrarStatusModal(false, ' Por favor, preencha data e horário.');
                 return;
             }
 
@@ -1322,7 +1365,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
 
                 const resultado = await response.json();
-                console.log('📥 Resposta:', resultado);
 
                 btnSubmit.innerHTML = textoOriginal;
                 btnSubmit.disabled = false;
@@ -1334,15 +1376,15 @@ document.addEventListener('DOMContentLoaded', function () {
                         sucesso.style.display = 'block';
                         sucesso.classList.add('show');
                     }
-                    mostrarStatusModal(true, resultado.response);
+                    mostrarStatusModal(true, resultado.message || resultado.response);
                 } else {
-                    mostrarStatusModal(false, '❌ ' + (resultado.response || resultado.detail || 'Erro ao agendar.'));
+                    mostrarStatusModal(false, ' ' + (resultado.message || resultado.response || resultado.detail || 'Erro ao agendar.'));
                 }
             } catch (error) {
-                console.error('❌ Erro:', error);
+                console.error('Erro na requisição:', error);
                 btnSubmit.innerHTML = textoOriginal;
                 btnSubmit.disabled = false;
-                mostrarStatusModal(false, '⚠️ Erro ao conectar ao servidor. Tente novamente.');
+                mostrarStatusModal(false, ' Erro ao conectar ao servidor. Tente novamente.');
             }
         });
     }
@@ -1354,13 +1396,13 @@ document.addEventListener('DOMContentLoaded', function () {
             e.preventDefault();
 
             if (!estaLogado()) {
-                mostrarStatusModal(false, "🔒 Você precisa estar logado para reservar o Hotelzinho!\n\nFaça login e tente novamente. 🐾");
+                mostrarStatusModal(false, " Você precisa estar logado para reservar o Hotelzinho!\n\nFaça login e tente novamente. 🐾");
                 return;
             }
 
             const petName = document.getElementById('hotelPetName')?.value.trim();
             if (!petName) {
-                mostrarStatusModal(false, '⚠️ Por favor, informe o nome do pet.');
+                mostrarStatusModal(false, ' Por favor, informe o nome do pet.');
                 return;
             }
 
@@ -1370,12 +1412,12 @@ document.addEventListener('DOMContentLoaded', function () {
             const observacao = document.getElementById('hotelObservacao').value.trim();
 
             if (!dataInicio || !dataFim) {
-                mostrarStatusModal(false, '⚠️ Por favor, informe as datas de entrada e saída.');
+                mostrarStatusModal(false, ' Por favor, informe as datas de entrada e saída.');
                 return;
             }
 
             if (dataFim <= dataInicio) {
-                mostrarStatusModal(false, '⚠️ A data de saída deve ser posterior à data de entrada.');
+                mostrarStatusModal(false, ' A data de saída deve ser posterior à data de entrada.');
                 return;
             }
 
@@ -1402,7 +1444,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
 
                 const resultado = await response.json();
-                console.log('📥 Resposta:', resultado);
 
                 btnSubmit.innerHTML = textoOriginal;
                 btnSubmit.disabled = false;
@@ -1414,15 +1455,15 @@ document.addEventListener('DOMContentLoaded', function () {
                         sucesso.style.display = 'block';
                         sucesso.classList.add('show');
                     }
-                    mostrarStatusModal(true, resultado.response);
+                    mostrarStatusModal(true, resultado.message || resultado.response);
                 } else {
-                    mostrarStatusModal(false, '❌ ' + (resultado.response || resultado.detail || 'Erro ao reservar.'));
+                    mostrarStatusModal(false, ' ' + (resultado.message || resultado.response || resultado.detail || 'Erro ao reservar.'));
                 }
             } catch (error) {
-                console.error('❌ Erro:', error);
+                console.error('Erro na requisição:', error);
                 btnSubmit.innerHTML = textoOriginal;
                 btnSubmit.disabled = false;
-                mostrarStatusModal(false, '⚠️ Erro ao conectar ao servidor. Tente novamente.');
+                mostrarStatusModal(false, ' Erro ao conectar ao servidor. Tente novamente.');
             }
         });
     }
