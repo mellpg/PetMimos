@@ -1,7 +1,9 @@
 import json
 from decimal import Decimal
+from io import StringIO
 
 from django.contrib.auth.models import User
+from django.core.mail import EmailMessage
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -11,6 +13,7 @@ from core.chatbot_logic import (
     _extrair_dados_agendamento_local,
     get_chatbot_response,
 )
+from core.email_backends import DecodedConsoleEmailBackend
 from core.models import Booking, Pet, Product, Service
 from members.models import Perfil
 
@@ -200,6 +203,28 @@ class CoreLegacySessionTests(TestCase):
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)
+class DecodedConsoleEmailBackendTests(TestCase):
+    def test_mostra_link_de_confirmacao_sem_quebra_quoted_printable(self):
+        stream = StringIO()
+        backend = DecodedConsoleEmailBackend(stream=stream)
+        link = (
+            "http://127.0.0.1:8000/confirmar-email/"
+            "MTk/dk99ju-224b1acae38001eabf9c7c6542d05466/"
+        )
+        message = EmailMessage(
+            subject="Confirme seu cadastro",
+            body=f"Olá!\n\nAcesse o link:\n{link}",
+            from_email="nao-responda@petmimos.com.br",
+            to=["cliente@example.com"],
+        )
+
+        backend.send_messages([message])
+
+        output = stream.getvalue()
+        self.assertIn(link, output)
+        self.assertNotIn("=\n", output)
+
+
 class CoreJWTAndSecurityAPITests(TestCase):
     def setUp(self):
         self.api = APIClient()
