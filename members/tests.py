@@ -1,15 +1,20 @@
 import re
+from io import BytesIO
 
 from django.contrib.auth.models import User
 from django.core import mail
 from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from PIL import Image
+from rest_framework.test import APIClient
 
 from members.models import Perfil
 
 
 @override_settings(
+    TRUSTED_PROXY_IPS=[],
     CACHES={
         "default": {
             "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
@@ -121,6 +126,76 @@ class MembersAuthAndSecurityTests(TestCase):
             {"email": "mel@example.com", "password": "SenhaForte123!"},
         )
         self.assertEqual(blocked.status_code, 429)
+
+    def test_login_ignora_x_forwarded_for_de_cliente_direto(self):
+        url = reverse("login")
+
+        for attempt in range(5):
+            resp = self.client.post(
+                url,
+                {"email": "mel@example.com", "password": "errada"},
+                HTTP_X_FORWARDED_FOR=f"10.0.0.{attempt}",
+            )
+            self.assertEqual(resp.status_code, 302)
+
+        blocked = self.client.post(
+            url,
+            {"email": "mel@example.com", "password": "SenhaForte123!"},
+            HTTP_X_FORWARDED_FOR="10.0.0.99",
+        )
+        self.assertEqual(blocked.status_code, 429)
+
+    def test_logout_revoga_access_e_refresh_tokens(self):
+        self.client.force_login(self.user)
+        token_resp = self.client.post(reverse("session_token"))
+        self.assertEqual(token_resp.status_code, 200)
+        tokens = token_resp.json()
+
+        logout_resp = self.client.post(reverse("logout"))
+        self.assertEqual(logout_resp.status_code, 302)
+
+        api = APIClient()
+        api.credentials(HTTP_AUTHORIZATION=f"Bearer {tokens['access']}")
+        protected_resp = api.get(reverse("api_pet_list"))
+        self.assertEqual(protected_resp.status_code, 401)
+
+        refresh_resp = api.post(
+            reverse("token_refresh"),
+            {"refresh": tokens["refresh"]},
+            format="json",
+        )
+        self.assertEqual(refresh_resp.status_code, 401)
+
+    def test_upload_svg_e_rejeitado_antes_de_salvar(self):
+        self.client.force_login(self.user)
+        svg = SimpleUploadedFile(
+            "perfil.svg",
+            b'<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',
+            content_type="image/svg+xml",
+        )
+
+        resp = self.client.post(reverse("atualizar_foto"), {"foto": svg})
+
+        self.assertEqual(resp.status_code, 302)
+        perfil = Perfil.objects.get(user=self.user)
+        self.assertFalse(perfil.foto)
+
+    def test_upload_png_valido_e_recodificado(self):
+        self.client.force_login(self.user)
+        image_buffer = BytesIO()
+        Image.new("RGB", (10, 10), "red").save(image_buffer, format="PNG")
+        png = SimpleUploadedFile(
+            "perfil.png",
+            image_buffer.getvalue(),
+            content_type="image/png",
+        )
+
+        resp = self.client.post(reverse("atualizar_foto"), {"foto": png})
+
+        self.assertEqual(resp.status_code, 302)
+        perfil = Perfil.objects.get(user=self.user)
+        self.assertTrue(perfil.foto)
+        self.assertTrue(perfil.foto.name.endswith(".png"))
 
     def test_editar_perfil_renderiza_contexto_e_bloqueia_email_duplicado(self):
         User.objects.create_user(

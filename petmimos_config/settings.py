@@ -33,6 +33,7 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
 ALLOWED_HOSTS = _get_list_env("ALLOWED_HOSTS", "127.0.0.1,localhost")
+TRUSTED_PROXY_IPS = _get_list_env("TRUSTED_PROXY_IPS")
 
 
 # Aplicações instaladas
@@ -45,6 +46,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     # Bibliotecas de terceiros
     "rest_framework",
+    "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
     # Apps do projeto
     "core",
@@ -137,7 +139,7 @@ LOGIN_REDIRECT_URL = "/perfil/"
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "core.authentication.RevocableJWTAuthentication",
     ),
     "DEFAULT_PERMISSION_CLASSES": (
         "rest_framework.permissions.IsAuthenticated",
@@ -152,6 +154,7 @@ SIMPLE_JWT = {
         days=int(os.getenv("JWT_REFRESH_DAYS", "7"))
     ),
     "AUTH_HEADER_TYPES": ("Bearer",),
+    "BLACKLIST_AFTER_ROTATION": True,
 }
 
 

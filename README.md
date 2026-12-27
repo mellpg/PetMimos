@@ -1,141 +1,192 @@
-# PetMimos 🐾
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Django](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=white)
-![DRF](https://img.shields.io/badge/DRF-ff1709?style=for-the-badge&logo=django&logoColor=white)
-![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
+# PetMimos
 
-Aplicação web full-stack de petshop construída com **Django**, integrando páginas HTML autenticadas por sessão e uma API REST protegida via **Django REST Framework + SimpleJWT**.
+Aplicação web de petshop construída com Django. O projeto combina páginas HTML com autenticação por sessão e uma API REST protegida por Django REST Framework e SimpleJWT.
 
-<!-- Opcional: Descomente a linha abaixo quando tiver um GIF ou screenshot na pasta docs/ -->
-<!-- ![Demonstração do PetMimos](docs/demo.gif) -->
+## Recursos
 
-## Principais recursos
+- Cadastro com confirmação por e-mail.
+- Login, logout e recuperação de sessão.
+- API REST com tokens JWT e renovação de access token.
+- Controle de acesso por proprietário e administrador.
+- Cadastro e gestão de pets.
+- Agendamento de serviços e compra de produtos.
+- Controle de estoque com transações e bloqueio de registros.
+- Chatbot com integração à Groq e fallback local.
+- Upload de foto de perfil com validação e recodificação da imagem.
+- Proteções contra CSRF, IDOR, força bruta e upload de arquivos ativos.
 
-- **Frontend HTML com sessão:** Telas completas para `home`, `produtos`, `serviços`, `chat` e `perfil`.
-- **Autenticação híbrida (Sessão + JWT):** API REST protegida por Bearer Token (`Authorization: Bearer <access>`), com renovação automática via `/api/token/refresh/` e redirecionamento para login em respostas `401`.
-- **Segurança e controle de acesso:** Proteção anti-IDOR (`IsOwnerOrAdmin`) nos recursos de `Pet` e `Booking` (retornando `403 Forbidden` para terceiros) e segregação de rotas administrativas (`IsAdminUser`).
-- **Integridade transacional e financeira:** Cálculo de valores no backend com `Decimal` e controle de estoque protegido contra concorrência usando `transaction.atomic()` e `select_for_update()`.
-- **Proteção contra força bruta:** Bloqueio de tentativas de login baseado no cache do Django (compatível com ambientes multi-instância).
-- **Assistente virtual resiliente:** Chatbot integrado à API da Groq com fallback local estruturado e monitoramento via `logging` padrão (sem `print()`).
-- **Catálogo gerenciado pelo Django Admin:** Produtos ativos são exibidos automaticamente no frontend, com paginação de 6 itens por página.
-- **Confirmação de cadastro por e-mail:** Novos usuários ficam inativos até confirmar o link enviado por SMTP ou pelo backend de e-mail configurado.
+## Tecnologias
 
-## Decisões técnicas
+- Python 3.13
+- Django 6
+- Django REST Framework
+- SimpleJWT
+- SQLite em desenvolvimento
+- PostgreSQL ou outro banco via `DATABASE_URL` em produção
+- Pillow para processamento de imagens
+- Brevo/SMTP ou backend de console para e-mail
 
-- **Controle de concorrência no estoque:** O uso combinado de `transaction.atomic()` com `select_for_update()` bloqueia o registro do produto no banco durante o checkout, impedindo condições de corrida (*race conditions*) e estoque negativo em compras simultâneas.
-- **Ponte entre Sessão HTML e API Stateless:** O endpoint `/api/auth/session-token/` valida a sessão ativa e o token CSRF do navegador para emitir um par de tokens JWT, permitindo que o frontend tradicional consuma a API REST com segurança.
-
-## Estrutura do projeto
+## Estrutura
 
 ```text
-petmimos/
-├── core/               # Models, views, serializers, permissões customizadas e testes
-├── petmimos_config/    # Configurações do Django, roteamento principal e SimpleJWT
-├── templates/          # Páginas HTML da interface web
-├── .env.example        # Modelo de variáveis de ambiente
+PetMimos/
+├── core/                 # API, modelos, views, serializers e testes
+├── members/              # Cadastro, login, perfil e confirmação de e-mail
+├── petmimos_config/      # Configurações, URLs e middleware do Django
+├── core/templates/       # Páginas HTML
+├── core/static/          # JavaScript e arquivos estáticos
+├── .env.example          # Modelo das variáveis de ambiente
 ├── manage.py
 └── requirements.txt
 ```
 
-## Subida local
+## Configuração local
 
-1. **Crie e ative o ambiente virtual, depois instale as dependências:**
+### 1. Crie o ambiente virtual
 
-   ```bash
-   # Windows
-   python -m venv venv
-   venv\Scripts\activate
+Windows:
 
-   # Linux / macOS
-   python3 -m venv venv
-   source venv/bin/activate
+```powershell
+python -m venv venv
+venv\Scripts\activate
+```
 
-   # Instalar dependências
-   pip install -r requirements.txt
-   ```
+Linux/macOS:
 
-2. **Configure as variáveis de ambiente:**
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
 
-   ```bash
-   # Windows
-   copy .env.example .env
+### 2. Instale as dependências
 
-   # Linux / macOS
-   cp .env.example .env
-   ```
+```powershell
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m pip check
+```
 
-   Abra o arquivo `.env`, defina uma `SECRET_KEY` segura e, caso queira habilitar a IA no chatbot, preencha a `GROQ_API_KEY`.
+### 3. Configure o ambiente
 
-3. **Execute as migrações e crie a tabela de cache (para o rate limit de login):**
+Copie o arquivo de exemplo:
 
-   ```bash
-   python manage.py migrate
-   python manage.py createcachetable
-   ```
+```powershell
+Copy-Item .env.example .env
+```
 
-4. **(Opcional) Crie um usuário administrador:**
+Preencha pelo menos:
 
-   ```bash
-   python manage.py createsuperuser
-   ```
+```env
+SECRET_KEY=gere-uma-chave-longa-e-aleatoria
+DEBUG=True
+ALLOWED_HOSTS=127.0.0.1,localhost
+```
 
-5. **Inicie o servidor de desenvolvimento:**
+Para desenvolvimento, o backend de e-mail padrão exibe a confirmação no terminal. Para envio real, configure o SMTP no `.env`.
 
-   ```bash
-   python manage.py runserver
-   ```
+### 4. Prepare o banco
+
+```powershell
+python manage.py migrate
+python manage.py createcachetable
+```
+
+### 5. Inicie o servidor
+
+```powershell
+python manage.py runserver
+```
+
+Acesse `http://127.0.0.1:8000/`.
+
+## Variáveis de ambiente
+
+| Variável | Descrição |
+| --- | --- |
+| `SECRET_KEY` | Chave criptográfica obrigatória do Django |
+| `DEBUG` | `True` apenas em desenvolvimento |
+| `ALLOWED_HOSTS` | Hosts permitidos, separados por vírgula |
+| `DATABASE_URL` | URL do banco de produção; sem ela, usa SQLite |
+| `CACHE_BACKEND` | Backend de cache do Django |
+| `CACHE_LOCATION` | Nome da tabela ou localização do cache |
+| `TRUSTED_PROXY_IPS` | IPs de proxies autorizados a enviar `X-Forwarded-For` |
+| `JWT_ACCESS_MINUTES` | Validade do access token |
+| `JWT_REFRESH_DAYS` | Validade do refresh token |
+| `EMAIL_BACKEND` | Backend usado para envio de e-mail |
+| `EMAIL_HOST_USER` | Usuário SMTP |
+| `EMAIL_HOST_PASSWORD` | Senha ou chave SMTP |
+| `GROQ_API_KEY` | Chave opcional da API da Groq |
+| `OPENAI_API_KEY` | Chave opcional da API da OpenAI |
+| `GEMINI_API_KEY` | Chave opcional da API da Gemini |
+
+Não envie o arquivo `.env` para o GitHub.
+
+## Segurança
+
+Antes de publicar ou usar em produção:
+
+- Defina `DEBUG=False`.
+- Configure `ALLOWED_HOSTS` com o domínio real.
+- Gere uma `SECRET_KEY` forte e exclusiva.
+- Use HTTPS.
+- Configure `TRUSTED_PROXY_IPS` somente com os IPs reais dos proxies.
+- Use cookies seguros e HSTS.
+- Configure `DATABASE_URL` para o banco de produção.
+- Não versionar `.env`, `db.sqlite3`, `media/` ou `staticfiles/`.
+- Nunca coloque credenciais reais no código ou no `.env.example`.
+
+O projeto ativa cookies `HttpOnly`, `SameSite=Lax`, proteção contra MIME sniffing e cabeçalho `X-Frame-Options: DENY`. Em produção, o Django também ativa cookies seguros, redirecionamento HTTPS e HSTS.
+
+## Testes
+
+Execute:
+
+```powershell
+python manage.py check
+python manage.py test
+python manage.py makemigrations --check --dry-run
+python manage.py migrate --check
+python -m pip check
+git diff --check
+```
+
+Para validar configurações de produção:
+
+```powershell
+$env:DEBUG="False"
+$env:ALLOWED_HOSTS="localhost,127.0.0.1"
+$env:SECRET_KEY="chave-temporaria-apenas-para-o-check"
+python manage.py check --deploy
+```
+
+Os testes cobrem autenticação, confirmação de e-mail, bloqueio de login, revogação de JWT, upload de imagem, autorização por proprietário e segurança das APIs.
+
+## Principais endpoints
+
+| Método | Rota | Acesso |
+| --- | --- | --- |
+| `POST` | `/register/` | Público |
+| `POST` | `/login/` | Público |
+| `POST` | `/logout/` | Sessão |
+| `POST` | `/api/auth/session-token/` | Sessão + CSRF |
+| `POST` | `/api/token/` | Público |
+| `POST` | `/api/token/refresh/` | Público |
+| `GET/POST` | `/api/pets/` | JWT |
+| `GET/PUT/PATCH/DELETE` | `/api/pets/<id>/` | Proprietário ou administrador |
+| `GET/POST` | `/api/bookings/` | JWT |
+| `GET/PUT/PATCH/DELETE` | `/api/bookings/<id>/` | Proprietário ou administrador |
+| `GET` | `/api/admin/bookings/` | Administrador |
+| `GET/POST` | `/api/admin/products/` | Administrador |
 
 ## Publicação no GitHub
 
-Antes de enviar o projeto ao GitHub:
+Antes do primeiro commit:
 
-- Não envie `.env`, `db.sqlite3`, `media/` ou `staticfiles/`; o `.gitignore` já protege esses caminhos.
-- Revise `git status` e `git ls-files` antes do primeiro commit.
-- Nunca coloque a `SECRET_KEY`, senhas de SMTP ou chaves de IA diretamente no código.
-- Use `.env.example` como modelo e mantenha valores reais somente no ambiente local ou no provedor de hospedagem.
-- Em produção, defina `DEBUG=False`, uma `SECRET_KEY` forte, `ALLOWED_HOSTS` com o domínio real e HTTPS.
-
-O repositório pode ser publicado com o código atual desde que os arquivos sensíveis estejam ignorados. Para produção, ainda é necessário configurar corretamente as variáveis de ambiente e revisar o `check --deploy`.
-
-## Configuração de e-mail
-
-O cadastro envia um link de confirmação usando o backend definido por `EMAIL_BACKEND`.
-
-- Em desenvolvimento, o `.env.example` usa `console.EmailBackend`, que mostra o e-mail no terminal.
-- Em produção, use `smtp.EmailBackend` e configure host, porta, TLS/SSL, usuário e senha no ambiente da hospedagem.
-- A duração de um plano gratuito ou pago do provedor não é controlada pelo Django. Se o plano ou a credencial expirar, o envio para e o usuário não recebe o link.
-- Antes do vencimento, renove o plano ou gere uma nova credencial e atualize o ambiente de produção. Não coloque essa credencial no repositório.
-- O código usa `fail_silently=False`: uma falha no SMTP impede a conclusão do cadastro e faz o Django registrar o erro, evitando confirmar uma conta sem enviar o link.
-
-## Principais endpoints da API (DRF + SimpleJWT)
-
-| Método | Rota | Acesso | Descrição |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/token/` | Público | Obtém o par de tokens `access` e `refresh` JWT |
-| `POST` | `/api/token/refresh/` | Público | Renova o token `access` expirado |
-| `POST` | `/api/auth/session-token/` | Sessão + CSRF | Emite par JWT para usuário já autenticado via HTML |
-| `GET` | `/api/products/` | Público | Lista produtos (`POST` restrito a admin) |
-| `GET` | `/api/products/<id>/` | Público | Detalhe do produto (`PUT/PATCH/DELETE` restrito a admin) |
-| `POST` | `/api/products/buy/` | JWT | Realiza compra com trava transacional de estoque |
-| `GET` | `/api/services/` | Público | Lista serviços disponíveis |
-| `GET/POST` | `/api/pets/` | JWT | Lista ou cadastra pets do usuário autenticado |
-| `GET/PUT/PATCH/DELETE` | `/api/pets/<id>/` | Dono ou Admin | Gestão individual de pet (proteção anti-IDOR `403`) |
-| `GET/POST` | `/api/bookings/` | JWT | Consulta ou cria reservas de serviços e compras |
-| `GET/PUT/PATCH/DELETE` | `/api/bookings/<id>/` | Dono ou Admin | Detalhe, edição ou cancelamento (restaura estoque) |
-| `GET` | `/api/admin/bookings/` | Admin | Consulta global de reservas e pedidos |
-| `GET/POST` | `/api/admin/products/` | Admin | Gestão administrativa do catálogo de produtos |
-
-## Testes e verificação
-
-Execute a suíte de testes automatizados e a checagem de integridade do Django:
-
-```bash
-python manage.py check
-python manage.py test
+```powershell
+git status --short
+git diff --name-only
+git ls-files .env db.sqlite3 media staticfiles
+git grep -n -I -E "SECRET_KEY|GROQ_API_KEY|OPENAI_API_KEY|GEMINI_API_KEY"
 ```
 
-Para validar parâmetros de segurança voltados à produção (com `DEBUG=False`, `SECRET_KEY` e `ALLOWED_HOSTS` configurados no `.env`):
-
-```bash
-python manage.py check --deploy
-```
+Confirme que nenhum arquivo sensível está versionado e que o `git grep` não mostra valores reais de credenciais.

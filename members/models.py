@@ -1,6 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 import logging
 
 logger = logging.getLogger(__name__)
@@ -30,7 +30,13 @@ class Perfil(models.Model):
             if img.height > 300 or img.width > 300:
                 img.thumbnail((300, 300))
                 img.save(self.foto.path)
-        except Exception as exc:
+        except (
+            UnidentifiedImageError,
+            OSError,
+            ValueError,
+            SyntaxError,
+            Image.DecompressionBombError,
+        ) as exc:
             logger.warning("Erro ao redimensionar foto do perfil %s: %s", self.user_id, exc)
             
             

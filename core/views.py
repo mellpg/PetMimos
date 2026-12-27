@@ -416,9 +416,13 @@ def session_token_view(request):
     from rest_framework_simplejwt.tokens import RefreshToken
 
     refresh = RefreshToken.for_user(request.user)
+    access = refresh.access_token
+    request.session["jwt_refresh_token"] = str(refresh)
+    request.session["jwt_access_jti"] = access["jti"]
+    request.session.save()
     return JsonResponse(
         {
-            "access": str(refresh.access_token),
+            "access": str(access),
             "refresh": str(refresh),
             "user": {
                 "id": request.user.id,

@@ -1,5 +1,6 @@
 import hashlib
 import logging
+from io import BytesIO
 
 from django.conf import settings
 from django.contrib import messages
@@ -10,6 +11,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth.tokens import default_token_generator
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.mail import send_mail
 from django.core.validators import validate_email
 from django.db import transaction
@@ -18,8 +20,11 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from PIL import Image, UnidentifiedImageError
+from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 
 from core.models import Booking, Pet
+from core.jwt import revoke_access_token
 from .models import Perfil
 
 logger = logging.getLogger(__name__)
@@ -29,10 +34,15 @@ LOGIN_LOCKOUT_SECONDS = 15 * 60  # 15 minutos
 
 
 def _get_client_ip(request):
+    remote_addr = request.META.get("REMOTE_ADDR", "unknown")
+    trusted_proxy_ips = getattr(settings, "TRUSTED_PROXY_IPS", ())
+    if remote_addr not in trusted_proxy_ips:
+        return remote_addr
+
     forwarded = request.META.get("HTTP_X_FORWARDED_FOR")
     if forwarded:
         return forwarded.split(",")[0].strip()
-    return request.META.get("REMOTE_ADDR", "unknown")
+    return remote_addr
 
 
 def _login_cache_key(request, login_input):
@@ -216,6 +226,18 @@ def confirmar_email(request, uidb64, token):
 
 
 def logout_user(request):
+    refresh_token = request.session.pop("jwt_refresh_token", None)
+    access_jti = request.session.pop("jwt_access_jti", None)
+
+    if access_jti:
+        revoke_access_token(access_jti)
+
+    if refresh_token:
+        try:
+            RefreshToken(refresh_token).blacklist()
+        except TokenError:
+            logger.warning("Token JWT inválido encontrado durante o logout.")
+
     logout(request)
     messages.info(request, "Você saiu da sua conta.")
     return redirect("home")
@@ -279,22 +301,49 @@ def atualizar_foto(request):
             messages.error(request, "Nenhuma imagem foi selecionada.")
             return redirect("perfil")
 
-        if not foto.content_type.startswith("image/"):
-            messages.error(
-                request, "O arquivo deve ser uma imagem (JPG, PNG, GIF, etc)."
-            )
-            return redirect("perfil")
-
         if foto.size > 5 * 1024 * 1024:
             messages.error(request, "A imagem deve ter no máximo 5MB.")
             return redirect("perfil")
 
         perfil, _ = Perfil.objects.get_or_create(user=request.user)
 
+        try:
+            with Image.open(foto) as image:
+                image.verify()
+
+            foto.seek(0)
+            with Image.open(foto) as image:
+                image.load()
+                image_format = image.format
+                if image_format not in {"JPEG", "PNG", "GIF", "WEBP"}:
+                    raise ValidationError("Formato de imagem não permitido.")
+
+                output = BytesIO()
+                image.convert("RGBA").save(output, format="PNG")
+        except (
+            UnidentifiedImageError,
+            OSError,
+            ValueError,
+            SyntaxError,
+            Image.DecompressionBombError,
+            ValidationError,
+        ):
+            messages.error(
+                request,
+                "Selecione uma imagem JPEG, PNG, GIF ou WEBP válida.",
+            )
+            return redirect("perfil")
+
+        sanitized_foto = SimpleUploadedFile(
+            "perfil.png",
+            output.getvalue(),
+            content_type="image/png",
+        )
+
         if perfil.foto:
             perfil.foto.delete(save=False)
 
-        perfil.foto = foto
+        perfil.foto = sanitized_foto
         perfil.save()
         perfil.salvar_foto()
 
