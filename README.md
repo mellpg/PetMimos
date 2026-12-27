@@ -1,49 +1,83 @@
-# PetMimos
+# PetMimos 🐾
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=white)
+![DRF](https://img.shields.io/badge/DRF-ff1709?style=for-the-badge&logo=django&logoColor=white)
+![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
 
-Aplicação web de petshop construída com **Django**, páginas HTML com sessão e API REST autenticada via **Django REST Framework + SimpleJWT**.
+Aplicação web full-stack de petshop construída com **Django**, integrando páginas HTML autenticadas por sessão e uma API REST protegida via **Django REST Framework + SimpleJWT**.
+
+<!-- Opcional: Descomente a linha abaixo quando tiver um GIF ou screenshot na pasta docs/ -->
+<!-- ![Demonstração do PetMimos](docs/demo.gif) -->
 
 ## Principais recursos
 
-- Frontend HTML com autenticação por sessão (`home`, `produtos`, `serviços`, `chat`, `perfil`).
-- API REST com JWT (`Authorization: Bearer <access>`), renovação automática (`/api/token/refresh/`) e fallback para login em `401`.
-- Proteção anti-IDOR (`IsOwnerOrAdmin`) em recursos de `Pet` e `Booking` (retorna `403` para terceiros).
-- Rotas administrativas separadas (`IsAdminUser`).
-- Controle de estoque e valor total calculados no backend com `Decimal`, `transaction.atomic()` e `select_for_update()`.
-- Proteção de login baseada no cache do Django (compatível com múltiplas instâncias).
-- Chatbot com Groq e fallback local estruturado, usando `logging` em vez de `print()`.
+- **Frontend HTML com sessão:** Telas completas para `home`, `produtos`, `serviços`, `chat` e `perfil`.
+- **Autenticação híbrida (Sessão + JWT):** API REST protegida por Bearer Token (`Authorization: Bearer <access>`), com renovação automática via `/api/token/refresh/` e redirecionamento para login em respostas `401`.
+- **Segurança e controle de acesso:** Proteção anti-IDOR (`IsOwnerOrAdmin`) nos recursos de `Pet` e `Booking` (retornando `403 Forbidden` para terceiros) e segregação de rotas administrativas (`IsAdminUser`).
+- **Integridade transacional e financeira:** Cálculo de valores no backend com `Decimal` e controle de estoque protegido contra concorrência usando `transaction.atomic()` e `select_for_update()`.
+- **Proteção contra força bruta:** Bloqueio de tentativas de login baseado no cache do Django (compatível com ambientes multi-instância).
+- **Assistente virtual resiliente:** Chatbot integrado à API da Groq com fallback local estruturado e monitoramento via `logging` padrão (sem `print()`).
+
+## Decisões técnicas
+
+- **Controle de concorrência no estoque:** O uso combinado de `transaction.atomic()` com `select_for_update()` bloqueia o registro do produto no banco durante o checkout, impedindo condições de corrida (*race conditions*) e estoque negativo em compras simultâneas.
+- **Ponte entre Sessão HTML e API Stateless:** O endpoint `/api/auth/session-token/` valida a sessão ativa e o token CSRF do navegador para emitir um par de tokens JWT, permitindo que o frontend tradicional consuma a API REST com segurança.
+
+## Estrutura do projeto
+
+```text
+petmimos/
+├── core/               # Models, views, serializers, permissões customizadas e testes
+├── petmimos_config/    # Configurações do Django, roteamento principal e SimpleJWT
+├── templates/          # Páginas HTML da interface web
+├── .env.example        # Modelo de variáveis de ambiente
+├── manage.py
+└── requirements.txt
+```
 
 ## Subida local
 
-1. Ative o ambiente virtual e instale as dependências:
+1. **Crie e ative o ambiente virtual, depois instale as dependências:**
 
    ```bash
+   # Windows
    python -m venv venv
    venv\Scripts\activate
+
+   # Linux / macOS
+   python3 -m venv venv
+   source venv/bin/activate
+
+   # Instalar dependências
    pip install -r requirements.txt
    ```
 
-2. Configure o ambiente a partir do modelo:
+2. **Configure as variáveis de ambiente:**
 
    ```bash
+   # Windows
    copy .env.example .env
+
+   # Linux / macOS
+   cp .env.example .env
    ```
 
-   Edite o `.env` com uma `SECRET_KEY` forte e, se quiser usar IA no chatbot, preencha `GROQ_API_KEY`.
+   Abra o arquivo `.env`, defina uma `SECRET_KEY` segura e, caso queira habilitar a IA no chatbot, preencha a `GROQ_API_KEY`.
 
-3. Execute migrações e crie a tabela de cache (para bloqueio de tentativas de login):
+3. **Execute as migrações e crie a tabela de cache (para o rate limit de login):**
 
    ```bash
    python manage.py migrate
    python manage.py createcachetable
    ```
 
-4. (Opcional) Crie um administrador:
+4. **(Opcional) Crie um usuário administrador:**
 
    ```bash
    python manage.py createsuperuser
    ```
 
-5. Suba o servidor:
+5. **Inicie o servidor de desenvolvimento:**
 
    ```bash
    python manage.py runserver
@@ -52,29 +86,31 @@ Aplicação web de petshop construída com **Django**, páginas HTML com sessão
 ## Principais endpoints da API (DRF + SimpleJWT)
 
 | Método | Rota | Acesso | Descrição |
-| --- | --- | --- | --- |
-| `POST` | `/api/token/` | Público | Obtém `access` e `refresh` JWT |
-| `POST` | `/api/token/refresh/` | Público | Renova o token `access` |
-| `POST` | `/api/auth/session-token/` | Sessão + CSRF | Emite par JWT para usuário logado via HTML |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/token/` | Público | Obtém o par de tokens `access` e `refresh` JWT |
+| `POST` | `/api/token/refresh/` | Público | Renova o token `access` expirado |
+| `POST` | `/api/auth/session-token/` | Sessão + CSRF | Emite par JWT para usuário já autenticado via HTML |
 | `GET` | `/api/products/` | Público | Lista produtos (`POST` restrito a admin) |
-| `GET` | `/api/products/<id>/` | Público | Detalhe do produto (`PUT/PATCH/DELETE` admin) |
-| `POST` | `/api/products/buy/` | JWT | Compra produto com trava de estoque |
-| `GET` | `/api/services/` | Público | Lista serviços |
-| `GET/POST` | `/api/pets/` | JWT | Lista/cadastra pets do usuário |
-| `GET/PUT/PATCH/DELETE` | `/api/pets/<id>/` | Dono ou Admin | Gestão de pet (anti-IDOR `403`) |
-| `GET/POST` | `/api/bookings/` | JWT | Consulta/criação de reservas e compras |
-| `GET/PUT/PATCH/DELETE` | `/api/bookings/<id>/` | Dono ou Admin | Detalhe/edição/cancelamento (restaura estoque) |
-| `GET` | `/api/admin/bookings/` | Admin | Consulta global administrativa |
-| `GET/POST` | `/api/admin/products/` | Admin | Gestão administrativa de produtos |
+| `GET` | `/api/products/<id>/` | Público | Detalhe do produto (`PUT/PATCH/DELETE` restrito a admin) |
+| `POST` | `/api/products/buy/` | JWT | Realiza compra com trava transacional de estoque |
+| `GET` | `/api/services/` | Público | Lista serviços disponíveis |
+| `GET/POST` | `/api/pets/` | JWT | Lista ou cadastra pets do usuário autenticado |
+| `GET/PUT/PATCH/DELETE` | `/api/pets/<id>/` | Dono ou Admin | Gestão individual de pet (proteção anti-IDOR `403`) |
+| `GET/POST` | `/api/bookings/` | JWT | Consulta ou cria reservas de serviços e compras |
+| `GET/PUT/PATCH/DELETE` | `/api/bookings/<id>/` | Dono ou Admin | Detalhe, edição ou cancelamento (restaura estoque) |
+| `GET` | `/api/admin/bookings/` | Admin | Consulta global de reservas e pedidos |
+| `GET/POST` | `/api/admin/products/` | Admin | Gestão administrativa do catálogo de produtos |
 
 ## Testes e verificação
+
+Execute a suíte de testes automatizados e a checagem de integridade do Django:
 
 ```bash
 python manage.py check
 python manage.py test
 ```
 
-Para validar configurações de produção (defina `DEBUG=False`, `SECRET_KEY`, `ALLOWED_HOSTS` no ambiente):
+Para validar parâmetros de segurança voltados à produção (com `DEBUG=False`, `SECRET_KEY` e `ALLOWED_HOSTS` configurados no `.env`):
 
 ```bash
 python manage.py check --deploy
