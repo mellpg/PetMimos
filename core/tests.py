@@ -7,6 +7,10 @@ from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from core.chatbot_logic import (
+    _extrair_dados_agendamento_local,
+    get_chatbot_response,
+)
 from core.models import Booking, Pet, Product, Service
 from members.models import Perfil
 
@@ -44,6 +48,24 @@ class CoreLegacySessionTests(TestCase):
         booking = Booking.objects.get(user=self.user, product=self.product)
         self.assertEqual(booking.quantity, 2)
         self.assertEqual(booking.total_price, Decimal("100.00"))
+
+    def test_extrai_primeiro_servico_e_dados_completos(self):
+        dados = _extrair_dados_agendamento_local(
+            "Banho, Consulta, Hotel, Zoe, 13/02/2027, 15h. pequeno"
+        )
+
+        self.assertEqual(dados["servico"], "banho")
+        self.assertEqual(dados["pet_nome"], "Zoe")
+        self.assertEqual(dados["data"], "13/02/2027")
+        self.assertEqual(dados["hora"], "15:00")
+        self.assertEqual(dados["porte"], "Pequeno")
+
+        resposta = get_chatbot_response(
+            "Banho, Consulta, Hotel, Zoe, 13/02/2027, 15h. pequeno"
+        )
+        self.assertIn("Resumo do agendamento: Banho para Zoe", resposta)
+        self.assertIn('"servico": "banho"', resposta)
+        self.assertNotIn('"servico": "hotel"', resposta)
 
     def test_comprar_produto_sem_estoque_retorna_400(self):
         self.client.force_login(self.user)

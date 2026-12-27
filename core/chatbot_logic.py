@@ -73,6 +73,12 @@ PORTES_VALIDOS = {
 }
 
 TAG_AGENDAR_RE = re.compile(r"\[\[AGENDAR:(\{.*?\})\]\]", re.DOTALL)
+SERVICO_RE = r"(?:banho|consulta|hotel)"
+NOME_AGENDAMENTO_RE = re.compile(
+    rf"\b{SERVICO_RE}(?:\s*,\s*{SERVICO_RE})*\s*,\s*"
+    r"([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\s]*?)\s*,",
+    re.IGNORECASE,
+)
 
 
 def _contem_termo(texto_lower, termos):
@@ -81,6 +87,31 @@ def _contem_termo(texto_lower, termos):
         if re.search(pattern, texto_lower):
             return True
     return False
+
+
+def _extrair_dados_agendamento_local(texto):
+    if not texto:
+        return None
+
+    servico_match = re.search(r"\b(banho|consulta|hotel)\b", texto, re.IGNORECASE)
+    nome_match = NOME_AGENDAMENTO_RE.search(texto)
+    data_match = re.search(r"\b(\d{1,2}[/-]\d{1,2}[/-]\d{4})\b", texto)
+    hora_match = re.search(r"\b(\d{1,2})(?:h|:(\d{2}))\b", texto, re.IGNORECASE)
+    porte_match = re.search(r"\b(pequeno|médio|medio|grande)\b", texto, re.IGNORECASE)
+
+    if not all((servico_match, nome_match, data_match, hora_match, porte_match)):
+        return None
+
+    hora = hora_match.group(1).zfill(2)
+    minutos = hora_match.group(2) or "00"
+    return {
+        "servico": servico_match.group(1).lower(),
+        "pet_nome": nome_match.group(1).strip(),
+        "data": data_match.group(1),
+        "hora": f"{hora}:{minutos}",
+        "porte": PORTES_VALIDOS[porte_match.group(1).lower()],
+        "data_fim": None,
+    }
 
 
 def _formatar_produtos_banco():
@@ -286,6 +317,18 @@ def get_chatbot_response(user_message, conversation_history=None, user=None):
             "Eu sou focado em pets, produtos e serviços da PetMimos, então não consigo "
             "ajudar com esse assunto. Precisa de alguma orientação ou agendamento para o seu pet?"
         )
+
+    dados_agendamento = _extrair_dados_agendamento_local(texto_usuario)
+    if dados_agendamento:
+        resumo = (
+            f"Resumo do agendamento: {dados_agendamento['servico'].capitalize()} "
+            f"para {dados_agendamento['pet_nome']} em {dados_agendamento['data']} "
+            f"às {dados_agendamento['hora']}, porte "
+            f"{dados_agendamento['porte']}. "
+            "Clique em Confirmar Agendamento abaixo para finalizar."
+        )
+        tag = json.dumps(dados_agendamento, ensure_ascii=False)
+        return _limpar_e_formatar_resposta(f"{resumo} [[AGENDAR:{tag}]]")
 
     if GROQ_DISPONIVEL and GROQ_CLIENT is not None:
         mensagens = [{"role": "system", "content": _build_system_prompt(user=user)}]
